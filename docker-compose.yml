@@ -17,10 +17,23 @@ services:
       - db
       - webserver
 
+  api:
+    container_name: api
+    depends_on:
+      - mariadb
+    build:
+      context: ./images/api
+      dockerfile: Dockerfile
+    networks:
+      - db
+      - webserver
+    restart: always
+
   php-server:
     container_name: php-server
     depends_on:
       - mariadb
+      - api
     build:
       context: ./images/php-server
       dockerfile: Dockerfile

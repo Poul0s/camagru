@@ -20,6 +20,9 @@ shell-nginx:
 shell-php:
 	docker exec -it php-server bash
 
+shell-api:
+	docker exec -it api bash
+
 clean:
 	-docker stop $(shell docker ps -qa);
 	-docker rm $(shell docker ps -qa);
