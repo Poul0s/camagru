@@ -1,0 +1,78 @@
+services:
+  mariadb:
+    image: mariadb
+    env_file: .env
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - db
+    restart: always
+
+  adminer:
+    image: adminer
+    restart: always
+    depends_on:
+      - mariadb
+    networks:
+      - db
+      - webserver
+
+  php-server:
+    container_name: php-server
+    depends_on:
+      - mariadb
+    build:
+      context: ./images/php-server
+      dockerfile: Dockerfile
+    networks:
+      - db
+      - webserver
+    restart: always
+    volumes:
+      - php-data:/var/www/php
+
+  nginx:
+    container_name: nginx
+    depends_on:
+      - adminer
+      - php-server
+    build:
+      context: ./images/nginx
+      dockerfile: Dockerfile
+    networks:
+      - webserver
+    restart: always
+    volumes:
+      - static-data:/var/www/static/
+      - php-data:/var/www/php
+    ports:
+      - "443:443"
+
+volumes:
+  db-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./volumes/mariadb
+      o: bind
+  static-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./volumes/static/
+      o: bind
+  php-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./volumes/php/
+      o: bind
+
+
+networks:
+  db: {
+    driver: bridge
+  }
+  webserver: {
+    driver: bridge
+  }
