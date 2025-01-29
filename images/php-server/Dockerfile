@@ -9,4 +9,4 @@ RUN chmod -R 775 /var/www
 
 EXPOSE 9000
 
-CMD ["/usr/sbin/php-fpm8.2", "-F"]
+ENTRYPOINT ["/usr/sbin/php-fpm8.2", "-F", "-O"]

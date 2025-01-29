@@ -1,6 +1,6 @@
 FROM debian:bookworm
 
-RUN apt update -y && apt full-upgrade -y && apt install python3 -y
+RUN apt update -y && apt full-upgrade -y && apt install mariadb-client python3 -y
 COPY script/ /srv/
 
 RUN chmod -R 755 /srv/

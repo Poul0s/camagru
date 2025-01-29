@@ -1,0 +1,14 @@
+<?php
+	$db_host = "mariadb";
+	$db_username = getenv("MARIADB_USER");
+	$db_password = getenv("MARIADB_PASSWORD");
+
+	$conn = new mysqli($db_host, $db_username, $db_password);
+	$conn->select_db(getenv("MARIADB_DATABASE"));
+
+	if ($conn->connect_error) {
+		// todo error page
+		header($_SERVER['SERVER_PROTOCOL'] . ' 500 Internal Server Error', true, 500);
+		die($conn->connect_error);
+	}
+?>

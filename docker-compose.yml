@@ -19,6 +19,7 @@ services:
 
   api:
     container_name: api
+    env_file: .env
     depends_on:
       - mariadb
     build:
@@ -31,6 +32,7 @@ services:
 
   php-server:
     container_name: php-server
+    env_file: .env
     depends_on:
       - mariadb
       - api
