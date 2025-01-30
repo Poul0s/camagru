@@ -1,13 +1,12 @@
 <?php
-	include 'utils/redirectNext.php';
+	include '../utils/redirectNext.php';
 	session_start();
 	if (isset($_SESSION["userId"])) {
 		redirectNext();
 		die();
 	}
-	?>
 
-<?php
+
 	$usernameError = '';
 	$emailError = '';
 	$passwordError = '';
@@ -20,7 +19,7 @@
 	$emailRegex = "/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/im";
 	$passwordRegex = "/^(?=[A-Za-z0-9!-\/:-@]*\d)(?=[A-Za-z0-9!-\/:-@]*[!-\/:-@])(?=[A-Za-z0-9!-\/:-@]*[a-z])(?=[A-Za-z0-9!-\/:-@]*[A-Z])(?=[A-Za-z0-9!-\/:-@]*[a-zA-Z])[A-Za-z0-9!-\/:-@]{{$passwordMinSize},}$/m";
 	if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-		include 'utils/dbConnection.php';
+		include '../utils/dbConnection.php';
 		if (!isset($_POST["username"])) {
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			die();
@@ -45,7 +44,35 @@
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			$passwordError = 'Invalid password.';
 		} else {
-			// todo db register, edit $usernameError if failed to reg
+			$stmt = $conn->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, SHA2(?, 512));');
+			$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
+			$stmt->bind_param('sss', $_POST['username'], $_POST['email'], $_POST['password']);
+
+			try {
+				$stmt->execute();
+				$_SESSION["userId"] = $stmt->insert_id;
+				$_SESSION["username"] = $_POST['username'];
+				session_regenerate_id();
+				redirectNext();
+				$stmt->close();
+				$conn->close();
+				
+				die();
+			} catch (mysqli_sql_exception $e) {
+				$stmt->close();
+
+				$stmt = $conn->prepare('SELECT 1 FROM users WHERE email = ?;');
+				$stmt->bind_param('s', $_POST['email']);
+				$stmt->execute();
+				$res = $stmt->get_result();
+				if ($res->num_rows)
+					$emailError = 'email already used.';
+				else
+					$usernameError = 'username already used.';
+				
+					$stmt->close();
+				$conn->close();
+			}
 		}
 	}
 	?>
@@ -54,20 +81,34 @@
 <!DOCTYPE html>
 <html>
 	<head>
-
+		<?php include('../utils/header.php'); ?>
+		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
-		<form method="post" name="registerForm" onsubmit="return validateForm()">
-			<input name="username" type="text" placeholder="type username"/>
-			<p id="username-error"><?php echo $usernameError ?></p>
-			<input name="email" type="text" placeholder="type email"/>
-			<p id="email-error"><?php echo $emailError ?></p>
-			<input name="password" type="password" placeholder="type pwd"/>
-			<p id="password-error"><?php echo $passwordError ?></p>
-			<input name="password_confirm" type="password" placeholder="confirm pwd"/>
-			<p id="password_confirm-error"></p>
-			<button type="submit">Submit</button>
-		</form>
+		<div id="logo-container" class="container">
+			<div id="logo"></div>
+		</div>
+
+		<div id="form-container" class="container">
+			<form method="post" name="registerForm" class="centerize" onsubmit="return validateForm()">
+				<h1 id="form-title">Sign Up</h1>
+				<input name="username" type="text" placeholder="Enter username"/>
+				<p id="username-error" class="input-err"><?php echo $usernameError ?></p>
+				<div class="input-sep"></div>
+				<input name="email" type="text" placeholder="Enter email"/>
+				<p id="email-error" class="input-err"><?php echo $emailError ?></p>
+				<div class="input-sep"></div>
+				<input name="password" type="password" placeholder="Enter password"/>
+				<p id="password-error" class="input-err"><?php echo $passwordError ?></p>
+				<div class="input-sep"></div>
+				<input name="password_confirm" type="password" placeholder="Confirm password"/>
+				<p id="password_confirm-error" class="input-err"></p>
+				<div class="input-sep"></div>
+				<a href="/auth/login.php" class="other-method">Already have an account ?</a>
+				<button type="submit">Register</button>
+			</form>
+		</div>
+
 
 		<script>
 			const UsernameMaxLength = <?php echo $usernameMaxSize;?>;
@@ -123,5 +164,6 @@
 				return res;
 			}
 		</script>
+		<script src="/redirectWithNext.js"></script>
 	</body>
 </html>

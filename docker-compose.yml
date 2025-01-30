@@ -27,7 +27,7 @@ services:
       dockerfile: Dockerfile
     networks:
       - db
-      - webserver
+      - api
     restart: always
 
   php-server:
@@ -42,6 +42,7 @@ services:
     networks:
       - db
       - webserver
+      - api
     restart: always
     volumes:
       - php-data:/var/www/php
@@ -89,5 +90,8 @@ networks:
     driver: bridge
   }
   webserver: {
+    driver: bridge
+  }
+  api: {
     driver: bridge
   }

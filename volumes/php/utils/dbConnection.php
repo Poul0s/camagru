@@ -3,6 +3,7 @@
 	$db_username = getenv("MARIADB_USER");
 	$db_password = getenv("MARIADB_PASSWORD");
 
+
 	$conn = new mysqli($db_host, $db_username, $db_password);
 	$conn->select_db(getenv("MARIADB_DATABASE"));
 

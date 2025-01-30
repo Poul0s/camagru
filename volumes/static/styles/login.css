@@ -1,0 +1,98 @@
+.container {
+	width: 50%;
+	height: 100%;
+	position: relative;
+}
+
+#logo-container {
+	/* background-color: rgba(255, 0, 0, 0.1); */
+	float: left;
+}
+
+#logo {
+	width: 23.3vw;
+	height: 25vw;
+	background-color: gray;
+
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+#form-container {
+	/* background-color: rgba(0, 0, 255, 0.1); */
+	float: right;
+}
+
+.centerize {
+	width: auto;
+	height: auto;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+#form-title {
+	text-align: center;
+	font-family: Arial, Helvetica, sans-serif;
+	font-weight: 400;
+	font-size: 3em;
+	margin-bottom: 5vh;
+}
+
+form input {
+	border: none;
+	width: 20vw;
+	height: 2.2vh;
+	padding: 1vh;
+
+	background-color: #CCCCCC;
+}
+
+form .input-sep {
+	width: 1px;
+	height: 3vh;
+}
+
+form .input-err {
+	margin-left: 0.5vw;
+	padding-top: 0.5vh;
+	color: rgb(230, 20, 20);
+	font-family: Arial, Helvetica, sans-serif;
+}
+form .input-err:empty {
+	display: none;
+}
+
+form .other-method {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 0.95em;
+}
+
+form button[type=submit] {
+	margin-top: 5vh;
+	margin-left: 50%;
+	transform: translateX(-50%);
+	border-radius: 0.5vw;
+	min-width: 9.5vw;
+	
+	background-color: #0073BA;
+	color: white;
+	font-size: 1.4em;
+	line-height: 100%;
+
+	padding-top: 1vh;
+	padding-bottom: 1vh;
+	padding-left: 1vw;
+	padding-right: 1vw;
+	border: none;
+}
+
+
+
+
+form input:hover, form input:focus {
+	outline: none;
+}
