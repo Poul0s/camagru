@@ -4,7 +4,8 @@
 	include 'utils/api.php';
 
 	$params = array(
-		'email'=> 'therealthunlos@gmail.com'
+		'email'=> 'therealthunlos@gmail.com',
+		'username'=> 'thunlos'
 	);
 	$res = fetchAPI('verify-mail', 'POST', $params);
 	$data = json_encode($res, 1);
