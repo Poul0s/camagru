@@ -3,7 +3,7 @@ services:
     image: mariadb
     env_file: .env
     volumes:
-      - db-data:/var/lib/mysql
+      - db-data:/var/lib/mysql/camagru
     networks:
       - db
     restart: always

@@ -1,7 +1,12 @@
 FROM debian:bookworm
 
-RUN apt update -y && apt full-upgrade -y && apt install mariadb-client python3 python3-flask -y
+RUN apt update -y && apt full-upgrade -y && apt install mariadb-client python3 python3-flask wget libmariadb-dev gcc python3-dev -y
 COPY script/ /srv/
+
+RUN wget https://bootstrap.pypa.io/get-pip.py
+RUN python3 get-pip.py --b
+
+RUN pip3 install mariadb --b
 
 RUN chmod -R 755 /srv/
 

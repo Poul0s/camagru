@@ -6,14 +6,41 @@ import random
 import smtplib
 import string
 from datetime import datetime
+import sys
 from flask import Flask, request
 import config
+import db
+import time
+import threading
 
 site_addr = os.getenv('SITE_ADDRESS')
 
 app = Flask(__name__)
 
+verif_token_mutex = threading.Lock()
 verification_tokens = {}
+verification_tokens_queue = []
+def verif_token_queue_watcher():
+	while True:
+		verif_token_mutex.acquire()
+		if len(verification_tokens_queue) == 0:
+			verif_token_mutex.release()
+			time.sleep(config.verify_account_time * 60)
+		else:
+			curr_token = verification_tokens_queue[0]
+			if curr_token in verification_tokens_queue:
+				sleep_time = (config.verify_account_time * 60) - (datetime.now() - verification_tokens_queue[curr_token]['init_at']).total_seconds()
+				verif_token_mutex.release()
+				if sleep_time > 0:
+					time.sleep(sleep_time)
+
+				verif_token_mutex.acquire()
+				if curr_token in verification_tokens:
+					del verification_tokens[curr_token]
+			verification_tokens_queue.pop(0)
+			verif_token_mutex.release()
+verif_token_thread = threading.Thread(target=verif_token_queue_watcher)
+verif_token_thread.start()
 
 smtp_email = os.getenv('SMTP_EMAIL')
 smtp_password = os.getenv('SMTP_PASSWORD')
@@ -38,20 +65,70 @@ def send_mail(to, object, body, mime_type='plain'):
 @app.route('/verify-mail', methods=['POST'])
 def verify_mail():
 	token = ''.join(random.SystemRandom().choice(string.ascii_uppercase + string.digits) for _ in range(128))
+	verif_token_mutex.acquire()
 	verification_tokens[token] = {
 		'email': request.json['email'],
 		'init_at': datetime.now() # todo auto cleaner
 	}
+	verification_tokens_queue.append(token)
+	verif_token_mutex.release()
 	object = config.verify_mail_data['object']
 	body = config.verify_mail_data['body'].format(
 		username = request.json['username'],
-		confirm_link = 'https://' + site_addr + '/verify-link?token=' + token)
+		confirm_link = 'https://' + site_addr + '/verify-link.php?token=' + token)
 
 	success = send_mail(request.json['email'], object, body, config.verify_mail_data['mime_type'])
 
 	return json.dumps({
 		'success': success
 	})
+
+@app.route('/confirm-mail', methods=['POST'])
+def confirm_mail():
+	errorCode = 3 # 0: success, 1: invalid request, 2: token expired or invalid, 3: internal error, 4: already confirmed
+	if 'token' not in request.json:
+		errorCode = 1
+	else:
+		token = request.json['token']
+		verif_token_mutex.acquire()
+		if token not in verification_tokens:
+			verif_token_mutex.release()
+			errorCode = 2
+		else:
+			verify_data_at = verification_tokens[token]['init_at']
+			email = verification_tokens[token]['email']
+			diff = (datetime.now() - verify_data_at).total_seconds() / 60
+			verif_token_mutex.release()
+			if diff > config.verify_account_time:
+				errorCode = 2
+			else:
+				try:
+					cursor = db.conn.cursor()
+					cursor.execute('SELECT email_confirmed FROM users WHERE email = ? LIMIT 1;', (email,))
+					row = cursor.fetchone()
+					if row is None:
+						errorCode = 1
+					elif row[0]:
+						errorCode = 4
+					else:
+						cursor.close()
+						cursor = db.conn.cursor()
+						cursor.execute('UPDATE users SET email_confirmed = 1 WHERE email = ?;', (email,))
+						cursor.close()
+						db.conn.commit()
+						verif_token_mutex.acquire()
+						if token in verification_tokens:
+							del verification_tokens[token]
+						verif_token_mutex.release()
+						errorCode = 0
+				except db.db_exception as e:
+					print(e, file=sys.stderr)
+					errorCode = 3
+
+	return json.dumps({
+		'errorCode': errorCode,
+	})
+
 
 if __name__ == '__main__':
 	app.run(host='0.0.0.0', port=5000, debug=True)

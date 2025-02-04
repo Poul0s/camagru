@@ -30,4 +30,8 @@ clean:
 	-docker volume rm $(shell docker volume ls -q);
 	-docker network rm $(shell docker network ls -q) 2>/dev/null
 
+fclean: clean
+	@echo -n "Are you sure to delete all data including db? [y/N] " && read ans && [ $${ans:-N} = y ]
+	sudo rm -rf volumes/mariadb
+
 .PHONY: all build up down logs clean shell-nginx

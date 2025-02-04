@@ -53,10 +53,26 @@
 				$_SESSION["userId"] = $stmt->insert_id;
 				$_SESSION["username"] = $_POST['username'];
 				session_regenerate_id();
-				redirectNext();
 				$stmt->close();
 				$conn->close();
 				
+				include '../utils/api.php';
+
+				$params = array(
+					'email' => $_POST['email'],
+					'username' => $_POST['username']
+				);
+
+				$res = fetchAPI('verify-mail', 'POST', $params);
+				// todo check res or data null
+				$data = json_decode($res, 1);
+				if ($data['success'] == true) {
+					// todo popup confirm email sent
+				} else {
+					// todo popup err
+				}
+
+				redirectNext();
 				die();
 			} catch (mysqli_sql_exception $e) {
 				$stmt->close();
