@@ -97,7 +97,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<?php include('../utils/header.php'); ?>
+		<?php include('../utils/head.php'); ?>
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>

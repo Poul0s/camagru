@@ -90,7 +90,9 @@ form button[type=submit] {
 	border: none;
 }
 
-
+form button[type=submit]:hover {
+	background-color: #00609B;
+}
 
 
 form input:hover, form input:focus {

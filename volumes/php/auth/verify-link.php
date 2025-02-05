@@ -1,7 +1,7 @@
 <?php
 
 if (isset($_GET["token"])) {
-		include 'utils/api.php';
+		include '../utils/api.php';
 		$token = $_GET['token'];
 		$params = array(
 			'token' => $_GET["token"]
@@ -14,7 +14,7 @@ if (isset($_GET["token"])) {
 		} else {
 			// todo popup success
 		}
-		include 'utils/redirectNext.php';
+		include '../utils/redirectNext.php';
 		redirectNext();
 	} else {
 		header($_SERVER['SERVER_PROTOCOL'] . ' 400 Bad request', true, 400);

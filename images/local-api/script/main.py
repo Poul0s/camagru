@@ -18,7 +18,7 @@ site_addr = os.getenv('SITE_ADDRESS')
 app = Flask(__name__)
 
 verif_token_mutex = threading.Lock()
-verification_tokens = {}
+verification_tokens = {} # todo maybe change to jwt
 verification_tokens_queue = []
 def verif_token_queue_watcher():
 	while True:
@@ -29,12 +29,12 @@ def verif_token_queue_watcher():
 		else:
 			curr_token = verification_tokens_queue[0]
 			if curr_token in verification_tokens_queue:
-				sleep_time = (config.verify_account_time * 60) - (datetime.now() - verification_tokens_queue[curr_token]['init_at']).total_seconds()
-				verif_token_mutex.release()
+				sleep_time = (config.verify_account_time * 60) - (datetime.now() - verification_tokens[curr_token]['init_at']).total_seconds()
 				if sleep_time > 0:
+					verif_token_mutex.release()
 					time.sleep(sleep_time)
+					verif_token_mutex.acquire()
 
-				verif_token_mutex.acquire()
 				if curr_token in verification_tokens:
 					del verification_tokens[curr_token]
 			verification_tokens_queue.pop(0)
@@ -75,7 +75,7 @@ def verify_mail():
 	object = config.verify_mail_data['object']
 	body = config.verify_mail_data['body'].format(
 		username = request.json['username'],
-		confirm_link = 'https://' + site_addr + '/verify-link.php?token=' + token)
+		confirm_link = 'https://' + site_addr + '/auth/verify-link.php?token=' + token)
 
 	success = send_mail(request.json['email'], object, body, config.verify_mail_data['mime_type'])
 
@@ -131,4 +131,4 @@ def confirm_mail():
 
 
 if __name__ == '__main__':
-	app.run(host='0.0.0.0', port=5000, debug=True)
+	app.run(host='0.0.0.0', port=5000, debug=False)

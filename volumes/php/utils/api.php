@@ -1,7 +1,7 @@
 <?php
 	function fetchAPI($path = '/', $method = 'POST', $data) {
 		$ch = curl_init();
-		$url = "http://api:5000/" . $path;
+		$url = "http://local-api:5000/" . $path;
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER,1);
 
 		echo json_encode($data);

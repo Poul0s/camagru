@@ -20,8 +20,11 @@ shell-nginx:
 shell-php:
 	docker exec -it php-server bash
 
-shell-api:
-	docker exec -it api bash
+shell-localApi:
+	docker exec -it local-api bash
+
+shell-publicApi:
+	docker exec -it public-api bash
 
 clean:
 	-docker stop $(shell docker ps -qa);
@@ -31,7 +34,7 @@ clean:
 	-docker network rm $(shell docker network ls -q) 2>/dev/null
 
 fclean: clean
-	@echo -n "Are you sure to delete all data including db? [y/N] " && read ans && [ $${ans:-N} = y ]
-	sudo rm -rf volumes/mariadb
+	@echo -n "Are you sure to delete all data including db? (sudo may be required) [y/N] " && read ans && [ $${ans:-N} = y ]
+	rm -rf volumes/mariadb || sudo rm -rf volumes/mariadb
 
 .PHONY: all build up down logs clean shell-nginx
