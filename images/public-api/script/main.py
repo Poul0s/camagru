@@ -14,7 +14,7 @@ def token_required(func):
 			cursor.close()
 			if user:
 				return func(user[0], *args, **kwargs)
-		return json.dumps({"message": "Unauthorized"}), 403
+		return json.dumps({"message": "Unauthorized"}), 401
 	wrapper.__name__ = func.__name__
 	return wrapper
 
@@ -32,6 +32,43 @@ def getUserGlobalInformation(authId, user_id):
 	cursor.close()
 	if user:
 		return json.dumps({"userId": user_id, "username": user[0], "nb_followers": user[1], "nb_following": user[2]})
+
+@app.route('/api/users/<user_id>/follow')
+@token_required
+def followUser(authId, user_id):
+	cursor = db.conn.cursor()
+	cursor.execute("SELECT 1 FROM relationship WHERE userId = %s AND targetId = %s AND state = 1;", (user_id, authId))
+	blocked = cursor.fetchone()
+	if blocked:
+		return 'Cannot follow this user.', 403
+	cursor.execute("SELECT id, state FROM relationship WHERE userId = %s AND targetId = %s;", (authId, user_id))
+	relation = cursor.fetchone()
+	success = True
+	if not relation:
+		cursor.execute("INSERT INTO relationship (userId, targetId, state) VALUES (%s, %s, 0);", (authId, user_id))
+		db.conn.commit()
+		success = cursor.rowcount > 0
+	elif relation[1] != 0:
+		cursor.execute("UPDATE relationship SET state = 0 WHERE id = %s;", (relation[0],))
+		db.conn.commit()
+		success = cursor.rowcount > 0
+	cursor.close()
+	return json.dumps({'success': success})
+
+# can be used to unblock
+@app.route('/api/users/<user_id>/unfollow')
+@token_required
+def unfollowUser(authId, user_id):
+	cursor = db.conn.cursor()
+	cursor.execute("DELETE FROM relationship WHERE userId = %s AND targetId = %s;", (authId, user_id))
+	db.conn.commit()
+	cursor.close()
+	return json.dumps({'success': True})
+
+@app.route('/api/users/<user_id>/block')
+@token_required
+def blockUser(authId, user_id):
+	return 'TODO', 500
 
 @app.route('/api/getFollowSuggestions')
 @token_required
@@ -53,7 +90,7 @@ def getFollowSuggestions(authId):
 	result = cursor.fetchall()
 	cursor.close()
 	return json.dumps({'suggestions': [{'username': sugg[0], 'id': sugg[1]} for sugg in result]})
-	
+
 
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)
