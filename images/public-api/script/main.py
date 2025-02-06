@@ -18,20 +18,18 @@ def token_required(func):
 	wrapper.__name__ = func.__name__
 	return wrapper
 
-@app.route('/api/users/<user_id>')
+@app.route('/api/users/<username>')
 @token_required
-def getUserGlobalInformation(authId, user_id):
-	if not user_id.isdigit():
-		return "user id must be a positive integer", 400
+def getUserGlobalInformation(authId, username):
 	cursor = db.conn.cursor()
-	cursor.execute("""SELECT username, 
+	cursor.execute("""SELECT id, username, 
 				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
 				(SELECT COUNT(1) FROM relationship WHERE userId = users.id) AS nb_following 
-				FROM users WHERE id = %s;""", (user_id,))
+				FROM users WHERE username = %s;""", (username,))
 	user = cursor.fetchone()
 	cursor.close()
 	if user:
-		return json.dumps({"userId": user_id, "username": user[0], "nb_followers": user[1], "nb_following": user[2]})
+		return json.dumps({"userId": user[0], "username": user[1], "nb_followers": user[2], "nb_following": user[3]})
 
 @app.route('/api/users/<user_id>/follow')
 @token_required
