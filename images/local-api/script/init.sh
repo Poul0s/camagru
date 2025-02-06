@@ -15,6 +15,15 @@ CREATE TABLE IF NOT EXISTS users (
   password TEXT(512) NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS sessions (
+  userId INTEGER UNSIGNED NOT NULL,
+  sessionId VARCHAR(128) PRIMARY KEY,
+    CONSTRAINT \`fk_session_user\`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
 # states: 0 = follow, 1 = block
 CREATE TABLE IF NOT EXISTS relationship (
   id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,

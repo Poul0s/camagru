@@ -50,9 +50,8 @@
 
 			try {
 				$stmt->execute();
-				$_SESSION["userId"] = $stmt->insert_id;
-				$_SESSION["username"] = $_POST['username'];
-				session_regenerate_id();
+				include 'auth.php';
+				loggedIn($_POST['username'], $stmt->insert_id);
 				$stmt->close();
 				$conn->close();
 				
@@ -180,6 +179,6 @@
 				return res;
 			}
 		</script>
-		<script src="/redirectWithNext.js"></script>
+		<script src="/script/redirectWithNext.js"></script>
 	</body>
 </html>

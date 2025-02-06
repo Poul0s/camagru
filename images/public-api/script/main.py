@@ -1,10 +1,59 @@
+import json
 from flask import Flask, request
+import db
 
 app = Flask(__name__)
 
-@app.route('/api/helloworld')
-def helloworld():
-	return 'hello world!'
+def token_required(func):
+	def wrapper(*args, **kwargs):
+		if 'PHPSESSID' in request.cookies:
+			session_id = request.cookies['PHPSESSID']
+			cursor = db.conn.cursor()
+			cursor.execute("SELECT userId FROM sessions WHERE sessionId = %s;", (session_id,))
+			user = cursor.fetchone()
+			cursor.close()
+			if user:
+				return func(user[0], *args, **kwargs)
+		return json.dumps({"message": "Unauthorized"}), 403
+	wrapper.__name__ = func.__name__
+	return wrapper
+
+@app.route('/api/users/<user_id>')
+@token_required
+def getUserGlobalInformation(authId, user_id):
+	if not user_id.isdigit():
+		return "user id must be a positive integer", 400
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT username, 
+				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
+				(SELECT COUNT(1) FROM relationship WHERE userId = users.id) AS nb_following 
+				FROM users WHERE id = %s;""", (user_id,))
+	user = cursor.fetchone()
+	cursor.close()
+	if user:
+		return json.dumps({"userId": user_id, "username": user[0], "nb_followers": user[1], "nb_following": user[2]})
+
+@app.route('/api/getFollowSuggestions')
+@token_required
+def getFollowSuggestions(authId):
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT username,
+				users.id,
+				COUNT(r1.targetId) AS nb_followed_by_following
+				FROM users
+					JOIN relationship r1 ON r1.targetId = users.id
+					JOIN relationship r2 ON r2.targetId = r1.userId
+				WHERE r2.userId = %s
+				AND r2.state = 0
+				AND r1.state = 0
+				AND users.id NOT IN (SELECT targetId FROM relationship WHERE userId = %s)
+				GROUP BY username
+				HAVING nb_followed_by_following > 0
+				ORDER BY nb_followed_by_following DESC;""", (authId, authId))
+	result = cursor.fetchall()
+	cursor.close()
+	return json.dumps({'suggestions': [{'username': sugg[0], 'id': sugg[1]} for sugg in result]})
+	
 
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)

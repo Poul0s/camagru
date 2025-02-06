@@ -28,7 +28,7 @@ def verif_token_queue_watcher():
 			time.sleep(config.verify_account_time * 60)
 		else:
 			curr_token = verification_tokens_queue[0]
-			if curr_token in verification_tokens_queue:
+			if curr_token in verification_tokens:
 				sleep_time = (config.verify_account_time * 60) - (datetime.now() - verification_tokens[curr_token]['init_at']).total_seconds()
 				if sleep_time > 0:
 					verif_token_mutex.release()

@@ -1,8 +1,8 @@
 <?php
 	include '../utils/checkConnected.php';
+	include './auth.php';
 
-	session_unset();
-	session_destroy();
+	loggedOut();
 	header("Location: /auth/login.php");
 	die();
 	?>

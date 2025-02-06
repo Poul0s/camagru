@@ -26,9 +26,8 @@
 		$res = $stmt->get_result();
 		if ($res->num_rows > 0) {
 			$row = $res->fetch_row();
-			$_SESSION["userId"] = $row[0];
-			$_SESSION["username"] = $row[1];
-			session_regenerate_id();
+			include 'auth.php';
+			loggedIn($row[1], $row[0]);
 			redirectNext();
 			$stmt->close();
 			$conn->close();
@@ -78,6 +77,6 @@
 		</div>
 
 
-		<script src="/redirectWithNext.js"></script>
+		<script src="/script/redirectWithNext.js"></script>
 	</body>
 </html>
