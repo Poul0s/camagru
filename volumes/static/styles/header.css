@@ -86,8 +86,10 @@
 
 #profileBtn {
 	margin-left: auto;
-	padding-right: 1vw;
+	margin-right: 1vw;
 	margin-top: auto;
 	margin-bottom: auto;
 	height: 6vh;
+	width: 6vh;
+	border-radius: 50%;
 }

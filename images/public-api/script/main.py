@@ -1,4 +1,5 @@
 import json
+import sys
 from flask import Flask, request
 import db
 
@@ -8,6 +9,7 @@ def token_required(func):
 	def wrapper(*args, **kwargs):
 		if 'PHPSESSID' in request.cookies:
 			session_id = request.cookies['PHPSESSID']
+			db.conn.commit()
 			cursor = db.conn.cursor()
 			cursor.execute("SELECT userId FROM sessions WHERE sessionId = %s;", (session_id,))
 			user = cursor.fetchone()
@@ -21,6 +23,7 @@ def token_required(func):
 @app.route('/api/users/<username>')
 @token_required
 def getUserGlobalInformation(authId, username):
+	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT id, username, 
 				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
@@ -34,6 +37,7 @@ def getUserGlobalInformation(authId, username):
 @app.route('/api/users/<user_id>/follow')
 @token_required
 def followUser(authId, user_id):
+	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("SELECT 1 FROM relationship WHERE userId = %s AND targetId = %s AND state = 1;", (user_id, authId))
 	blocked = cursor.fetchone()
@@ -57,6 +61,7 @@ def followUser(authId, user_id):
 @app.route('/api/users/<user_id>/unfollow')
 @token_required
 def unfollowUser(authId, user_id):
+	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("DELETE FROM relationship WHERE userId = %s AND targetId = %s;", (authId, user_id))
 	db.conn.commit()
@@ -71,6 +76,7 @@ def blockUser(authId, user_id):
 @app.route('/api/getFollowSuggestions')
 @token_required
 def getFollowSuggestions(authId):
+	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT username,
 				users.id,

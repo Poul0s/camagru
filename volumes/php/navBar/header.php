@@ -10,5 +10,5 @@
 		</div>
 		<img class="main-header-nav-elem" id="new-post-btn" src="/svg/newPostLogo.svg" />
 	</nav>
-	<img id="profileBtn" src="/defaultPP.png" />
+	<img id="profileBtn" src="/defaultPP.jpg" />
 </header>

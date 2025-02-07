@@ -48,7 +48,7 @@ async function loadFollowSuggestions() {
 			elem.dataset.targetid = user.id;
 			
 			let pp = document.createElement("img");
-			pp.src = "/defaultPP.png"; // todo get user pp
+			pp.src = "/defaultPP.jpg"; // todo get user pp
 			pp.classList.add("fsb-list-pp");
 			elem.appendChild(pp);
 			
