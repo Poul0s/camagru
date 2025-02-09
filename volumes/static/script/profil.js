@@ -3,6 +3,7 @@ const nbFollowersSuffix = "followers";
 const nbFollowingSuffix = "following";
 const followButton = "Follow";
 const unfollowButton = "Unfollow";
+var user_id = null;
 
 function minimizeNumber(number) {
 	if (number >= 1e9) {
@@ -23,10 +24,11 @@ function loadProfilContent(userData) {
 	let nbFollowingElem = document.getElementById("nb_following");
 	let followButtonElem = document.getElementById("follow-button");
 	if (userData) {
+		user_id = userData.userId;
 		usernameElem.innerText = userData.username;
-		nbPostElem.innerText = userData.nb_post + " " + nbPostSuffix;
-		nbFollowersElem.innerText = userData.nb_followers + " " + nbFollowersSuffix;
-		nbFollowingElem.innerText = userData.nb_following + " " + nbFollowingSuffix;
+		nbPostElem.innerText = minimizeNumber(userData.nb_post) + " " + nbPostSuffix;
+		nbFollowersElem.innerText = minimizeNumber(userData.nb_followers) + " " + nbFollowersSuffix;
+		nbFollowingElem.innerText = minimizeNumber(userData.nb_following) + " " + nbFollowingSuffix;
 		followButtonElem.innerText = userData.following ? unfollowButton : followButton;
 		if (userData.username === current_username) {
 			followButtonElem.setAttribute("disabled", "true");

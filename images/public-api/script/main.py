@@ -1,9 +1,12 @@
 import json
+import os
 import sys
 from flask import Flask, request
 import db
 
 app = Flask(__name__)
+
+pages_size = int(os.getenv('API_PAGES_SIZE', 10))
 
 def token_required(func):
 	def wrapper(*args, **kwargs):
@@ -35,8 +38,10 @@ def getUserGlobalInformation(authId, username):
 	cursor.close()
 	if user:
 		return json.dumps({"userId": user[0], "username": user[1], "nb_followers": user[2], "nb_following": user[3], "following": user[4], "nb_post": user[5]})
-
-@app.route('/api/users/<user_id>/follow')
+	else:
+		return json.dumps({"message": "User not found", "success": False}), 404
+	
+@app.route('/api/users/<int:user_id>/follow')
 @token_required
 def followUser(authId, user_id):
 	if (authId == user_id):
@@ -62,7 +67,7 @@ def followUser(authId, user_id):
 	return json.dumps({'success': success})
 
 # can be used to unblock
-@app.route('/api/users/<user_id>/unfollow')
+@app.route('/api/users/<int:user_id>/unfollow')
 @token_required
 def unfollowUser(authId, user_id):
 	if (authId == user_id):
@@ -74,12 +79,42 @@ def unfollowUser(authId, user_id):
 	cursor.close()
 	return json.dumps({'success': True})
 
-@app.route('/api/users/<user_id>/block')
+@app.route('/api/users/<int:user_id>/block')
 @token_required
 def blockUser(authId, user_id):
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot block yourself.', 'success': False}), 403
 	return 'TODO', 500
+
+@app.route('/api/users/<int:user_id>/followers/<int:page>')
+@token_required
+def getFollowers(authId, user_id, page):
+	db.conn.commit()
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT users.id, users.username
+				FROM relationship
+				JOIN users ON users.id = relationship.userId
+				WHERE relationship.targetId = %s AND relationship.state = 0
+				ORDER BY id DESC
+				LIMIT %s OFFSET %s;""", (user_id, pages_size, pages_size * page))
+	result = cursor.fetchall()
+	cursor.close()
+	return json.dumps({'followers': [{'id': follower[0], 'username': follower[1]} for follower in result]})
+
+@app.route('/api/users/<int:user_id>/following/<int:page>')
+@token_required
+def getFollowing(authId, user_id, page):
+	db.conn.commit()
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT users.id, users.username
+				FROM relationship
+				JOIN users ON users.id = relationship.targetId
+				WHERE relationship.userId = %s AND relationship.state = 0
+				ORDER BY id DESC
+				LIMIT %s OFFSET %s;""", (user_id, pages_size, pages_size * page))
+	result = cursor.fetchall()
+	cursor.close()
+	return json.dumps({'following': [{'id': following[0], 'username': following[1]} for following in result]})
 
 @app.route('/api/getFollowSuggestions')
 @token_required
@@ -110,7 +145,6 @@ def getFollowSuggestions(authId):
 		result = cursor.fetchall()
 	cursor.close()
 	return json.dumps({'suggestions': [{'username': sugg[0], 'id': sugg[1]} for sugg in result]})
-
 
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)

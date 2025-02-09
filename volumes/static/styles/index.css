@@ -47,6 +47,15 @@
 	margin-top: 0.5vh;
 }
 
+.fsb-list-infoContainer {
+	display: flex;
+	flex-direction: row;
+	height: 100%;
+	overflow: hidden;
+	flex-grow: 1;
+	pointer-events: none;
+}
+
 .fsb-list-pp {
 	border-radius: 50%;
 	width: 4.5vh;
@@ -55,6 +64,8 @@
 	margin-top: auto;
 	margin-bottom: auto;
 	flex-grow: 0;
+	cursor: pointer;
+	pointer-events: auto;
 }
 
 .fsb-list-username {
@@ -66,6 +77,24 @@
 	white-space: nowrap;
 	overflow: hidden;
 	flex-grow: 1;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.fsb-list-infoContainer:hover .fsb-list-pp {
+	filter: brightness(0.7);
+}
+
+.fsb-list-infoContainer:hover .fsb-list-username {
+	color: #D0D0D0;
+}
+
+.fsb-list-infoContainer:active .fsb-list-pp {
+	filter: brightness(0.5);
+}
+
+.fsb-list-infoContainer:active .fsb-list-username {
+	color: #C0C0C0;
 }
 
 .fsb-list-followBtn {
@@ -75,18 +104,10 @@
 	margin-right: 0.5vw;
 	margin-left: 0.3vw;
 	cursor: pointer;
-	flex-shrink: 0
+	flex-shrink: 0;
 }
+
 
 .fsb-list-followBtn:hover {
 	color: #2979AB;
-}
-
-
-.testblock {
-	background-color: red;
-	width: 15px;
-	height: 15px;
-	margin-top: 2px;
-	display: block;
 }
