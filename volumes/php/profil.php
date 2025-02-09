@@ -19,19 +19,17 @@
 					<div id="prh-global-info">
 						<div id="prh-gi-actions">
 							<span id="prh-gi-username"></span>
-							<button class="prh-gi-actionButton">Follow</button>
-							<button class="prh-gi-actionButton">Contact</button>
+							<button class="prh-gi-actionButton" id="follow-button">Follow</button>
+							<button class="prh-gi-actionButton" id="contact-button">Contact</button>
 						</div>
 						<div id="prh-gi-infos">
-
+							<span class="prh-gi-info" id="nb_post">-1</span>
+							<span class="prh-gi-info" id="nb_followers">-1</span>
+							<span class="prh-gi-info" id="nb_following">-1</span>
 						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-
-
-		<p id="nb_followers"></p>
-		<p id="nb_following"></p>
 	</body>
 </html>

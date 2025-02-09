@@ -93,3 +93,11 @@
 	width: 6vh;
 	border-radius: 50%;
 }
+
+#profileBtn:hover {
+	filter: brightness(0.7);
+}
+
+#profileBtn:active {
+	filter: brightness(0.5);
+}

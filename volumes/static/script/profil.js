@@ -1,13 +1,38 @@
+const nbPostSuffix = "posts";
+const nbFollowersSuffix = "followers";
+const nbFollowingSuffix = "following";
+const followButton = "Follow";
+const unfollowButton = "Unfollow";
+
+function minimizeNumber(number) {
+	if (number >= 1e9) {
+		return (number / 1e9).toFixed(1) + 'B';
+	} else if (number >= 1e6) {
+		return (number / 1e6).toFixed(1) + 'M';
+	} else if (number >= 1e3) {
+		return (number / 1e3).toFixed(1) + 'K';
+	} else {
+		return number.toString();
+	}
+}
+
 function loadProfilContent(userData) {
-	let usernameElem = document.getElementById("prh-gi-username") ;
-	let nbFollowersElem = document.getElementById("nb_followers") ;
-	let nbFollowingElem = document.getElementById("nb_following") ;
+	let usernameElem = document.getElementById("prh-gi-username");
+	let nbPostElem = document.getElementById("nb_post");
+	let nbFollowersElem = document.getElementById("nb_followers");
+	let nbFollowingElem = document.getElementById("nb_following");
+	let followButtonElem = document.getElementById("follow-button");
 	if (userData) {
 		usernameElem.innerText = userData.username;
-		nbFollowersElem.innerText = userData.nb_followers;
-		nbFollowingElem.innerText = userData.nb_following;
+		nbPostElem.innerText = userData.nb_post + " " + nbPostSuffix;
+		nbFollowersElem.innerText = userData.nb_followers + " " + nbFollowersSuffix;
+		nbFollowingElem.innerText = userData.nb_following + " " + nbFollowingSuffix;
+		followButtonElem.innerText = userData.following ? unfollowButton : followButton;
+		if (userData.username === current_username) {
+			followButtonElem.setAttribute("disabled", "true");
+		}
 	} else {
-		// TODO
+		// TODO (user doesnt exist)
 	}
 }
 
