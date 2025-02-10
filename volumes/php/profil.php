@@ -4,14 +4,14 @@
 
 <html>
 	<head>
-		<?php include('utils/head.php'); ?>
+		<?php include('components/head.php'); ?>
 		<link rel="stylesheet" href="/styles/header.css">
 		<link rel="stylesheet" href="/styles/footer.css">
 		<link rel="stylesheet" href="/styles/profil.css">
 		<script src="/script/profil.js"></script>
 	</head>
 	<body>
-		<?php include('navBar/header.php'); ?>
+		<?php include('components/navBar/header.php'); ?>
 		<div class="fitPageContainer">
 			<div id="profilContainer">
 				<div id="profil-header">

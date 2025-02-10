@@ -44,6 +44,14 @@
 	margin-bottom: auto;
 }
 
+.main-header-nav-elem:hover img, img.main-header-nav-elem:hover {
+	filter: invert(0.2);
+}
+
+.main-header-nav-elem:active img, img.main-header-nav-elem:active {
+	filter: invert(0.3);
+}
+
 #search-btn {
 	height: 5.4vh;
 }

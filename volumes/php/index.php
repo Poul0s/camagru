@@ -2,13 +2,13 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<?php include('utils/head.php'); ?>
+		<?php include('components/head.php'); ?>
 		<link rel="stylesheet" href="/styles/header.css">
 		<link rel="stylesheet" href="/styles/footer.css">
 		<link rel="stylesheet" href="/styles/index.css">
 	</head>
 	<body>
-		<?php include('navBar/header.php'); ?>
+		<?php include('components/navBar/header.php'); ?>
 		<div class="fitPageContainer">
 			<div id="posts" class="gen-scroll">
 			</div>
@@ -19,7 +19,7 @@
 				</ul>
 			</div>
 		</div>
-		<?php include('navBar/footer.php'); ?>
+		<?php include('components/navBar/footer.php'); ?>
 		<!-- <button onclick="window.location = '/auth/logout.php'">logout</button> -->
 		<script src="/script/index.js"></script>
 	</body>

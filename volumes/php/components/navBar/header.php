@@ -1,5 +1,5 @@
 <header id="main-header">
-	<div id="main-header-logo"></div>
+	<div id="main-header-logo" onclick="window.location = '/';"></div>
 	<nav id="main-header-nav">
 		<img class="main-header-nav-elem" id="search-btn" src="/svg/searchLogo.svg" />
 		<div class="main-header-nav-elem" id="msg-btn">
