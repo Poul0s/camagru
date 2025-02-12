@@ -1,0 +1,18 @@
+<?php
+	include 'utils/checkConnected.php';
+	?>
+
+<html>
+	<head>
+		<?php include('components/head.php'); ?>
+		<link rel="stylesheet" href="/styles/header.css">
+		<link rel="stylesheet" href="/styles/footer.css">
+		<link rel="stylesheet" href="/styles/search.css">
+	</head>
+	<body>
+		<?php include('components/navBar/header.php'); ?>
+		<div class="fitPageContainer">
+			<div class="flex flex-column"></div>
+		</div>
+	</body>
+</html>

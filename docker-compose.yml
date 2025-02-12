@@ -1,7 +1,10 @@
 services:
   mariadb:
-    image: mariadb
+    container_name: mariadb
     env_file: .env
+    build:
+      context: ./images/mariadb
+      dockerfile: Dockerfile
     volumes:
       - db-data:/var/lib/mysql/camagru
     networks:

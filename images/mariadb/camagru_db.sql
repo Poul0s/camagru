@@ -1,0 +1,130 @@
+USE ${MARIADB_DATABASE};
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(${USERNAME_MAX_SIZE}) NOT NULL UNIQUE KEY,
+  email VARCHAR(${EMAIL_MAX_SIZE}) NOT NULL UNIQUE KEY,
+  email_confirmed BOOLEAN NOT NULL DEFAULT 0,
+  password TEXT(512) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  userId INTEGER UNSIGNED NOT NULL,
+  sessionId VARCHAR(128) PRIMARY KEY,
+    CONSTRAINT `fk_session_user`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+# states: 0 = follow, 1 = block
+CREATE TABLE IF NOT EXISTS relationship (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  userId INTEGER UNSIGNED NOT NULL,
+  targetId INTEGER UNSIGNED NOT NULL,
+  state TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    CONSTRAINT `fk_relationship_user`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+    CONSTRAINT `fk_relationship_target_user`
+    FOREIGN KEY (targetId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  authorId INTEGER UNSIGNED NOT NULL,
+  description VARCHAR(${COMMENT_MAX_SIZE}) NOT NULL,
+    CONSTRAINT `fk_post_author_id`
+    FOREIGN KEY (authorId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post_like (
+  userId INTEGER UNSIGNED NOT NULL,
+  postId INTEGER UNSIGNED NOT NULL,
+    CONSTRAINT `fk_post_like_user`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+    CONSTRAINT `fk_post_like_post_id`
+    FOREIGN KEY (postId) REFERENCES post (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post_comment (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  authorId INTEGER UNSIGNED NOT NULL,
+  postId INTEGER UNSIGNED NOT NULL,
+  content VARCHAR(${COMMENT_MAX_SIZE}) NOT NULL,
+    CONSTRAINT `fk_post_comment_user`
+    FOREIGN KEY (authorId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+    CONSTRAINT `fk_post_comment_post`
+    FOREIGN KEY (postId) REFERENCES post (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS post_comment_like (
+  userId INTEGER UNSIGNED NOT NULL,
+  commentId INTEGER UNSIGNED NOT NULL,
+    CONSTRAINT `fk_post_comment_like_user`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+    CONSTRAINT `fk_post_comment_like_comment`
+    FOREIGN KEY (commentId) REFERENCES post_comment (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+DELIMITER $$
+CREATE OR REPLACE FUNCTION levenshtein (s1 VARCHAR(255), s2 VARCHAR(255))
+  RETURNS INT
+  DETERMINISTIC
+  BEGIN
+    DECLARE s1_len, s2_len, i, j, dist, dist_temp, cost INT;
+    DECLARE dist_inter1, dist_inter2 VARBINARY(256);
+
+    IF (s1 = s2) THEN
+      RETURN 0;
+    ELSE
+      SET s1_len = CHAR_LENGTH(s1), s2_len = CHAR_LENGTH(s2);
+      IF s1_len = 0 THEN
+        RETURN s2_len;
+      ELSEIF s2_len = 0 THEN
+        RETURN s1_len;
+      ELSE
+        SET dist_inter2 = 0x00, j = 1, i = 1, dist = 0;
+        
+        WHILE j <= s2_len DO
+          SET dist_inter2 = CONCAT(dist_inter2, UNHEX(HEX(j))), j = j + 1;
+        END WHILE;
+          
+        WHILE i <= s1_len DO
+          SET dist = i, dist_inter1 = UNHEX(HEX(i)), j = 1;
+          WHILE j <= s2_len DO
+            SET dist = dist + 1, cost = (SUBSTRING(s1, i, 1) != SUBSTRING(s2, j, 1));
+            SET dist_temp = CONV(HEX(SUBSTRING(dist_inter2, j, 1)), 16, 10) + cost;
+            IF dist > dist_temp THEN
+              SET dist = dist_temp;
+            END IF;
+            SET dist_temp = CONV(HEX(SUBSTRING(dist_inter2, j + 1, 1)), 16, 10) + 1;
+            IF dist > dist_temp THEN
+              SET dist = dist_temp;
+            END IF;
+            SET dist_inter1 = CONCAT(dist_inter1, UNHEX(HEX(dist))), j = j + 1;
+          END WHILE;
+
+          SET dist_inter2 = dist_inter1, i = i + 1;
+        END WHILE;
+        RETURN dist;
+      END IF;
+    END IF;
+  END$$
+DELIMITER ;

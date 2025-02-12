@@ -26,7 +26,6 @@ def token_required(func):
 @app.route('/api/users/<username>')
 @token_required
 def getUserGlobalInformation(authId, username):
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT id, username, 
 				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
@@ -46,7 +45,6 @@ def getUserGlobalInformation(authId, username):
 def followUser(authId, user_id):
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot follow yourself.', 'success': False}), 403
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("SELECT 1 FROM relationship WHERE userId = %s AND targetId = %s AND state = 1;", (user_id, authId))
 	blocked = cursor.fetchone()
@@ -72,7 +70,6 @@ def followUser(authId, user_id):
 def unfollowUser(authId, user_id):
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot unfollow yourself.', 'success': False}), 403
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("DELETE FROM relationship WHERE userId = %s AND targetId = %s;", (authId, user_id))
 	db.conn.commit()
@@ -89,7 +86,6 @@ def blockUser(authId, user_id):
 @app.route('/api/users/<int:user_id>/followers/<int:page>')
 @token_required
 def getFollowers(authId, user_id, page):
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT users.id, users.username
 				FROM relationship
@@ -104,7 +100,6 @@ def getFollowers(authId, user_id, page):
 @app.route('/api/users/<int:user_id>/following/<int:page>')
 @token_required
 def getFollowing(authId, user_id, page):
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT users.id, users.username
 				FROM relationship
@@ -119,7 +114,6 @@ def getFollowing(authId, user_id, page):
 @app.route('/api/getFollowSuggestions')
 @token_required
 def getFollowSuggestions(authId):
-	db.conn.commit()
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT username,
 				users.id,
@@ -131,20 +125,38 @@ def getFollowSuggestions(authId):
 				AND r2.state = 0
 				AND r1.state = 0
 				AND users.id NOT IN (SELECT targetId FROM relationship WHERE userId = %s)
+				AND users.id != %s
 				GROUP BY username
 				HAVING nb_followed_by_following > 0
-				ORDER BY nb_followed_by_following DESC;""", (authId, authId))
+				ORDER BY nb_followed_by_following DESC;""", (authId, authId, authId))
 	result = cursor.fetchall()
 	if len(result) == 0:
 		cursor.execute("""
 			SELECT username, id
 			FROM users
 			WHERE id NOT IN (SELECT targetId FROM relationship WHERE userId = %s)
+				AND id != %s
 			ORDER BY (SELECT COUNT(*) FROM relationship WHERE targetId = users.id AND state = 0) DESC
-			LIMIT 10;""", (authId,))
+			LIMIT 10;""", (authId,authId))
 		result = cursor.fetchall()
 	cursor.close()
 	return json.dumps({'suggestions': [{'username': sugg[0], 'id': sugg[1]} for sugg in result]})
+
+@app.route('/api/search/<string:username>')
+@token_required
+def searchUser(authId, username):
+	cursor = db.conn.cursor()
+	cursor.execute(""" SELECT username,
+				id,
+				LEVENSHTEIN(%s, username) AS search_dist
+				FROM users
+				WHERE search_dist < LEAST(CHAR_LENGTH(%s), CHAR_LENGTH(username))
+				ORDER BY search_dist ASC;
+		""", (username, username))
+	# todo order also by already following and common follow
+	result = cursor.fetchall()
+	cursor.close()
+	return json.dumps([{'username': user[0], 'id': user[1]} for user in result])
 
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)
