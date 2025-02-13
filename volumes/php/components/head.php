@@ -9,4 +9,9 @@
 			echo 'null';
 		}
 	?>;
+
+
+	String.prototype.urlify = function() {
+		return this.replace(/[%&\/#]/g, c => "%" + c.charCodeAt(0).toString(16));
+	}
 </script>

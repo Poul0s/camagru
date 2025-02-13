@@ -30,7 +30,7 @@
 	}
 	searchInput.addEventListener("keyup", event => {
 		if (event.key == "Enter" && searchInput.value != "") {
-			let query = searchInput.value.replace(/[%&\/#]/g, c => "%" + c.charCodeAt(0).toString(16));
+			let query = searchInput.value.urlify();
 			window.location = "/search.php?q=" + query;
 		}
 	})

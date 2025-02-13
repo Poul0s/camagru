@@ -142,17 +142,18 @@ def getFollowSuggestions(authId):
 	cursor.close()
 	return json.dumps({'suggestions': [{'username': sugg[0], 'id': sugg[1]} for sugg in result]})
 
-@app.route('/api/search/<string:username>')
+@app.route('/api/search/<string:username>/<int:page>')
 @token_required
-def searchUser(authId, username):
+def searchUser(authId, username, page):
 	cursor = db.conn.cursor()
 	cursor.execute(""" SELECT username,
 				id,
 				LEVENSHTEIN(%s, username) AS search_dist
 				FROM users
-				WHERE search_dist < LEAST(CHAR_LENGTH(%s), CHAR_LENGTH(username))
-				ORDER BY search_dist ASC;
-		""", (username, username))
+				WHERE LEVENSHTEIN(%s, username) < LEAST(CHAR_LENGTH(%s), CHAR_LENGTH(username))
+				ORDER BY search_dist ASC
+				LIMIT %s OFFSET %s;
+		""", (username, username, username, pages_size, pages_size * page))
 	# todo order also by already following and common follow
 	result = cursor.fetchall()
 	cursor.close()

@@ -1,6 +1,6 @@
 <?php
 	include 'utils/checkConnected.php';
-	?>
+?>
 
 <html>
 	<head>
@@ -9,10 +9,14 @@
 		<link rel="stylesheet" href="/styles/footer.css">
 		<link rel="stylesheet" href="/styles/search.css">
 	</head>
+
 	<body>
 		<?php include('components/navBar/header.php'); ?>
 		<div class="fitPageContainer">
-			<div class="flex flex-column"></div>
+			<div id="usersSearchList">
+				<img src="/loading.gif" id="loadingUsersGif" />
+			</div>
 		</div>
+		<script src="/script/search.js"></script>
 	</body>
 </html>
