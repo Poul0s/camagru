@@ -9,9 +9,12 @@
 			echo 'null';
 		}
 	?>;
-
-
-	String.prototype.urlify = function() {
-		return this.replace(/[%&\/#]/g, c => "%" + c.charCodeAt(0).toString(16));
-	}
+	const current_userid = <?php 
+		if ( isset($_SESSION['userId']) ) {
+			echo $_SESSION['userId'];
+		} else {
+			echo 'null';
+		}
+	?>;
 </script>
+<script src="/script/global.js"></script>

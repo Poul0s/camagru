@@ -34,4 +34,9 @@
 			window.location = "/search.php?q=" + query;
 		}
 	})
+	if (window.location.pathname === "/search.php") {
+		let params = new URLSearchParams(document.location.search);
+		let search = params.get('q') || "";
+		searchInput.value = search;
+	}
 </script>

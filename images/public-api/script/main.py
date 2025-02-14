@@ -30,7 +30,7 @@ def getUserGlobalInformation(authId, username):
 	cursor.execute("""SELECT id, username, 
 				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
 				(SELECT COUNT(1) FROM relationship WHERE userId = users.id) AS nb_following,
-				(SELECT COUNT(1) FROM relationship WHERE userId = %s AND targetId = users.id) AS following,
+				EXISTS(SELECT 1 FROM relationship WHERE userId = %s AND targetId = users.id AND state = 0) AS following,
 				(SELECT COUNT(1) FROM post WHERE authorId = users.id) AS nb_post 
 				FROM users WHERE username = %s;""", (authId, username))
 	user = cursor.fetchone()
@@ -148,16 +148,17 @@ def searchUser(authId, username, page):
 	cursor = db.conn.cursor()
 	cursor.execute(""" SELECT username,
 				id,
-				LEVENSHTEIN(%s, username) AS search_dist
+				LEVENSHTEIN(%s, username) AS search_dist,
+				EXISTS(SELECT 1 FROM relationship WHERE userId = %s AND targetId = users.id AND state = 0) AS following
 				FROM users
-				WHERE LEVENSHTEIN(%s, username) < LEAST(CHAR_LENGTH(%s), CHAR_LENGTH(username))
-				ORDER BY search_dist ASC
+				WHERE LEVENSHTEIN(%s, username) <= 0.7 * CHAR_LENGTH(username)
+				ORDER BY following DESC, search_dist ASC
 				LIMIT %s OFFSET %s;
-		""", (username, username, username, pages_size, pages_size * page))
+		""", (username, authId, username, pages_size, pages_size * page))
 	# todo order also by already following and common follow
 	result = cursor.fetchall()
 	cursor.close()
-	return json.dumps([{'username': user[0], 'id': user[1]} for user in result])
+	return json.dumps([{'username': user[0], 'id': user[1], 'following': user[3]} for user in result])
 
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)

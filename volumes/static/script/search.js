@@ -1,10 +1,7 @@
-const followSuggestionBtnVal = "Follow +"
-const followSuggestionBtnUndoVal = "Unfollow -"
-
 let loadingUsers = false;
 let nextLoadPage = 0;
 let params = new URLSearchParams(document.location.search);
-let search = params.get('q');
+let search = params.get('q') || "";
 
 function toggleLoadingUsers(toggle) {
 	loadingUsers = toggle;
@@ -38,10 +35,20 @@ function loadNextPage() {
 			userElem.innerText = element.username;
 			userRow.appendChild(userElem);
 
-			let followBtn = document.createElement("span");
-			followBtn.classList.add("uSL-btn")
-			followBtn.innerText = followSuggestionBtnVal; // todo get is following
-			userRow.appendChild(followBtn);
+			if (element['id'] !== current_userid) {
+				let followBtn = document.createElement("span");
+				followBtn.classList.add("uSL-btn")
+				followBtn.innerText = element['following'] ? followBtnUndoVal : followBtnVal;
+				followBtn.dataset.following = element['following'] ? "1" : "0";
+				followBtn.addEventListener("click", followUserButton);
+				userRow.appendChild(followBtn);
+			}
+			
+			userRow.addEventListener("click", (event) => {
+				if (!event.target.classList.contains("uSL-btn")) {
+					window.location = "/profil.php?username=" + element.username.urlify();
+				}
+			})
 
 			usersSearchList.insertBefore(userRow, loadingUsersGif);
 		});
