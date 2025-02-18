@@ -172,16 +172,16 @@ def getConversations(authId, page):
 				FROM conversation
 				JOIN conversation_member member
 				ON member.convId = conversation.id
-				JOIN conversation_message msg
+				LEFT JOIN conversation_message msg
 				ON msg.convId = conversation.id
 				WHERE member.userId = %s
-				GROUP BY conversation
-				ORDER BY MAX(msg.id) DESC
+				GROUP BY conversation.id
+				ORDER BY MAX(msg.id) DESC, conversation.id DESC
 				LIMIT %s OFFSET %s;
 		""", (authId, pages_size, pages_size * page))
 	conversations = cursor.fetchall()
 	if len(conversations) > 0:
-		convIds = [conv[0] for conv in conversations]
+		convIds = [str(conv[0]) for conv in conversations]
 		convIdsStr = ','.join(convIds)
 		cursor.execute(f"""SELECT member.convId,
 				 member.userId,
@@ -240,11 +240,8 @@ def getMessages(authId, convNb, page):
 		'content': msg[2]
 	} for msg in result])
 
-@app.route('/api/messages/get_conv_by_user/<int:userId>')
-@token_required
-def getConvByUsername(authId, userId):
+def GetConvByUser(authId, targetId):
 	cursor = db.conn.cursor()
-	# todo include username
 	cursor.execute("""SELECT conv.id,
 				auth.userId,
 				auth.lastMsgRead,
@@ -254,30 +251,88 @@ def getConvByUsername(authId, userId):
 				JOIN conversation_member auth
 				ON auth.convId = conv.id
 				JOIN conversation_member target
-				ON auth.convId = conv.id
-				WHERE auth.id = %s
-				AND target.id = %s
-				""", (authId, userId))
+				ON target.convId = conv.id
+				AND target.userId != auth.userId
+				WHERE auth.userId = %s
+				AND target.userId = %s
+				""", (authId, targetId))
 	result = cursor.fetchone()
 	cursor.close()
+	return result
+
+@app.route('/api/messages/get_conv_by_user/<int:userId>')
+@token_required
+def getConvByUser(authId, userId):
+	result = GetConvByUser(authId, userId)
+	
 	ret = None
 	if result:
 		ret = {
-			'convId': ret[0],
+			'convId': result[0],
 			'members': [
-				{'userId': ret[1], 'lastMsgRead': ret[2]},
-				{'userId': ret[3], 'lastMsgRead': ret[4]},
+				{'userId': result[1], 'lastMsgRead': result[2]},
+				{'userId': result[3], 'lastMsgRead': result[4]},
 			]
 		}
 	else:
 		ret = {'convId': None}
 	return json.dumps(ret)
 
+@app.route('/api/messages/create_conversation/<int:userId>')
+@token_required
+def createConversation(authId, userId):
+	if authId == userId:
+		return json.dumps({'message': 'Cannot start a conversation with yourself'}), 401
+	cursor = db.conn.cursor()
+	cursor.execute("SELECT 1 FROM users WHERE id = %s;", (userId,))
+	exist = cursor.fetchone()
+	if exist:
+		conv = GetConvByUser(authId, userId)
+		if conv:
+			cursor.close()
+			return json.dumps({'id': conv[0]})
+		else:
+			cursor.execute("INSERT INTO conversation () VALUES ();")
+			db.conn.commit()
+			conv_id = cursor.lastrowid
+			if not conv_id:
+				cursor.close()
+				return json.dumps({'message': "Failed to create new conversation"}), 500
+			cursor.execute("INSERT INTO conversation_member (convId, userId) VALUES (%s, %s), (%s, %s);", (conv_id, authId, conv_id, userId))
+			db.conn.commit()
+			cursor.close()
+			return json.dumps({'id': conv_id})
+	else:
+		cursor.close()
+		return json.dumps({'message':"User doesnt exist"}), 404
+
 @app.route('/api/messages/conversation/<int:convNb>/post_message', methods=['POST'])
 @token_required
 def send_message(authId, convNb):
-	# check for msglength
-	return "TODO", 404
+	content = request.json['content']
+	if content == "":
+		return json.dumps({'message': 'Message cannot be empty'}), 401
+	if len(content) > 2048: # todo get real size
+		return json.dumps({'message': 'Message too long'}), 401
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT 1
+				FROM conversation
+				JOIN conversation_member member
+				ON member.convId = conversation.id
+				WHERE conversation.id = %s
+				AND member.id = %s""", (convNb, authId))
+	exist = cursor.fetchone()
+	if exist:
+		cursor.execute("""INSERT INTO conversation_message (convId, authorId, content)
+				VALUES (%s, %s, %s)""", (convNb, authId, content))
+		db.conn.commit()
+		msg_id = cursor.lastrowid
+		cursor.close()
+		# todo websocket post msg
+		return json.dumps({'id': msg_id})
+	else:
+		cursor.close()
+		return json.dumps({'message': "Conversation does not exist"}), 404
 
 
 if __name__ == "__main__":

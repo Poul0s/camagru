@@ -34,7 +34,7 @@ function loadProfilContent(userData) {
 			followButtonElem.setAttribute("disabled", "true");
 		}
 	} else {
-		// TODO (user doesnt exist)
+		// TODO (popup user doesnt exist)
 	}
 }
 
@@ -43,6 +43,7 @@ let username = params.get('username') || current_username;
 fetch('/api/users/' + username)
 .then(res => res.json())
 .then(data => {
+				// todo check status 200
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => {
 			loadProfilContent(data);
