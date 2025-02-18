@@ -83,6 +83,41 @@ CREATE TABLE IF NOT EXISTS post_comment_like (
     ON UPDATE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS conversation (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT
+);
+
+CREATE TABLE IF NOT EXISTS conversation_member (
+  convId INTEGER UNSIGNED NOT NULL,
+  userId INTEGER UNSIGNED NOT NULL,
+  lastMsgRead INTEGER UNSIGNED DEFAULT NULL,
+    CONSTRAINT `fk_conversation_member_convid`
+    FOREIGN KEY (convId) REFERENCES conversation (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE, 
+    CONSTRAINT `fk_conversation_member_userid`
+    FOREIGN KEY (userId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE,
+    UNIQUE KEY `conv_members_uniq_id` (`convId`,`userId`)
+
+);
+
+CREATE TABLE IF NOT EXISTS conversation_message (
+  id INTEGER UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  convId INTEGER UNSIGNED NOT NULL,
+  authorId INTEGER UNSIGNED NOT NULL,
+  content TEXT NOT NULL,
+    CONSTRAINT `fk_conversation_msg_convid`
+    FOREIGN KEY (convId) REFERENCES conversation (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE, 
+    CONSTRAINT `fk_conversation_msg_userid`
+    FOREIGN KEY (authorId) REFERENCES users (id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
 DELIMITER $$
 CREATE OR REPLACE FUNCTION levenshtein (s1 VARCHAR(255), s2 VARCHAR(255))
   RETURNS INT

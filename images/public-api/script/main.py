@@ -160,5 +160,125 @@ def searchUser(authId, username, page):
 	cursor.close()
 	return json.dumps([{'username': user[0], 'id': user[1], 'following': user[3]} for user in result])
 
+
+# messages
+
+@app.route('/api/messages/get_conversations/<int:page>')
+@token_required
+def getConversations(authId, page):
+	result = []
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT conversation.id
+				FROM conversation
+				JOIN conversation_member member
+				ON member.convId = conversation.id
+				JOIN conversation_message msg
+				ON msg.convId = conversation.id
+				WHERE member.userId = %s
+				GROUP BY conversation
+				ORDER BY MAX(msg.id) DESC
+				LIMIT %s OFFSET %s;
+		""", (authId, pages_size, pages_size * page))
+	conversations = cursor.fetchall()
+	if len(conversations) > 0:
+		convIds = [conv[0] for conv in conversations]
+		convIdsStr = ','.join(convIds)
+		cursor.execute(f"""SELECT member.convId,
+				 member.userId,
+				 users.username,
+				 member.lastMsgRead
+				 FROM conversation_member member
+				 JOIN users
+				 ON users.id = member.userId
+				 WHERE convId IN ({convIdsStr})
+				 ORDER BY FIELD(member.convId, {convIdsStr});
+			""")
+		conversationsMembers = cursor.fetchall()
+		current_conv_data = None
+		for member in conversationsMembers:
+			if current_conv_data is not None and current_conv_data['convId'] != member[0]:
+				result.append(current_conv_data)
+				current_conv_data = None
+			if current_conv_data == None:
+				current_conv_data = {
+					'convId': member[0],
+					'members': []
+				}
+			current_conv_data['members'].append({'userId': member[1], 'username': member[2], 'lastMsgRead': member[3]})
+		if current_conv_data is not None:
+			result.append(current_conv_data)
+	cursor.close()
+	return json.dumps(result)
+
+@app.route('/api/messages/get_notifs')
+@token_required
+def getNotifs(authId):
+	return "TODO", 404
+
+@app.route('/api/messages/conversation/<int:convNb>/messages/<int:page>')
+@token_required
+def getMessages(authId, convNb, page):
+	cursor = db.conn.cursor()
+	cursor.execute("""SELECT msg.id,
+				msg.authorId,
+				msg.content
+				FROM conversation_message msg
+				JOIN conversation_member member
+				ON member.convId = msg.convId
+				WHERE msg.convId = %s
+				AND member.userId = msg.authId
+				GROUP BY msg.id
+				ORDER BY msg.id DESC
+				LIMIT %s OFFSET %s;
+				""", (convNb))
+	result = cursor.fetchall()
+	cursor.close()
+	# todo set last msg read
+	return json.dumps([{
+		'id': msg[0],
+		'authorId': msg[1],
+		'content': msg[2]
+	} for msg in result])
+
+@app.route('/api/messages/get_conv_by_user/<int:userId>')
+@token_required
+def getConvByUsername(authId, userId):
+	cursor = db.conn.cursor()
+	# todo include username
+	cursor.execute("""SELECT conv.id,
+				auth.userId,
+				auth.lastMsgRead,
+				target.userId,
+				target.lastMsgRead
+				FROM conversation conv
+				JOIN conversation_member auth
+				ON auth.convId = conv.id
+				JOIN conversation_member target
+				ON auth.convId = conv.id
+				WHERE auth.id = %s
+				AND target.id = %s
+				""", (authId, userId))
+	result = cursor.fetchone()
+	cursor.close()
+	ret = None
+	if result:
+		ret = {
+			'convId': ret[0],
+			'members': [
+				{'userId': ret[1], 'lastMsgRead': ret[2]},
+				{'userId': ret[3], 'lastMsgRead': ret[4]},
+			]
+		}
+	else:
+		ret = {'convId': None}
+	return json.dumps(ret)
+
+@app.route('/api/messages/conversation/<int:convNb>/post_message', methods=['POST'])
+@token_required
+def send_message(authId, convNb):
+	# check for msglength
+	return "TODO", 404
+
+
 if __name__ == "__main__":
 	app.run(host='0.0.0.0', port=8080, debug=False)
