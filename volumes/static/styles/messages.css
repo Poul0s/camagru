@@ -82,6 +82,14 @@
 #conversation-msgs {
 }
 
+#loadingConversationMsgGif {
+	display: none;
+}
+
+#conversation-msgs[data-loading="1"] #loadingConversationMsgGif {
+	display: block;
+}
+
 #conversation-footer {
 	min-height: 5%;
 	background-color: rgba(0, 0, 0, 0.1);

@@ -40,93 +40,111 @@ async function followUserButton() {
 	}
 }
 
-/**
- * 
- * @param {HTMLElement} container
- * @param {String} apiPath
- * @param {Function} loadNewElement
- * @param {Boolean} invertScrollDirection
- */
-function loadPageOnScrollHandler(container, apiPath, loadNewElement, invertScrollDirection = false, getElementId, loadedElementsId = null) {
-	if (getElementId != undefined && loadedElementsId == null)
-		loadedElementsId = []
-	let nextLoadPage = 0;
-	// todo handle invertScrollDirection
+class loadPageOnScrollHandler {
+	constructor(container, apiPath, loadNewElement, invertScrollDirection, getElementId) {
+		this.container				= container;
+		this.apiPath				= apiPath;
+		this.loadNewElement			= loadNewElement;
+		this.invertScrollDirection	= invertScrollDirection;
+		this.getElementId			= getElementId;
+		this.loadedElementsId		= new Array();
+		this.currentPage			= -1;
+		this.hoveringContainer		= false
+	}
 
-	function loadPage(skipLoadingVerif=false) {
-		if (!skipLoadingVerif && container.dataset.loading == "1")
+	clearLoadedIds() {
+		while (this.loadedElementsId.pop() !== undefined) {};
+	}
+
+	setApiPath(newPath) {
+		this.apiPath = newPath;
+	}
+
+	start() {
+		this.loadPage(true);
+		return this;
+	}
+
+	addLoadedElementId(id) {
+		this.loadedElementsId.push(id);
+	}
+
+	loadPage(skipLoadingVerif = false) {
+		if (!skipLoadingVerif && this.container.dataset.loading == "1")
 			return;
-		container.dataset.loading = "1";
-		let pageNb = nextLoadPage++;
-		fetch(apiPath + '/' + pageNb)
+		this.container.dataset.loading = "1";
+		let pageNb = ++this.currentPage;
+		fetch(this.apiPath + '/' + pageNb)
 		.then(res => res.json())
 		.then(data => {
 			// todo check status 200
 			data.forEach(element => {
-				if (getElementId != undefined) {
-					let uniqueId = getElementId(element);
-					if (loadedElementsId.includes(uniqueId))
+				if (this.getElementId != undefined) {
+					let uniqueId = this.getElementId(element);
+					if (this.loadedElementsId.includes(uniqueId))
 						return
-					loadedElementsId.push(uniqueId)
+					this.loadedElementsId.push(uniqueId)
 				}
-				loadNewElement(element)
+				this.loadNewElement(element)
 			});
-			container.dataset.loading = "0";
-			refreshScrollEvents();
+			this.container.dataset.loading = "0";
+			this.refreshScrollEvents();
 		})
 		.catch(e => {
-			container.dataset.loading = "0";
+			this.container.dataset.loading = "0";
 			console.error("Failed to load page", e);
 		})
 	}
-	
-	// handlers
-	function onScroll() {
-		if (container.scrollHeight - container.scrollTop - container.clientHeight === 0) {
-			loadPage()
+
+	// event handlers
+	onScroll = () => {
+		console.log(this.container.scrollTop)
+		if (this.invertScrollDirection ? this.container.scrollTop === 0
+			: this.container.scrollHeight - this.container.scrollTop - this.container.clientHeight === 0) {
+			this.loadPage()
 		}
 	}
 
-	let hovering = false;
-	function onMouseWheel(event) {
-		if (hovering) {
-			let scrollDown = false;
+	onMouseWheel = (event) => {
+		if (this.hoveringContainer) {
+			let scrollDir = 0;
 			if (event.axis) {
-				scrollDown = event.axis = event.VERTICAL_AXIS;
+				if (event.axis == event.VERTICAL_AXIS) {
+					scrollDir = event.detail;
+				}
 			} else {
-				scrollDown = deltaY > 0;
+				scrollDir = event.deltaY;
 			}
-			if (scrollDown)
-				loadPage()
+			if (this.invertScrollDirection ? scrollDir < 0 : scrollDir > 0)
+				this.loadPage()
 		}
 	}
-	
-	function mouseOver() {
-		hovering = true;
+
+	mouseOver = () => {
+		this.hoveringContainer = true;
 	}
 	
-	function mouseOut() {
-		hovering = false;
+	mouseOut = () => {
+		this.hoveringContainer = false;
 	}
 
-	// todo trigger refreshScrollEvents on window size changed
+	removeEvents() {
+		this.container.removeEventListener("scroll", this.onScroll)
+		this.container.removeEventListener("mouseover", this.mouseOver);
+		this.container.removeEventListener("mouseout", this.mouseOut);
+		this.container.removeEventListener("mousewheel", this.onMouseWheel);
+		this.container.removeEventListener("DOMMouseScroll", this.onMouseWheel);
+	}
 
-	function refreshScrollEvents() {
-		container.removeEventListener("scroll", onScroll)
-		container.removeEventListener("mouseover", mouseOver);
-		container.removeEventListener("mouseout", mouseOut);
-		container.removeEventListener("mousewheel", onMouseWheel);
-		container.removeEventListener("DOMMouseScroll", onMouseWheel);
-		
-		if (container.scrollHeight > container.clientHeight) {
-			container.addEventListener("scroll", onScroll);
+	refreshScrollEvents() {
+		this.removeEvents();
+		if (this.container.scrollHeight > this.container.clientHeight) {
+			this.container.addEventListener("scroll", this.onScroll);
 		} else {
-			container.addEventListener("mouseover", mouseOver);
-			container.addEventListener("mouseout", mouseOut);
-			container.addEventListener("mousewheel", onMouseWheel);
-			container.addEventListener("DOMMouseScroll", onMouseWheel);
+			this.container.addEventListener("mouseover", this.mouseOver);
+			this.container.addEventListener("mouseout", this.mouseOut);
+			this.container.addEventListener("mousewheel", this.onMouseWheel);
+			this.container.addEventListener("DOMMouseScroll", this.onMouseWheel);
 		}
 	}
-
-	loadPage(true)
 }

@@ -5,10 +5,10 @@ let convListContainer = document.getElementById("conversation-list");
 let convListContainerLoadingGif = document.getElementById("loadingConversationsGif");
 
 let convListLoaded = []
+let convListScrollWatcher = null;
 function getConvListElemId(elem) {
 	return elem.convId;
 }
-
 function addConversationListElem(data) {
 	let elem = document.createElement("div");
 	elem.classList.add("msg-cL-elem", "flex", "flex-row");
@@ -29,6 +29,21 @@ function addConversationListElem(data) {
 
 	elem.onclick = () => setCurrentConversation(data);
 	convListContainer.insertBefore(elem, convListContainerLoadingGif);
+}
+
+let msgListScrollWatcher = null;
+function getConvMsgId(elem) {
+	return elem.id;
+}
+function addConversationMsgElem(data) {
+}
+
+function clearConversationMessages() {
+	msgListScrollWatcher.clearLoadedIds();
+	let convMessages = document.getElementById("conversation-msgs");
+	while (convMessages.childNodes.length > 1) {
+		convMessages.removeChild(convMessages.lastChild);
+	}
 }
 
 let currentConv = null;
@@ -79,6 +94,15 @@ function setCurrentConversation(convData) {
 
 	let conversationContent = document.getElementById("conversation");
 	conversationContent.style.visibility = "visible";
+
+	let apiPath = `/api/messages/conversation/${convData.convId}/messages`;
+	let convMessages = document.getElementById("conversation-msgs");
+	if (msgListScrollWatcher == null) {
+		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId).start();
+	} else {
+		clearConversationMessages();
+		msgListScrollWatcher.setApiPath(apiPath);
+	}
 }
 
 if (msgTarget != undefined) {
@@ -91,22 +115,24 @@ if (msgTarget != undefined) {
 				{userId: current_userid, lastMsgRead: null},
 				{userId: msgTarget, lastMsgRead: null},
 			]
-		} else {
-			convListLoaded.push(res.convId)
 		}
 		res.members[0].username = current_username;
 		res.members[1].username = "todo get username";
 		addConversationListElem(res);
 		setCurrentConversation(res);
-		loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId, convListLoaded);
+		convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId);
+		if (res.convId != null) {
+			convListScrollWatcher.addLoadedElementId(res.convId)
+		}
+		convListScrollWatcher.start()
 	})
 	.catch(e => {
-		loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId, convListLoaded);
+		convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId).start();
 		console.error("failed to load conversation", e);
 		// todo error popup
 	})
 } else {
-	loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId, convListLoaded);
+	convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId).start();
 }
 
 

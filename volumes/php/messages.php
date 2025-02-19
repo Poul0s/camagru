@@ -18,7 +18,9 @@
 					<img src="/defaultPP.jpg" id="msg-cH-pp"/>
 					<span id="msg-cH-usernames" class="flex-grow text-ellipsis"></span>
 				</div>
-				<div id="conversation-msgs" class="flex-grow"></div>
+				<div id="conversation-msgs" class="flex-grow">
+					<img src="/loading.gif" id="loadingConversationMsgGif" />
+				</div>
 				<div id="conversation-footer" class="flex flex-row">
 					<textarea id="msg-cF-input" class="flex-grow"></textarea>
 					<button id="msg-cF-send">send</button>

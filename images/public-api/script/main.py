@@ -226,11 +226,11 @@ def getMessages(authId, convNb, page):
 				JOIN conversation_member member
 				ON member.convId = msg.convId
 				WHERE msg.convId = %s
-				AND member.userId = msg.authId
+				AND member.userId = msg.authorId
 				GROUP BY msg.id
 				ORDER BY msg.id DESC
 				LIMIT %s OFFSET %s;
-				""", (convNb))
+				""", (convNb, pages_size, page * pages_size))
 	result = cursor.fetchall()
 	cursor.close()
 	# todo set last msg read
