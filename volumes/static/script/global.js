@@ -54,6 +54,7 @@ class loadPageOnScrollHandler {
 
 	clearLoadedIds() {
 		while (this.loadedElementsId.pop() !== undefined) {};
+		this.currentPage = -1;
 	}
 
 	setApiPath(newPath) {
@@ -72,12 +73,14 @@ class loadPageOnScrollHandler {
 	loadPage(skipLoadingVerif = false) {
 		if (!skipLoadingVerif && this.container.dataset.loading == "1")
 			return;
+		let scrollHeight = this.container.scrollHeight;
 		this.container.dataset.loading = "1";
 		let pageNb = ++this.currentPage;
 		fetch(this.apiPath + '/' + pageNb)
 		.then(res => res.json())
 		.then(data => {
 			// todo check status 200
+
 			data.forEach(element => {
 				if (this.getElementId != undefined) {
 					let uniqueId = this.getElementId(element);
@@ -87,7 +90,11 @@ class loadPageOnScrollHandler {
 				}
 				this.loadNewElement(element)
 			});
+
 			this.container.dataset.loading = "0";
+			if (this.invertScrollDirection && scrollHeight !== this.container.scrollHeight && this.container.scrollHeight > this.container.clientHeight) {
+				this.container.scrollTop += this.container.scrollHeight - scrollHeight
+			}
 			this.refreshScrollEvents();
 		})
 		.catch(e => {
@@ -98,7 +105,6 @@ class loadPageOnScrollHandler {
 
 	// event handlers
 	onScroll = () => {
-		console.log(this.container.scrollTop)
 		if (this.invertScrollDirection ? this.container.scrollTop === 0
 			: this.container.scrollHeight - this.container.scrollTop - this.container.clientHeight === 0) {
 			this.loadPage()

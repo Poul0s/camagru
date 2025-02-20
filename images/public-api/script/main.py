@@ -320,7 +320,7 @@ def send_message(authId, convNb):
 				JOIN conversation_member member
 				ON member.convId = conversation.id
 				WHERE conversation.id = %s
-				AND member.id = %s""", (convNb, authId))
+				AND member.userId = %s""", (convNb, authId))
 	exist = cursor.fetchone()
 	if exist:
 		cursor.execute("""INSERT INTO conversation_message (convId, authorId, content)
@@ -336,4 +336,4 @@ def send_message(authId, convNb):
 
 
 if __name__ == "__main__":
-	app.run(host='0.0.0.0', port=8080, debug=False)
+	app.run(host='0.0.0.0', port=8080, debug=True)

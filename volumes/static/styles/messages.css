@@ -20,6 +20,7 @@
 .msg-cL-elem {
 	width: 100%;
 	height: 9vh;
+	flex-shrink: 0;
 }
 
 .msg-cL-elem:hover {
@@ -80,15 +81,64 @@
 }
 
 #conversation-msgs {
+	/* justify-content: end; */
+	overflow-y: auto;
+}
+
+#msg-cM-ender {
+	width: 1;
+	height: 1;
+	margin-top: auto;
 }
 
 #loadingConversationMsgGif {
 	display: none;
+	width: 5vh;
+	height: 5vh;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 2vh;
+	margin-bottom: 2vh;
+	flex-shrink: 0;
 }
 
 #conversation-msgs[data-loading="1"] #loadingConversationMsgGif {
 	display: block;
 }
+
+.msg-cM-msg {
+	padding: 1vh 2vh;
+	flex-shrink: 0;
+}
+
+.msg-cM-msg.myMsg {
+	margin-left: auto;
+}
+
+.msg-cM-msg .msg-cM-pp {
+	width: 4vh;
+	height: 4vh;
+	border-radius: 50%;
+}
+
+.msg-cM-msg .msg-cM-content {
+	word-break: break-word;
+	color: white;
+	background-color: #0e96d9;
+	padding: 0.7vh;
+	border-radius: 0.5em;
+}
+
+
+.msg-cM-msg:not(.myMsg) .msg-cM-content {
+	margin-left: 1vh;
+}
+
+.msg-cM-msg.myMsg .msg-cM-content {
+	margin-right: 1vh;
+	text-align: right;
+}
+
 
 #conversation-footer {
 	min-height: 5%;

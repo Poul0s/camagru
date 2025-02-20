@@ -1,6 +1,5 @@
 .fitPageContainer {
 	overflow-y: auto;
-	overscroll-behavior-y: contain;
 }
 
 #usersSearchList {

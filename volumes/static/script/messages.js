@@ -35,14 +35,42 @@ let msgListScrollWatcher = null;
 function getConvMsgId(elem) {
 	return elem.id;
 }
+
 function addConversationMsgElem(data) {
+	let myMsg = data.authorId === current_userid;
+	let msgsContainer = document.getElementById("conversation-msgs");
+
+	let elem = document.createElement("div");
+	elem.classList.add("msg-cM-msg", "flex", "flex-row");
+	if (myMsg) {
+		elem.classList.add("myMsg")
+	}
+
+	let pp = document.createElement("img");
+	pp.src = '/defaultPP.jpg'; // todo get usr pp
+	pp.classList.add("msg-cM-pp");
+	
+	let content = document.createElement("span");
+	content.classList.add("msg-cM-content");
+	content.innerText = data.content;
+	
+	elem.appendChild(myMsg ? content : pp);
+	elem.appendChild(myMsg ? pp : content);
+
+	if (data.new || msgsContainer.childNodes.length == 2) {
+		msgsContainer.appendChild(elem);
+		msgsContainer.scrollTop = msgsContainer.scrollHeight;
+	} else {
+		let loadingGif = document.getElementById("loadingConversationMsgGif");
+		msgsContainer.insertBefore(elem, loadingGif.nextSibling);
+	}
 }
 
 function clearConversationMessages() {
 	msgListScrollWatcher.clearLoadedIds();
 	let convMessages = document.getElementById("conversation-msgs");
-	while (convMessages.childNodes.length > 1) {
-		convMessages.removeChild(convMessages.lastChild);
+	while (convMessages.childElementCount > 2) {
+		convMessages.removeChild(convMessages.lastElementChild);
 	}
 }
 
@@ -59,11 +87,18 @@ function setCurrentConversation(convData) {
 						.filter(member => member.userId != current_userid)
 						.map(member => member.username)
 						.join(', ')
-	usernameTextElem.innerText = convUsernames
+	usernameTextElem.innerText = convUsernames;
 
 	let sendBtn = document.getElementById("msg-cF-send");
 	sendBtn.onclick = async () => {
-		let input = document.getElementById("msg-cF-input").value;
+		let inputElem = document.getElementById("msg-cF-input")
+		let input = inputElem.value;
+		if (input.length === 0 || input.length > 2048) { // todo get real size 
+			// todo popup err
+			return;
+		}
+		inputElem.value = "";
+
 		if (convData.convId == null) {
 			try {
 				let targetId = convData.members.filter(member => member.userId != current_userid)[0].userId
@@ -79,11 +114,26 @@ function setCurrentConversation(convData) {
 			}
 		}
 		if (convData.convId != null) {
-			fetch(`/api/messages/conversation/${convData.convId}/post_message`)
+			addConversationMsgElem({
+				new: true,
+				authorId: current_userid,
+				content: input
+			})
+			fetch(`/api/messages/conversation/${convData.convId}/post_message`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					content: input
+				})
+			})
 			.then(resp => resp.json())
 			.then(data => {
 				// todo check status 200
 				// todo add msg id on blacklist
+				if (msgListScrollWatcher)
+					msgListScrollWatcher.addLoadedElementId(data.id);
 			})
 			.catch(err => {
 				console.error("Failed to send message", err)
@@ -102,6 +152,7 @@ function setCurrentConversation(convData) {
 	} else {
 		clearConversationMessages();
 		msgListScrollWatcher.setApiPath(apiPath);
+		msgListScrollWatcher.loadPage();
 	}
 }
 
