@@ -23,7 +23,7 @@
 			return false;
 
 		include '../utils/dbConnection.php';
-		$stmt = $conn->prepare("REMOVE FROM sessions WHERE sessionId = ?;");
+		$stmt = $conn->prepare("DELETE FROM sessions WHERE sessionId = ?;");
 		$sessionId = session_id();
 		$stmt->bind_param("s", $sessionId);
 		$stmt->execute();
