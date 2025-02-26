@@ -4,14 +4,135 @@ const postImagePic = document.getElementById("postImage-pic");
 const postImageTakePic = document.getElementById("postImage-takePic");
 const postImagePicLoader = document.getElementById("postImage-picLoader");
 const postImageImportPic = document.getElementById("postImage-importPic");
+let currentBackgroundFilter = null;
+let addedFilters = []
 
 const width = postImage.clientWidth;
 const height = postImage.clientHeight;
+
+function convertBlobToBase64(blobUrl) {
+	return new Promise((res, rej) => {
+		var reader = new FileReader();
+		reader.readAsDataURL(blobUrl); 
+		reader.onloadend = function() {
+			res(reader.result);
+		}
+		reader.onerror = function(err) {
+			rej(err);
+		}
+	})
+}
 
 function imageLoaded() {
 	postImageVideo.style.display = "none";
 	postImageTakePic.style.display = "none";
 	postImagePic.style.display = "block";
+	let confirmBtn = document.getElementById("completeImage");
+
+	confirmBtn.removeAttribute("disabled");
+	confirmBtn.onclick = async () => {
+		let data = {}
+		if (currentBackgroundFilter)
+			data.background = currentBackgroundFilter.src;
+		data.addedFilters = [];
+		addedFilters.forEach(ele => {
+			data.addedFilters.push(ele.src);
+		})
+		data.picture = postImagePic.src;
+		console.log(data);
+		// todo post
+	}
+}
+
+function enableFilterSelection() {
+	const filtersDropBox = document.getElementById("postImage-filters");
+	filtersDropBox.style.display = "block";
+
+	let currentDragginElement = null;
+
+	function filterDomElemOnClick(event) {
+		if (currentBackgroundFilter == this) {
+			this.dataset.active = "0";
+			filtersDropBox.style.backgroundImage = "";
+			currentBackgroundFilter = null;
+		} else {
+			if (currentBackgroundFilter !== null)
+				currentBackgroundFilter.dataset.active = "0";
+			currentBackgroundFilter = this;
+			this.dataset.active = "1";
+			filtersDropBox.style.backgroundImage = `url('${this.src}')`;
+		}
+	}
+
+	function filterDomElemOnDrag(event) {
+		let boundingRect = this.getBoundingClientRect();
+		currentDragginElement = {
+			element: this,
+			offsetX: event.clientX - boundingRect.x,
+			offsetY: event.clientY - boundingRect.y,
+		};
+	}
+
+	let filtersDOMElem = document.getElementsByClassName("filterPicture");
+	for (let filterDOMElem of filtersDOMElem) {
+		// TODO check drag on mobile (if not working maybe add a dbl clicking functionnality)
+		filterDOMElem.addEventListener("click", filterDomElemOnClick);
+		filterDOMElem.addEventListener("dragstart", filterDomElemOnDrag);
+	}
+
+	document.addEventListener("dragover", (event) => {
+		if (currentDragginElement != null)
+			event.preventDefault();
+	})
+
+	document.addEventListener("drop", (event) => {
+		if (currentDragginElement != null) {
+			event.preventDefault();
+
+			let dropX = event.clientX - currentDragginElement.offsetX;
+			let dropY = event.clientY - currentDragginElement.offsetY;
+			let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
+			console.log(dropX < filtersDropBoxRect.right,
+				dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left,
+				dropY < filtersDropBoxRect.bottom,
+				dropY + currentDragginElement.element.clientHeight > filtersDropBoxRect.top
+			)
+			if (dropX < filtersDropBoxRect.right
+				&& dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left
+				&& dropY < filtersDropBoxRect.bottom
+				&& dropY + currentDragginElement.element.clientHeight > filtersDropBoxRect.top) {
+				let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
+
+				let newElem = currentDragginElement.element.classList.contains("filterPicture");
+				let DOMElem = newElem ? currentDragginElement.element.cloneNode(true) : currentDragginElement.element;
+
+				DOMElem.style.left = ((dropX - filtersDropBoxRect.left) / filtersDropBox.clientWidth * 100) + "%";
+				DOMElem.style.top = ((dropY - filtersDropBoxRect.top) / filtersDropBox.clientHeight * 100) + "%";
+				let width = currentDragginElement.element.clientWidth / filtersDropBox.clientWidth * 100;
+				let height = currentDragginElement.element.clientHeight / filtersDropBox.clientHeight * 100;
+				DOMElem.style.width = width + "%";
+				DOMElem.style.height = height + "%";
+				if (newElem) {
+					DOMElem.classList.remove('filterPicture');
+					DOMElem.classList.add('filterPictureInserted');
+					addedFilters.push(DOMElem);
+					filtersDropBox.appendChild(DOMElem);
+					DOMElem.addEventListener("dragstart", filterDomElemOnDrag);
+				}
+			} else if (currentDragginElement.element.classList.contains("filterPictureInserted")) {
+				let index = addedFilters.findIndex(e => e === currentDragginElement.element);
+				addedFilters.splice(index, 1);
+				filtersDropBox.removeChild(currentDragginElement.element);
+
+			}
+
+			if (event.target.id === "postImage-filters") {
+				
+			} else if (currentDragginElement.element.classList.contains("filterPictureInserted")) {
+			}
+			currentDragginElement = null;
+		}
+	})
 }
 
 navigator.mediaDevices
@@ -23,6 +144,7 @@ navigator.mediaDevices
 	.then(stream => {
 		postImageVideo.srcObject = stream;
 		postImageVideo.play();
+		enableFilterSelection();
 		postImageTakePic.onclick = () => {
 			const context = postImagePicLoader.getContext("2d");
 			postImagePicLoader.width = width;
@@ -38,23 +160,32 @@ navigator.mediaDevices
 		postImageTakePic.style.display = "none";
 		postImageImportPic.dataset.active = "1";
 
-		function importFile(file) {
+		async function importFile(file) {
 			const allowedTypes = ['image/jpeg', 'image/png'];
 			if (!allowedTypes.includes(file.type)) {
 				console.error("File type isnt allowed");
 				// todo popup error
 				return;
 			}
-			postImagePic.onload = () => {
-				URL.revokeObjectURL(postImagePic.src);
-				imageLoaded();
+
+			try {
+				let base64 = await convertBlobToBase64(file);
+				postImagePic.onload = () => {
+					URL.revokeObjectURL(postImagePic.src);
+					postImageImportPic.dataset.active = "0";
+					imageLoaded();
+					enableFilterSelection();
+				}
+	
+				postImagePic.onerror = (err) => {
+					console.log(err);
+				}
+				postImagePic.src = base64;
+			} catch (e) {
+				console.error(e);
+				// todo popup error
 			}
 
-			postImagePic.onerror = (err) => {
-				console.log(err);
-			}
-	
-			postImagePic.src = URL.createObjectURL(file);
 		}
 		
 		postImageImportPic.ondragleave = () => {
@@ -81,3 +212,5 @@ navigator.mediaDevices
 		}
 		console.error(err);
 	})
+
+// lodo load previous pictures
