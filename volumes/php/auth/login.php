@@ -71,6 +71,8 @@
 				?></p>
 				<div class="input-sep"></div>
 				<a href="/auth/register.php" class="other-method">Register</a>
+				<span class="link-sep">•</span>
+				<a href="/auth/resetPassword.php" class="other-method">I have forgotten my password</a>
 				<br/>
 				<button type="submit">Login</button>
 			</form>

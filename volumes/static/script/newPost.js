@@ -39,7 +39,6 @@ function imageLoaded() {
 			data.addedFilters.push(ele.src);
 		})
 		data.picture = postImagePic.src;
-		console.log(data);
 		// todo post
 	}
 }

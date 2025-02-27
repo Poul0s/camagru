@@ -98,3 +98,7 @@ form button[type=submit]:hover {
 form input:hover, form input:focus {
 	outline: none;
 }
+
+.link-sep {
+	padding: 0 0.5vw;
+}

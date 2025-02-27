@@ -110,7 +110,7 @@
 				<input name="username" type="text" placeholder="Enter username"/>
 				<p id="username-error" class="input-err"><?php echo $usernameError ?></p>
 				<div class="input-sep"></div>
-				<input name="email" type="text" placeholder="Enter email"/>
+				<input name="email" type="email" placeholder="Enter email"/>
 				<p id="email-error" class="input-err"><?php echo $emailError ?></p>
 				<div class="input-sep"></div>
 				<input name="password" type="password" placeholder="Enter password"/>
@@ -176,6 +176,7 @@
 					res = false;
 				}
 				document.getElementById("password_confirm-error").innerText = passwordConfirmError || "";
+				
 				return res;
 			}
 		</script>

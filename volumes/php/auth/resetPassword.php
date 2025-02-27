@@ -1,0 +1,91 @@
+<?php
+	include '../utils/redirectNext.php';
+	session_start();
+	if (isset($_SESSION['userId'])) {
+		redirectNext();
+		die();
+	}
+
+	$emailError = '';
+	$emailMaxSize = getenv('EMAIL_MAX_SIZE');
+	$emailRegex = "/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/im";
+
+
+	if ($_SERVER['REQUEST_METHOD'] == "POST") {
+		
+		if (!isset($_POST["email"])) {
+			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
+			die();
+		}
+
+		if (!preg_match($emailRegex, $_POST['email'])) {
+			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
+			$emailError = 'Invalid email.';
+		} else {
+			include '../utils/api.php';
+			
+			$params = array(
+				'email' => $_POST['email']
+			);
+
+			$res = fetchAPI('reset-password', 'POST', $params);
+			// todo check res or data null
+			$data = json_decode($res, 1);
+			if ($data['success'] == true) {
+				// todo popup reset password form sent
+			} else {
+				// todo popup err
+			}
+
+			redirectNext();
+			die();
+		}
+	}
+	?>
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<?php include('../components/head.php'); ?>
+		<link rel="stylesheet" href="/styles/login.css">
+	</head>
+	<body>
+		<div id="logo-container" class="container">
+			<div id="logo"></div>
+		</div>
+		<div id="form-container" class="container">
+			<form method="post" name="resetPasswordForm" class="centerize" onsubmit="return validateForm()">
+				<h1 id="form-title">Reset password</h1>
+				<input name="email" type="email" placeholder="Enter email"/>
+				<p id="email-error" class="input-err"><?php echo $emailError ?></p>
+				<div class="input-sep"></div>
+				<a href="/auth/login.php" class="other-method">Remember your password ?</a>
+				<span class="link-sep">•</span>
+				<a href="/auth/register.php" class="other-method">Register</a>
+				<br/>
+				<button type="submit">Reset password</button>
+			</form>
+		</div>
+
+		<script>
+			const EmailMaxLength = <?php echo $emailMaxSize;?>;
+			const emailRegex = <?php echo $emailRegex ?>;
+
+			function validateForm() {
+				let form = document.forms["resetPasswordForm"];
+
+				let email = form["email"].value;
+				let emailError = null;
+				if (!emailRegex.test(email))
+					emailError = "Invalid email";
+				else if (email.length > EmailMaxLength)
+					emailError = `Email length can not exceed ${EmailMaxLength} characters.`;
+				document.getElementById("email-error").innerText = emailError || "";
+				
+				return emailError == null;
+			}
+		</script>
+
+		<script src="/script/redirectWithNext.js"></script>
+	</body>
+</html>
