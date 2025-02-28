@@ -88,3 +88,12 @@
 	font-size: 1.7em;
 	padding-right: 3vw;
 }
+
+#nb_followers:hover, #nb_following:hover {
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+#nb_followers:active, #nb_following:active {
+	color: #DDDDDD;
+}
