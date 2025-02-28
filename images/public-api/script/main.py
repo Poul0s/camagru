@@ -90,6 +90,7 @@ def blockUser(authId, user_id):
 @app.route('/api/users/<int:user_id>/followers/<int:page>')
 @token_required
 def getFollowers(authId, user_id, page):
+	# moved to php api
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT users.id, users.username
 				FROM relationship
@@ -104,6 +105,7 @@ def getFollowers(authId, user_id, page):
 @app.route('/api/users/<int:user_id>/following/<int:page>')
 @token_required
 def getFollowing(authId, user_id, page):
+	# moved to php api
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT users.id, users.username
 				FROM relationship

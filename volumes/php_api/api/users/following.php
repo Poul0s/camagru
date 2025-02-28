@@ -1,0 +1,36 @@
+<?php
+	// new path of /api/users/<user_id>/following/<page> : /api/users/following?user_id=?page=
+
+	require '../../auth/log_user.php';
+	require '../../utils/die_error.php';
+
+	if (!isset($_GET['user_id']) || !ctype_digit($_GET['user_id'])
+		|| !isset($_GET['page']) || !ctype_digit($_GET['page']))
+		die_error(400);
+
+	$target = intval($_GET['user_id']);
+	$page = intval($_GET['page']);
+	$page_size = getenv('API_PAGES_SIZE');
+	if ($page_size === false)
+		$page_size = 10;
+	else
+		$page_size = intval($page_size);
+
+	try {
+		$stmt = $conn->prepare("SELECT users.id as id, users.username as username
+				FROM relationship
+				JOIN users ON users.id = relationship.targetId
+				WHERE relationship.userId = ? AND relationship.state = 0
+				ORDER BY id DESC
+				LIMIT ? OFFSET ?;");
+		$offset = $page * $page_size;
+		$stmt->bind_param('iii', $target, $page_size, $offset);
+		$stmt->execute();
+		$result = $stmt->get_result();
+		$result_arr = $result->fetch_all(MYSQLI_ASSOC);
+		$stmt->close();
+		echo json_encode(["following" => $result_arr]);
+	} catch (mysqli_sql_exception $e) {
+		die_error(500);
+	}
+	?>
