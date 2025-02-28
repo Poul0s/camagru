@@ -43,7 +43,7 @@
 					include '../utils/jwt.php';
 					$token = generate_token($duration, $tokenData);
 					include '../utils/send_mail.php';
-					$link = $_SERVER['SERVER_NAME'] . '/auth/new-password.php?token=' . $token;
+					$link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/new-password.php?token=' . $token;
 					$mail_data = array(
 						'{username}' => $username,
 						'{reset_link}' => $link,
@@ -54,8 +54,9 @@
 				// todo popup success
 				$stmt->close();
 			} catch (mysqli_sql_exception $e) {
-				$stmt->close();
 				// todo popup error
+				error_log("mysqli exception");
+				error_log($e);
 			}
 			$conn->close();
 			redirectNext();

@@ -6,7 +6,7 @@ services:
       context: ./images/mariadb
       dockerfile: Dockerfile
     volumes:
-      - db-data:/var/lib/mysql/camagru
+      - db-data:/var/lib/mysql
     networks:
       - db
     restart: always

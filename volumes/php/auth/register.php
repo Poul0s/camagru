@@ -65,7 +65,7 @@
 				$duration = 15;
 				$token = generate_token($duration, $tokenData);
 
-				$link = $_SERVER['SERVER_NAME'] . '/auth/verify-link.php?token=' . $token;
+				$link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/verify-link.php?token=' . $token;
 				$mail_data = array(
 					'{username}' => $_POST['username'],
 					'{confirm_link}' => $link,

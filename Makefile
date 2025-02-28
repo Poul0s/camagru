@@ -20,6 +20,9 @@ shell-nginx:
 shell-php:
 	docker exec -it php-server bash
 
+shell-mariadb:
+	docker exec -it mariadb bash
+
 shell-publicApi:
 	docker exec -it public-api bash
 

@@ -1,0 +1,27 @@
+<?php
+	require '../utils/die_error.php';
+
+	if (!isset($_COOKIE['PHPSESSID'])) {
+		die_error(401);
+	}
+	$token = $_COOKIE['PHPSESSID'];
+
+	require '../utils/dbConnection.php';
+	
+	try {
+		$stmt = $conn->prepare('SELECT userId FROM sessions WHERE sessionId = ?;');
+		$stmt->bind_param('s', $token);
+		$stmt->execute();
+		$result = $stmt->get_result();
+		if ($result->num_rows > 0) {
+			$row = $result->fetch_row();
+			$stmt->close();
+			$USERID = $row[0];
+		} else {
+			$stmt->close();
+			die_error(401);
+		}
+	} catch (mysqli_sql_exception $e) {
+		die_error(500);
+	}
+	?>

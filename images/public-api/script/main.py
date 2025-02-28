@@ -26,6 +26,7 @@ def token_required(func):
 @app.route('/api/users/<username>')
 @token_required
 def getUserGlobalInformation(authId, username):
+	# moved to php api
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT id, username, 
 				(SELECT COUNT(1) FROM relationship WHERE targetId = users.id) AS nb_followers, 
@@ -43,6 +44,7 @@ def getUserGlobalInformation(authId, username):
 @app.route('/api/users/<int:user_id>/follow')
 @token_required
 def followUser(authId, user_id):
+	# moved to php api
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot follow yourself.', 'success': False}), 403
 	cursor = db.conn.cursor()
@@ -68,6 +70,7 @@ def followUser(authId, user_id):
 @app.route('/api/users/<int:user_id>/unfollow')
 @token_required
 def unfollowUser(authId, user_id):
+	# moved to php api
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot unfollow yourself.', 'success': False}), 403
 	cursor = db.conn.cursor()
@@ -79,6 +82,7 @@ def unfollowUser(authId, user_id):
 @app.route('/api/users/<int:user_id>/block')
 @token_required
 def blockUser(authId, user_id):
+	# deleted
 	if (authId == user_id):
 		return json.dumps({'message': 'Cannot block yourself.', 'success': False}), 403
 	return 'TODO', 500
