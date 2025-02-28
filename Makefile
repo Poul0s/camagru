@@ -20,9 +20,6 @@ shell-nginx:
 shell-php:
 	docker exec -it php-server bash
 
-shell-localApi:
-	docker exec -it local-api bash
-
 shell-publicApi:
 	docker exec -it public-api bash
 

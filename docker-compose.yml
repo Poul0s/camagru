@@ -20,19 +20,6 @@ services:
       - db
       - webserver
 
-  local-api:
-    container_name: local-api
-    env_file: .env
-    depends_on:
-      - mariadb
-    build:
-      context: ./images/local-api
-      dockerfile: Dockerfile
-    networks:
-      - db
-      - local-api
-    restart: always
-  
   public-api:
     container_name: public-api
     env_file: .env
@@ -51,14 +38,12 @@ services:
     env_file: .env
     depends_on:
       - mariadb
-      - local-api
     build:
       context: ./images/php-server
       dockerfile: Dockerfile
     networks:
       - db
       - webserver
-      - local-api
     restart: always
     volumes:
       - php-data:/var/www/php
@@ -106,8 +91,5 @@ networks:
     driver: bridge
   }
   webserver: {
-    driver: bridge
-  }
-  local-api: {
     driver: bridge
   }

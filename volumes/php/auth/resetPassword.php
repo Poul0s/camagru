@@ -22,21 +22,42 @@
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			$emailError = 'Invalid email.';
 		} else {
-			include '../utils/api.php';
-			
-			$params = array(
-				'email' => $_POST['email']
-			);
+			include '../utils/dbConnection.php';
 
-			$res = fetchAPI('reset-password', 'POST', $params);
-			// todo check res or data null
-			$data = json_decode($res, 1);
-			if ($data['success'] == true) {
-				// todo popup reset password form sent
-			} else {
-				// todo popup err
+			try {
+				$stmt = $conn->prepare("SELECT id, username FROM users WHERE email = ? LIMIT 1;");
+				$stmt->bind_param("s", $_POST['email']);
+				$stmt->execute();
+				$res = $stmt->get_result();
+				if ($res->num_rows > 0) {
+					$row = $res->fetch_row();
+					$userId = $row[0];
+					$username = $row[1];
+					$duration = 15;
+
+					$tokenData = array(
+						'type' => 'reset_password',
+						'userId' => $userId
+					);
+
+					include '../utils/jwt.php';
+					$token = generate_token($duration, $tokenData);
+					include '../utils/send_mail.php';
+					$link = $_SERVER['SERVER_NAME'] . '/auth/new-password.php?token=' . $token;
+					$mail_data = array(
+						'{username}' => $username,
+						'{reset_link}' => $link,
+						'{link_duration}' => $duration
+					);
+					send_mail($_POST['email'], 'reset_password_mail', $mail_data);
+				}
+				// todo popup success
+				$stmt->close();
+			} catch (mysqli_sql_exception $e) {
+				$stmt->close();
+				// todo popup error
 			}
-
+			$conn->close();
 			redirectNext();
 			die();
 		}

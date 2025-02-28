@@ -24,10 +24,10 @@
 		$headerJson = json_encode($header);
 		$payloadJson = json_encode($payload);
 
-		$headerBase64 = base64_encode($headerJson);
-		$payloadBase64 = base64_encode($payloadJson);
+		$headerBase64 = base64UrlEncode($headerJson);
+		$payloadBase64 = base64UrlEncode($payloadJson);
 
-		$signature = base64_encode(hash_hmac("sha256", $headerBase64 . "." . $payloadBase64, $key));
+		$signature = base64UrlEncode(hash_hmac("sha256", $headerBase64 . "." . $payloadBase64, $key, true));
 
 
 		$jwt = $headerBase64 . "." . $payloadBase64 . "." . $signature;
@@ -48,7 +48,7 @@
 		$payloadJson = base64UrlDecode($payloadBase64);
 		$signature = $signatureBase64;
 		
-		$expectedSignature = base64_encode(hash_hmac("sha256", $headerBase64 . "." . $payloadBase64, $key));
+		$expectedSignature = base64UrlEncode(hash_hmac("sha256", $headerBase64 . "." . $payloadBase64, $key, true));
 		if (!hash_equals($expectedSignature, $signature)) {
 			return false;
 		}
@@ -62,14 +62,9 @@
 		return $payload;
 	}
 
-	$data = array(
-		"log" => "test"
-	);
-	$tok = generate_token(60, $data);
-	echo $tok . '\n';
-
-	$newDat = validate_token($tok);
-	
-	echo $newDat["log"];
-
+	// $data = array(
+	// 	"log" => "test"
+	// );
+	// $tok = generate_token(60, $data);
+	// $newDat = validate_token($tok);
 	?>

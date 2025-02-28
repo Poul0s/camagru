@@ -15,7 +15,6 @@
 	$passwordMinSize = getenv('PASSWORD_MIN_SIZE');
 	$passwordRegex = "/^(?=[A-Za-z0-9!-\/:-@]*\d)(?=[A-Za-z0-9!-\/:-@]*[!-\/:-@])(?=[A-Za-z0-9!-\/:-@]*[a-z])(?=[A-Za-z0-9!-\/:-@]*[A-Z])(?=[A-Za-z0-9!-\/:-@]*[a-zA-Z])[A-Za-z0-9!-\/:-@]{{$passwordMinSize},}$/m";
 
-
 	if ($_SERVER['REQUEST_METHOD'] == "POST") {
 		if (!isset($_POST["password"])) {
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
@@ -26,35 +25,31 @@
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			$passwordError = 'Invalid password.';
 		} else {
-			include '../utils/api.php';
-
-			$params = array(
-				'token' => $_GET['token'],
-			);
-
-			$res = fetchAPI('reset-password-check-token', 'POST', $params);
-			// todo check res or data null
-			$data = json_decode($res, 1);
-			if ($data['success'] == true) {
+			include '../utils/jwt.php';
+			$tokenData = validate_token($_GET['token']);
+			if ($tokenData === false || !isset($tokenData['type']) || $tokenData['type'] != 'reset_password') {
+				// todo error popup invalid token
+				header("Location: /auth/resetPassword.php");
+				die();
+			} else {
 				include '../utils/dbConnection.php';
 				$stmt = $conn->prepare('UPDATE users SET password = SHA2(?, 512) WHERE id = ?;');
 				$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
-				$stmt->bind_param('si', $_POST['password'], $data['userId']);
+				$stmt->bind_param('si', $_POST['password'], $tokenData['userId']);
 
 				try {
 					$stmt->execute();
 					$stmt->close();
 					$conn->close();
 					// todo popup success
+					header("Location: /auth/login.php");
+					die();
 				} catch (mysqli_sql_exception $e) {
 					$stmt->close();
 					$conn->close();
+					// todo error popup retry
 				}
-			} else {
-				// todo popup err
 			}
-			header("Location: /auth/login.php");
-			die();
 		}
 	}
 	?>

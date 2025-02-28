@@ -54,23 +54,30 @@
 				loggedIn($_POST['username'], $stmt->insert_id);
 				$stmt->close();
 				$conn->close();
-				
-				include '../utils/api.php';
 
-				$params = array(
-					'email' => $_POST['email'],
-					'username' => $_POST['username']
+				include '../utils/jwt.php';
+				include '../utils/send_mail.php';
+
+				$tokenData = array(
+					'type' => 'verify-email',
+					'email' => $_POST['email']
 				);
+				$duration = 15;
+				$token = generate_token($duration, $tokenData);
 
-				$res = fetchAPI('verify-mail', 'POST', $params);
-				// todo check res or data null
-				$data = json_decode($res, 1);
-				if ($data['success'] == true) {
+				$link = $_SERVER['SERVER_NAME'] . '/auth/verify-link.php?token=' . $token;
+				$mail_data = array(
+					'{username}' => $_POST['username'],
+					'{confirm_link}' => $link,
+					'{link_duration}' => $duration
+				);
+				$success = send_mail($_POST['email'], 'verify_mail', $mail_data);
+
+				if ($success) {
 					// todo popup confirm email sent
 				} else {
 					// todo popup err
 				}
-
 				redirectNext();
 				die();
 			} catch (mysqli_sql_exception $e) {
