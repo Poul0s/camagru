@@ -3,18 +3,22 @@
 
 	require_once '../../utils/die_error.php';
 	
-	if ($_SERVER['REQUEST_METHOD'] !== "POST")
+	if ($_SERVER['REQUEST_METHOD'] !== "POST"
+	|| !isset($_SERVER["CONTENT_TYPE"]) || $_SERVER["CONTENT_TYPE"] != "application/json")
 		die_error(400, ['message' => 'Invalid request method']);
 	
 	require '../../auth/log_user.php';
-	
-	if (!isset($_POST['content'])
-		|| !isset($_POST['convId']) || !ctype_digit($_POST['convId']))
+
+	$jsonData = file_get_contents('php://input');
+	$data = json_decode($jsonData, true);
+
+	if (!isset($data['content'])
+		|| !isset($data['convId']) || !(gettype($data['convId']) === "integer"))
 		die_error(400);
 
-	if (count($_POST['content']) == 0)
+	if (strlen($data['content']) == 0)
 		die_error(401, ['message' => 'Message cannot be empty']);
-	if (count($_POST['content']) > 2048) # todo get real size
+	if (strlen($data['content']) > 2048) # todo get real size
 		die_error(401, ['message' => 'Message too long']);
 	
 	try {
@@ -24,14 +28,14 @@
 					ON member.convId = conversation.id
 					WHERE conversation.id = ?
 					AND member.userId = ?");
-		$stmt->bind_param("ii", $_POST["convId"], $USERID);
+		$stmt->bind_param("ii", $data["convId"], $USERID);
 		$stmt->execute();
 		$exist = $stmt->get_result()->num_rows !== 0;
 		$stmt->close();
 		if ($exist) {
 			$stmt = $conn->prepare("INSERT INTO conversation_message (convId, authorId, content)
 											VALUES (?, ?, ?)");
-			$stmt->bind_param("iis", $_POST['convId'], $USERID, $_POST['content']);
+			$stmt->bind_param("iis", $data['convId'], $USERID, $data['content']);
 			$stmt->execute();
 			$id = $stmt->insert_id;
 			$stmt->close();

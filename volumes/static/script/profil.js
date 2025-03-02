@@ -23,6 +23,7 @@ function loadProfilContent(userData) {
 	let nbFollowersElem = document.getElementById("nb_followers");
 	let nbFollowingElem = document.getElementById("nb_following");
 	let followButtonElem = document.getElementById("follow-button");
+	let contactButtonElem = document.getElementById("contact-button");
 	if (userData) {
 		user_id = userData.userId;
 		usernameElem.innerText = userData.username;
@@ -33,6 +34,7 @@ function loadProfilContent(userData) {
 		if (userData.username === current_username) {
 			followButtonElem.setAttribute("disabled", "true");
 		}
+		contactButtonElem.onclick = () => window.location = "/messages.php?userId=" + `${userData.userId}`.urlify();
 	} else {
 		// TODO (popup user doesnt exist)
 	}

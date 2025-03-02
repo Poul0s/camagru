@@ -26,7 +26,7 @@
 	$conv = GetConvByUser($USERID, $target);
 	$convId = null;
 
-	if ($result === null) {
+	if ($conv === null) {
 		try {
 			$stmt = $conn->prepare('INSERT INTO conversation () VALUES ();');
 			$stmt->execute();
@@ -40,7 +40,7 @@
 			die_error(500);
 		}
 	} else {
-		$convId = $result[0];
+		$convId = $conv[0];
 	}
 
 	echo json_encode(['id' => $convId]);

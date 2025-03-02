@@ -74,6 +74,18 @@ function clearConversationMessages() {
 	}
 }
 
+function setupMsgListScrollWatcher(convData) {
+	let apiPath = `/api/messages/get_messages?convId=${convData.convId}`;
+	let convMessages = document.getElementById("conversation-msgs");
+	if (msgListScrollWatcher == null) {
+		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId).start();
+	} else {
+		clearConversationMessages();
+		msgListScrollWatcher.setApiPath(apiPath);
+		msgListScrollWatcher.loadPage();
+	}
+}
+
 let currentConv = null;
 function setCurrentConversation(convData) {
 	if (currentConv == convData)
@@ -108,6 +120,7 @@ function setCurrentConversation(convData) {
 					throw data;
 				convListLoaded.push(data.id)
 				convData.convId = data.id;
+				setupMsgListScrollWatcher(convData);
 			} catch (e) {
 				console.error("Failed to create conversation", e);
 				// todo popup err
@@ -146,15 +159,8 @@ function setCurrentConversation(convData) {
 	let conversationContent = document.getElementById("conversation");
 	conversationContent.style.visibility = "visible";
 
-	let apiPath = `/api/messages/get_messages?convId=${convData.convId}`;
-	let convMessages = document.getElementById("conversation-msgs");
-	if (msgListScrollWatcher == null) {
-		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId).start();
-	} else {
-		clearConversationMessages();
-		msgListScrollWatcher.setApiPath(apiPath);
-		msgListScrollWatcher.loadPage();
-	}
+	if (convData.convId !== null)
+		setupMsgListScrollWatcher(convData);
 }
 
 if (msgTarget != undefined) {
