@@ -29,7 +29,7 @@
 				ORDER BY MAX(msg.id) DESC, conversation.id DESC
 				LIMIT ? OFFSET ?;");
 		$offset = $page * $page_size;
-		$stmt->bind_param("iii", $USERID, $page, $offset);
+		$stmt->bind_param("iii", $USERID, $page_size, $offset);
 		$stmt->execute();
 		$res = $stmt->get_result();
 		if ($res->num_rows > 0) {
