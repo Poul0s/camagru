@@ -79,14 +79,6 @@ def unfollowUser(authId, user_id):
 	cursor.close()
 	return json.dumps({'success': True})
 
-@app.route('/api/users/<int:user_id>/block')
-@token_required
-def blockUser(authId, user_id):
-	# deleted
-	if (authId == user_id):
-		return json.dumps({'message': 'Cannot block yourself.', 'success': False}), 403
-	return 'TODO', 500
-
 @app.route('/api/users/<int:user_id>/followers/<int:page>')
 @token_required
 def getFollowers(authId, user_id, page):
@@ -120,6 +112,7 @@ def getFollowing(authId, user_id, page):
 @app.route('/api/getFollowSuggestions')
 @token_required
 def getFollowSuggestions(authId):
+	# moved to php api
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT username,
 				users.id,
@@ -151,8 +144,9 @@ def getFollowSuggestions(authId):
 @app.route('/api/search/<string:username>/<int:page>')
 @token_required
 def searchUser(authId, username, page):
+	# moved to php api
 	cursor = db.conn.cursor()
-	cursor.execute(""" SELECT username,
+	cursor.execute("""SELECT username,
 				id,
 				LEVENSHTEIN(%s, username) AS search_dist,
 				EXISTS(SELECT 1 FROM relationship WHERE userId = %s AND targetId = users.id AND state = 0) AS following
@@ -161,7 +155,6 @@ def searchUser(authId, username, page):
 				ORDER BY following DESC, search_dist ASC
 				LIMIT %s OFFSET %s;
 		""", (username, authId, username, pages_size, pages_size * page))
-	# todo order also by already following and common follow
 	result = cursor.fetchall()
 	cursor.close()
 	return json.dumps([{'username': user[0], 'id': user[1], 'following': user[3]} for user in result])
@@ -172,6 +165,7 @@ def searchUser(authId, username, page):
 @app.route('/api/messages/get_conversations/<int:page>')
 @token_required
 def getConversations(authId, page):
+	# moved to php api
 	result = []
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT conversation.id
@@ -219,11 +213,13 @@ def getConversations(authId, page):
 @app.route('/api/messages/get_notifs')
 @token_required
 def getNotifs(authId):
+	# moved to php api
 	return "TODO", 404
 
 @app.route('/api/messages/conversation/<int:convNb>/messages/<int:page>')
 @token_required
 def getMessages(authId, convNb, page):
+	# moved to php api
 	cursor = db.conn.cursor()
 	cursor.execute("""SELECT msg.id,
 				msg.authorId,
@@ -239,7 +235,6 @@ def getMessages(authId, convNb, page):
 				""", (convNb, pages_size, page * pages_size))
 	result = cursor.fetchall()
 	cursor.close()
-	# todo set last msg read
 	return json.dumps([{
 		'id': msg[0],
 		'authorId': msg[1],
@@ -269,6 +264,7 @@ def GetConvByUser(authId, targetId):
 @app.route('/api/messages/get_conv_by_user/<int:userId>')
 @token_required
 def getConvByUser(authId, userId):
+	# moved to php api
 	result = GetConvByUser(authId, userId)
 	
 	ret = None
@@ -287,6 +283,7 @@ def getConvByUser(authId, userId):
 @app.route('/api/messages/create_conversation/<int:userId>')
 @token_required
 def createConversation(authId, userId):
+	# moved to php api
 	if authId == userId:
 		return json.dumps({'message': 'Cannot start a conversation with yourself'}), 401
 	cursor = db.conn.cursor()
@@ -315,6 +312,7 @@ def createConversation(authId, userId):
 @app.route('/api/messages/conversation/<int:convNb>/post_message', methods=['POST'])
 @token_required
 def send_message(authId, convNb):
+	# moved to php api
 	content = request.json['content']
 	if content == "":
 		return json.dumps({'message': 'Message cannot be empty'}), 401
