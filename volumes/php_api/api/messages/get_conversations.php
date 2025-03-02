@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/messages/get_conversations/<page> : /api/messages/get_conversations?page=
 	require '../../auth/log_user.php';
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 
 
 	if (!isset($_GET['page']) || !ctype_digit($_GET['page']))

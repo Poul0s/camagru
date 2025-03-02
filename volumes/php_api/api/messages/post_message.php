@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/messages/conversation/<convNb>/post_message : /api/messages/post_message {'content': , 'convId': }
 
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 	
 	if ($_SERVER['REQUEST_METHOD'] !== "POST")
 		die_error(400, ['message' => 'Invalid request method']);

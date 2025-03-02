@@ -2,7 +2,7 @@
 	// new path of /api/messages/create_conversation/<userId> : /api/messages/create_conversation?userId=
 
 	require '../../auth/log_user.php';
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 
 
 	if (!isset($_GET['userId']) || !ctype_digit($_GET['userId']))

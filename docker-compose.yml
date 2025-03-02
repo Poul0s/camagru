@@ -10,6 +10,8 @@ services:
     networks:
       - db
     restart: always
+    ports:
+      - "3306:3306"
 
   adminer:
     image: adminer
@@ -20,18 +22,18 @@ services:
       - db
       - webserver
 
-  public-api:
-    container_name: public-api
-    env_file: .env
-    depends_on:
-      - mariadb
-    build:
-      context: ./images/public-api
-      dockerfile: Dockerfile
-    networks:
-      - db
-      - webserver
-    restart: always
+  # public-api:
+  #   container_name: public-api
+  #   env_file: .env
+  #   depends_on:
+  #     - mariadb
+  #   build:
+  #     context: ./images/public-api
+  #     dockerfile: Dockerfile
+  #   networks:
+  #     - db
+  #     - webserver
+  #   restart: always
 
   php-server:
     container_name: php-server
@@ -47,6 +49,21 @@ services:
     restart: always
     volumes:
       - php-data:/var/www/php
+
+  api:
+    container_name: api
+    env_file: .env
+    depends_on:
+      - mariadb
+    build:
+      context: ./images/api
+      dockerfile: Dockerfile
+    networks:
+      - db
+      - webserver
+    restart: always
+    volumes:
+      - api-data:/var/www/php
 
   nginx:
     container_name: nginx
@@ -83,6 +100,12 @@ volumes:
     driver_opts:
       type: none
       device: ./volumes/php/
+      o: bind
+  api-data:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./volumes/php_api/
       o: bind
 
 

@@ -13,7 +13,8 @@
 			'message' => $msg,
 			'success' => false
 		]);
-		$result = array_merge($result, $complement_data);
+		if ($complement_data !== null)
+			$result = array_merge($result, $complement_data);
 		echo json_encode($result);
 		header($_SERVER['SERVER_PROTOCOL'] . " $error_code $msg", true, $error_code);
 		die();

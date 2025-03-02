@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/users/<username> : /api/users/user?username=
 	require '../../auth/log_user.php';
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 
 	if (!isset($_GET['username'])) 
 		die_error(400);

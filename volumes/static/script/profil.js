@@ -40,10 +40,10 @@ function loadProfilContent(userData) {
 
 let params = new URLSearchParams(document.location.search);
 let username = params.get('username') || current_username;
-fetch('/api/users/' + username)
+fetch('/api/users/user?username=' + username)
 .then(res => res.json())
 .then(data => {
-				// todo check status 200
+	// todo check status 200
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => {
 			loadProfilContent(data);

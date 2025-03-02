@@ -5,7 +5,7 @@ function generateRandomString {
 	echo $str;
 }
 
-echo "SITE_ADDRESS='psalame.42.fr'
+echo "
 MARIADB_ROOT_PASSWORD='$(generateRandomString 16)'
 MARIADB_USER='server'
 MARIADB_PASSWORD='$(generateRandomString 16)'
@@ -28,5 +28,4 @@ SMTP_HOST=
 SMTP_EMAIL=
 SMTP_PASSWORD=
 " > .env
-
 #TODO SEPARATE VARIABLES IN MULTIPLE ENV: server salt or other credentials can wrong when not used in container

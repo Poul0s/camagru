@@ -23,8 +23,11 @@ shell-php:
 shell-mariadb:
 	docker exec -it mariadb bash
 
-shell-publicApi:
-	docker exec -it public-api bash
+# shell-publicApi:
+# 	docker exec -it public-api bash
+
+shell-api:
+	docker exec -it api bash
 
 clean:
 	-docker stop $(shell docker ps -qa);

@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/getFollowSuggestions : /api/getFollowSuggestions
 	require '../auth/log_user.php';
-	require '../utils/die_error.php';
+	require_once '../utils/die_error.php';
 
 	try {
 		$stmt = $conn->prepare("SELECT username,
@@ -33,7 +33,7 @@
 			$stmt->execute();
 			$result = $stmt->get_result();
 		}
-		echo json_encode(["suggestions" => $result->fetch_array(MYSQLI_ASSOC)]);
+		echo json_encode(["suggestions" => $result->fetch_all(MYSQLI_ASSOC)]);
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {
 		die_error(500);

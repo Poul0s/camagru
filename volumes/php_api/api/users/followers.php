@@ -2,7 +2,7 @@
 	// new path of /api/users/<user_id>/followers/<page> : /api/users/followers?user_id=?page=
 
 	require '../../auth/log_user.php';
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 
 	if (!isset($_GET['user_id']) || !ctype_digit($_GET['user_id'])
 		|| !isset($_GET['page']) || !ctype_digit($_GET['page']))

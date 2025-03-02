@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/search/<username>/<page> : /api/search?username=&page=
 	require '../auth/log_user.php';
-	require '../utils/die_error.php';
+	require_once '../utils/die_error.php';
 
 
 	if (!isset($_GET['username'])
@@ -34,6 +34,7 @@
 		echo json_encode($result->fetch_all(MYSQLI_ASSOC));
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {
+		error_log("". $e->getMessage());
 		die_error(500);
 	}
 	?>

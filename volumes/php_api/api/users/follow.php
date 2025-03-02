@@ -1,7 +1,7 @@
 <?php
 	// new path of /api/users/<iser_id>/follow : /api/users/follow?user_id=
 	require '../../auth/log_user.php';
-	require '../../utils/die_error.php';
+	require_once '../../utils/die_error.php';
 
 	if (!isset($_GET['user_id']) || !ctype_digit($_GET['user_id']))
 		die_error(400);

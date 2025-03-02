@@ -102,7 +102,7 @@ function setCurrentConversation(convData) {
 		if (convData.convId == null) {
 			try {
 				let targetId = convData.members.filter(member => member.userId != current_userid)[0].userId
-				let res = await fetch("/api/messages/create_conversation/" + targetId)
+				let res = await fetch("/api/messages/create_conversation?userId=" + targetId)
 				let data = await res.json()
 				if (!res.ok)
 					throw data;
@@ -119,13 +119,14 @@ function setCurrentConversation(convData) {
 				authorId: current_userid,
 				content: input
 			})
-			fetch(`/api/messages/conversation/${convData.convId}/post_message`, {
+			fetch(`/api/messages/post_message`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
 				},
 				body: JSON.stringify({
-					content: input
+					content: input,
+					convId: convData.convId
 				})
 			})
 			.then(resp => resp.json())
@@ -145,7 +146,7 @@ function setCurrentConversation(convData) {
 	let conversationContent = document.getElementById("conversation");
 	conversationContent.style.visibility = "visible";
 
-	let apiPath = `/api/messages/conversation/${convData.convId}/messages`;
+	let apiPath = `/api/messages/get_messages?convId=${convData.convId}`;
 	let convMessages = document.getElementById("conversation-msgs");
 	if (msgListScrollWatcher == null) {
 		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId).start();
@@ -157,7 +158,7 @@ function setCurrentConversation(convData) {
 }
 
 if (msgTarget != undefined) {
-	fetch('/api/messages/get_conv_by_user/' + msgTarget)
+	fetch('/api/messages/get_conv_by_user?userId=' + msgTarget)
 	.then(res => res.json())
 	.then(res => {
 		// todo check status 200

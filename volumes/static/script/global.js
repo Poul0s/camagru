@@ -13,7 +13,7 @@ async function followUserButton() {
 		followText.dataset.following = "-1";
 		if (state === "0") {
 			followText.innerText = "Following..."; // todo animated three dot
-			fetch("/api/users/" + followElem.dataset.userId + "/follow")
+			fetch("/api/users/follow?user_id=" + followElem.dataset.userId)
 			.then(resp => resp.json())
 			.then(data => {
 				// todo check status 200
@@ -25,7 +25,7 @@ async function followUserButton() {
 			})
 		} else {
 			followText.innerText = "Unfollowing..."; // todo animated three dot
-			fetch("/api/users/" + followElem.dataset.userId + "/unfollow")
+			fetch("/api/users/unfollow?user_id=" + followElem.dataset.userId)
 			.then(resp => resp.json())
 			.then(data => {
 				// todo check status 200
@@ -50,6 +50,7 @@ class loadPageOnScrollHandler {
 		this.loadedElementsId		= new Array();
 		this.currentPage			= -1;
 		this.hoveringContainer		= false
+		this.ignoreNextScroll		= false
 	}
 
 	clearLoadedIds() {
@@ -76,7 +77,9 @@ class loadPageOnScrollHandler {
 		let scrollHeight = this.container.scrollHeight;
 		this.container.dataset.loading = "1";
 		let pageNb = ++this.currentPage;
-		fetch(this.apiPath + '/' + pageNb)
+		let url = new URL(this.apiPath, window.location.origin);
+		url.searchParams.set('page', pageNb);
+		fetch(url)
 		.then(res => res.json())
 		.then(data => {
 			// todo check status 200
@@ -90,7 +93,7 @@ class loadPageOnScrollHandler {
 				}
 				this.loadNewElement(element)
 			});
-
+			this.ignoreNextScroll = true;
 			this.container.dataset.loading = "0";
 			if (this.invertScrollDirection && scrollHeight !== this.container.scrollHeight && this.container.scrollHeight > this.container.clientHeight) {
 				this.container.scrollTop += this.container.scrollHeight - scrollHeight
@@ -105,6 +108,10 @@ class loadPageOnScrollHandler {
 
 	// event handlers
 	onScroll = () => {
+		if (this.ignoreNextScroll) {
+			this.ignoreNextScroll = false;
+			return
+		}
 		if (this.invertScrollDirection ? this.container.scrollTop === 0
 			: this.container.scrollHeight - this.container.scrollTop - this.container.clientHeight === 0) {
 			this.loadPage()
@@ -147,6 +154,7 @@ class loadPageOnScrollHandler {
 		if (this.container.scrollHeight > this.container.clientHeight) {
 			this.container.addEventListener("scroll", this.onScroll);
 		} else {
+			this.ignoreNextScroll = false;
 			this.container.addEventListener("mouseover", this.mouseOver);
 			this.container.addEventListener("mouseout", this.mouseOut);
 			this.container.addEventListener("mousewheel", this.onMouseWheel);
