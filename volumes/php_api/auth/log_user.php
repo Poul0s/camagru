@@ -1,13 +1,13 @@
 <?php
 	header('Content-Type: application/json; charset=utf-8');
-	require_once '../utils/die_error.php';
+	require_once __DIR__.'/../utils/die_error.php';
 
 	if (!isset($_COOKIE['PHPSESSID'])) {
 		die_error(401);
 	}
 	$token = $_COOKIE['PHPSESSID'];
 
-	require '../utils/dbConnection.php';
+	require __DIR__.'/../utils/dbConnection.php';
 	
 	try {
 		$stmt = $conn->prepare('SELECT userId FROM sessions WHERE sessionId = ?;');
