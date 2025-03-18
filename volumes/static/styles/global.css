@@ -54,3 +54,85 @@ html, body {
 	overflow: hidden;
 	text-wrap: nowrap;
 }
+
+/* floating list */
+
+.floatingList-container {
+	position: absolute;
+	left: 0;
+	top: 0;
+	z-index: 400;
+
+	width: 100%;
+	height: 100%;
+	background-color: rgba(210, 210, 210, 0.8);
+	display: none;
+}
+
+.floatingList {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	background-color: #C3C3C3;
+	
+	display: flex;
+	flex-direction: column;
+	width: 440px;
+	height: 500px;
+
+	border-radius: 20px;
+	overflow: hidden;
+}
+
+.floatingList-title {
+	width: 100%;
+	text-align: center;
+	display: inline-block;
+	font-size: 1.4em;
+	line-height: 200%;
+}
+
+.floatingList-sep {
+	width: 100%;
+	height: 1px;
+	background-color: #444444;
+}
+
+.floatingList-search {
+	width: 100%;
+	border: none;
+	padding: 5px;
+	background-color: #C3C3C3;
+}
+
+.floatingList-search:active, .floatingList-search:focus {
+	outline: none;
+}
+
+.floatingList-elements {
+	overflow-y: auto;
+	width: 100%;
+	flex-grow: 1;
+}
+
+@media screen and (max-width: 768px) {
+	.floatingList {
+		width: 80%;
+		height: 60%;
+		border-radius: 4vw;
+	}
+}
+
+.floatingList-loadingGif {
+	width: 25px;
+	height: 25px;
+	margin-left: auto;
+	margin-right: auto;
+	padding: 12px;
+	display: none;
+}
+
+.floatingList-elements[data-loading="1"] .floatingList-loadingGif {
+	display: block;
+}

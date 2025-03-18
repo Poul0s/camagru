@@ -18,7 +18,7 @@
 		}
 
 		include '../utils/dbConnection.php';
-		$stmt = $conn->prepare("SELECT id, username FROM users WHERE username = ? AND password = SHA2(?, 512) LIMIT 1;");
+		$stmt = $conn->prepare("SELECT id, username, admin FROM users WHERE username = ? AND password = SHA2(?, 512) LIMIT 1;");
 		$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
 		$stmt->bind_param("ss", $_POST["username"], $_POST["password"]);
 
@@ -27,7 +27,7 @@
 		if ($res->num_rows > 0) {
 			$row = $res->fetch_row();
 			include 'auth.php';
-			loggedIn($row[1], $row[0]);
+			loggedIn($row[1], $row[0], $row[2]);
 			redirectNext();
 			$stmt->close();
 			$conn->close();

@@ -1,11 +1,12 @@
 <?php
-	function loggedIn( $username, $userId ) {
+	function loggedIn( $username, $userId, $admin ) {
 		if (!session_id()) {
 			session_start();
 		}
 
 		$_SESSION["userId"] = $userId;
 		$_SESSION["username"] = $username;
+		$_SESSION["admin"] = $admin;
 		// todo add date for:
 			/// api: remove from db after 30 days
 			/// php: regenerate and readd db if 30 days passed

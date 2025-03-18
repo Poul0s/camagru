@@ -51,7 +51,7 @@
 			try {
 				$stmt->execute();
 				include 'auth.php';
-				loggedIn($_POST['username'], $stmt->insert_id);
+				loggedIn($_POST['username'], $stmt->insert_id, false);
 				$stmt->close();
 				$conn->close();
 

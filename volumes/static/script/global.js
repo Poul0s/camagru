@@ -71,6 +71,10 @@ class loadPageOnScrollHandler {
 		this.loadedElementsId.push(id);
 	}
 
+	LoadNewElement(element) {
+		this.loadNewElement(element)
+	}
+
 	loadPage(skipLoadingVerif = false) {
 		if (!skipLoadingVerif && this.container.dataset.loading == "1")
 			return;
@@ -91,7 +95,7 @@ class loadPageOnScrollHandler {
 						return
 					this.loadedElementsId.push(uniqueId)
 				}
-				this.loadNewElement(element)
+				this.LoadNewElement(element);
 			});
 			this.ignoreNextScroll = true;
 			this.container.dataset.loading = "0";
@@ -161,4 +165,16 @@ class loadPageOnScrollHandler {
 			this.container.addEventListener("DOMMouseScroll", this.onMouseWheel);
 		}
 	}
+}
+
+// todo test and apply, btw didnt checked if error response is json
+function fetchJson() {
+	return fetch(...arguments)
+		.then(res => {
+			if (res.ok) {
+				return res.json()
+			} else {
+				throw new Error(`Error while fetching api ${res.status} (${res.statusText})`)
+			}
+		})
 }

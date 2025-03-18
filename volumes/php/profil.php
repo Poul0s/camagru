@@ -2,6 +2,7 @@
 	include 'utils/checkConnected.php';
 	?>
 
+<!DOCTYPE html>
 <html>
 	<head>
 		<?php include('components/head.php'); ?>
@@ -12,6 +13,7 @@
 	</head>
 	<body>
 		<?php include('components/navBar/header.php'); ?>
+		<?php include('components/floatingList.php'); ?>
 		<div class="fitPageContainer">
 			<div id="profilContainer">
 				<div id="profil-header">

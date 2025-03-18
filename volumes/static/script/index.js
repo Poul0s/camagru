@@ -5,7 +5,7 @@ async function loadFollowSuggestions() {
 	})
 	.then(res => res.json())
 	.then(data => {
-				// todo check status 200
+		// todo check status 200
 		data.suggestions.forEach(user => {
 			let elem = document.createElement("li");
 			elem.classList.add("fsb-list-elem");

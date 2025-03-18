@@ -16,6 +16,9 @@
 	else
 		$page_size = intval($page_size);
 
+
+	// todo return if current user is following
+
 	try {
 		$stmt = $conn->prepare("SELECT users.id AS id, users.username AS username
 				FROM relationship
@@ -29,7 +32,7 @@
 		$result = $stmt->get_result();
 		$result_arr = $result->fetch_all(MYSQLI_ASSOC);
 		$stmt->close();
-		echo json_encode(["followers" => $result_arr]);
+		echo json_encode($result_arr);
 	} catch (mysqli_sql_exception $e) {
 		die_error(500);
 	}

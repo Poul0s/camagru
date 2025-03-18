@@ -2,6 +2,7 @@
 	include 'utils/checkConnected.php';
 ?>
 
+<!DOCTYPE html>
 <html>
 	<head>
 		<?php include('components/head.php'); ?>

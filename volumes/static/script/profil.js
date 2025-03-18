@@ -25,11 +25,14 @@ function loadProfilContent(userData) {
 	let followButtonElem = document.getElementById("follow-button");
 	let contactButtonElem = document.getElementById("contact-button");
 	if (userData) {
+		console.log(userData);
 		user_id = userData.userId;
 		usernameElem.innerText = userData.username;
 		nbPostElem.innerText = minimizeNumber(userData.nb_post) + " " + nbPostSuffix;
 		nbFollowersElem.innerText = minimizeNumber(userData.nb_followers) + " " + nbFollowersSuffix;
+		nbFollowersElem.addEventListener("click", () => showProfilFollow(0, user_id));
 		nbFollowingElem.innerText = minimizeNumber(userData.nb_following) + " " + nbFollowingSuffix;
+		nbFollowingElem.addEventListener("click", () => showProfilFollow(1, user_id));
 		followButtonElem.innerText = userData.following ? unfollowButton : followButton;
 		if (userData.username === current_username) {
 			followButtonElem.setAttribute("disabled", "true");
@@ -58,3 +61,59 @@ fetch('/api/users/user?username=' + username)
 	loadProfilContent(null);
 	console.log("Failed to load profil", e);
 })
+
+function profilFollowNewElement(data) {
+	// duplicate code of loadFollowSuggestions in index.js... maybe create function in the future
+	let elem = document.createElement("div");
+	elem.classList.add("prh-follow-elem");
+	elem.dataset.searchVal = data.username;
+	elem.dataset.userId = data.id;
+
+	let infoContainer = document.createElement("div");
+	infoContainer.classList.add("prh-follow-elem-infoContainer");
+
+	let pp = document.createElement("img");
+	pp.src = "/defaultPP.jpg"; // todo get user pp
+	pp.classList.add("prh-follow-elem-pp");
+	infoContainer.appendChild(pp);
+	pp.addEventListener("click", () => {
+		window.location.href = "/profil.php?username=" + data.username;
+	});
+	
+	
+	let userElem = document.createElement("span");
+	userElem.innerText = data.username;
+	userElem.classList.add("prh-follow-elem-username");
+	infoContainer.appendChild(userElem);
+	userElem.addEventListener("click", () => {
+		window.location.href = "/profil.php?username=" + data.username;
+	});
+
+	elem.appendChild(infoContainer);
+
+	let followBtn = document.createElement("span");
+	// todo disable if current user
+	// todo check current follow state when api route updated and set dataset
+	followBtn.innerText = followBtnVal;
+	followBtn.classList.add("prh-follow-elem-followBtn");
+	followBtn.dataset.following = "0";
+	followBtn.addEventListener("click", followUserButton);
+	elem.appendChild(followBtn);
+
+	return elem;
+}
+
+function profilFollowGetElementId(elem) {
+	return elem.id;
+}
+
+function showProfilFollow(type, user_id) {
+	console.log("aa", type, user_id);
+	// type = 0 -> followers, type = 1 -> following
+	new floatingList(
+		type ? "Following" : "Followers",
+		`/api/users/${type ? "following" : "followers"}?user_id=${user_id}`,
+		profilFollowNewElement,
+		profilFollowGetElementId
+	);
+}
