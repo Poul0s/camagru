@@ -114,10 +114,7 @@ function setCurrentConversation(convData) {
 		if (convData.convId == null) {
 			try {
 				let targetId = convData.members.filter(member => member.userId != current_userid)[0].userId
-				let res = await fetch("/api/messages/create_conversation?userId=" + targetId)
-				let data = await res.json()
-				if (!res.ok)
-					throw data;
+				let data = await fetchJson("/api/messages/create_conversation?userId=" + targetId)
 				convListLoaded.push(data.id)
 				convData.convId = data.id;
 				setupMsgListScrollWatcher(convData);
@@ -132,7 +129,7 @@ function setCurrentConversation(convData) {
 				authorId: current_userid,
 				content: input
 			})
-			fetch(`/api/messages/post_message`, {
+			fetchJson(`/api/messages/post_message`, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/json'
@@ -142,9 +139,7 @@ function setCurrentConversation(convData) {
 					convId: convData.convId
 				})
 			})
-			.then(resp => resp.json())
 			.then(data => {
-				// todo check status 200
 				// todo add msg id on blacklist
 				if (msgListScrollWatcher)
 					msgListScrollWatcher.addLoadedElementId(data.id);
@@ -164,10 +159,8 @@ function setCurrentConversation(convData) {
 }
 
 if (msgTarget != undefined) {
-	fetch('/api/messages/get_conv_by_user?userId=' + msgTarget)
-	.then(res => res.json())
+	fetchJson('/api/messages/get_conv_by_user?userId=' + msgTarget)
 	.then(res => {
-		// todo check status 200
 		if (res.convId == null) {
 			res.members = [
 				{userId: current_userid, lastMsgRead: null},

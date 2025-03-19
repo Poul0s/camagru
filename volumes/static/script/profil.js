@@ -44,10 +44,8 @@ function loadProfilContent(userData) {
 
 let params = new URLSearchParams(document.location.search);
 let username = params.get('username') || current_username;
-fetch('/api/users/user?username=' + username)
-.then(res => res.json())
+fetchJson('/api/users/user?username=' + username)
 .then(data => {
-	// todo check status 200
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => {
 			loadProfilContent(data);
@@ -58,7 +56,7 @@ fetch('/api/users/user?username=' + username)
 })
 .catch(e => {
 	loadProfilContent(null);
-	console.log("Failed to load profil", e);
+	console.log("Failed to load profil", e); // todo popup
 })
 
 function profilFollowNewElement(data) {

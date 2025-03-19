@@ -1,11 +1,9 @@
 async function loadFollowSuggestions() {
 	let followSuggestionsBox = document.getElementById("fsb-list");
-	fetch('/api/getFollowSuggestions', {
+	fetchJson('/api/getFollowSuggestions', {
 		method: 'GET'
 	})
-	.then(res => res.json())
 	.then(data => {
-		// todo check status 200
 		data.suggestions.forEach(user => {
 			let elem = document.createElement("li");
 			elem.classList.add("fsb-list-elem");
@@ -44,7 +42,7 @@ async function loadFollowSuggestions() {
 		});
 	})
 	.catch(err => {
-		console.error("Failed to load follow suggestions", err)
+		console.error("Failed to load follow suggestions", err) // todo popup
 	});
 }
 

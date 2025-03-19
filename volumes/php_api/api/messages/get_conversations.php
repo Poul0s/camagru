@@ -52,7 +52,7 @@
 			
 			$current_conv_data = null;
 			foreach ($conversationsMembers as $member) {
-				if ($current_conv_data !== null && $current_conv_data['convId']) {
+				if ($current_conv_data !== null && $current_conv_data['convId'] != $member['convId']) {
 					$result[] = $current_conv_data;
 					$current_conv_data = null;
 				}

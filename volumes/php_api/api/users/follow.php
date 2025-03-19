@@ -23,6 +23,7 @@
 			
 			$stmt = $conn->prepare("SELECT id, state FROM relationship WHERE userId = ? AND targetId = ?;");
 			$stmt->bind_param('ii', $USERID, $target);
+			$stmt->execute();
 			$result = $stmt->get_result();
 			if ($result->num_rows > 0)
 				$relation = $result->fetch_row();

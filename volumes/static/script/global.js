@@ -13,26 +13,24 @@ async function followUserButton() {
 		followText.dataset.following = "-1";
 		if (state === "0") {
 			followText.innerText = "Following..."; // todo animated three dot
-			fetch("/api/users/follow?user_id=" + followElem.dataset.userId)
-			.then(resp => resp.json())
+			fetchJson("/api/users/follow?user_id=" + followElem.dataset.userId)
 			.then(data => {
-				// todo check status 200
 				followText.dataset.following = data.success ? "1" : "0";
 				followText.innerText = data.success ? followBtnUndoVal : followBtnVal;
 			})
 			.catch(error => {
+				// todo popup
 				followText.dataset.following = "0";
 			})
 		} else {
 			followText.innerText = "Unfollowing..."; // todo animated three dot
-			fetch("/api/users/unfollow?user_id=" + followElem.dataset.userId)
-			.then(resp => resp.json())
+			fetchJson("/api/users/unfollow?user_id=" + followElem.dataset.userId)
 			.then(data => {
-				// todo check status 200
 				followText.dataset.following = data.success ? "0" : "1";
 				followText.innerText = data.success ? followBtnVal : followBtnUndoVal;
 			})
 			.catch(error => {
+				// todo popup
 				followText.dataset.following = "1";
 			})
 		}
@@ -83,11 +81,8 @@ class loadPageOnScrollHandler {
 		let pageNb = ++this.currentPage;
 		let url = new URL(this.apiPath, window.location.origin);
 		url.searchParams.set('page', pageNb);
-		fetch(url)
-		.then(res => res.json())
+		fetchJson(url)
 		.then(data => {
-			// todo check status 200
-
 			data.forEach(element => {
 				if (this.getElementId != undefined) {
 					let uniqueId = this.getElementId(element);
@@ -106,7 +101,7 @@ class loadPageOnScrollHandler {
 		})
 		.catch(e => {
 			this.container.dataset.loading = "0";
-			console.error("Failed to load page", e);
+			console.error("Failed to load page", e); // todo popup
 		})
 	}
 
