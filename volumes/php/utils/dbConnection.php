@@ -10,8 +10,9 @@
 	
 		if ($conn->connect_error) {
 			// todo error page
+			error_log(message: $conn->connect_error);
 			header($_SERVER['SERVER_PROTOCOL'] . ' 500 Internal Server Error', true, 500);
-			die($conn->connect_error);
+			die();
 		}
 	} 
 ?>

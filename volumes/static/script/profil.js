@@ -89,14 +89,16 @@ function profilFollowNewElement(data) {
 
 	elem.appendChild(infoContainer);
 
-	let followBtn = document.createElement("span");
-	// todo disable if current user
-	// todo check current follow state when api route updated and set dataset
-	followBtn.innerText = followBtnVal;
-	followBtn.classList.add("prh-follow-elem-followBtn");
-	followBtn.dataset.following = "0";
-	followBtn.addEventListener("click", followUserButton);
-	elem.appendChild(followBtn);
+	if (data.id !== current_userid) {
+		let followBtn = document.createElement("span");
+		// todo disable if current user
+		// todo check current follow state when api route updated and set dataset
+		followBtn.innerText = followBtnVal;
+		followBtn.classList.add("prh-follow-elem-followBtn");
+		followBtn.dataset.following = "0";
+		followBtn.addEventListener("click", followUserButton);
+		elem.appendChild(followBtn);
+	}
 
 	return elem;
 }

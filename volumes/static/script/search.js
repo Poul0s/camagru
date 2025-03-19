@@ -41,4 +41,4 @@ function getSearchUserElemId(elem) {
 }
 
 let pageContainer = document.getElementsByClassName("fitPageContainer")[0]
-new loadPageOnScrollHandler(pageContainer, '/api/search?username=' + search.urlify(), addSearchUserElement, false, getSearchUserElemId).start(); // TODO recheck with chars '?' and '&' and '=' 
+new loadPageOnScrollHandler(pageContainer, '/api/search?username=' + search.urlify(), addSearchUserElement, false, getSearchUserElemId).start();
