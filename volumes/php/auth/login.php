@@ -50,6 +50,7 @@
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
+		<?php include('../components/popup.php'); ?>
 		<div id="logo-container" class="container">
 			<div id="logo"></div>
 		</div>

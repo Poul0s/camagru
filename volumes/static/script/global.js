@@ -19,7 +19,10 @@ async function followUserButton() {
 				followText.innerText = data.success ? followBtnUndoVal : followBtnVal;
 			})
 			.catch(error => {
-				// todo popup
+				if (typeof(error) == "object" && error.message != undefined)
+					addPopup(`Error: ${error.message}.`);
+				else
+					addPopup(`Error: ${error.toString()}.`);
 				followText.dataset.following = "0";
 			})
 		} else {
@@ -30,7 +33,10 @@ async function followUserButton() {
 				followText.innerText = data.success ? followBtnVal : followBtnUndoVal;
 			})
 			.catch(error => {
-				// todo popup
+				if (typeof(error) == "object" && error.message != undefined)
+					addPopup(`Error: ${error.message}.`);
+				else
+					addPopup(`Error: ${error.toString()}.`);
 				followText.dataset.following = "1";
 			})
 		}
@@ -101,7 +107,11 @@ class loadPageOnScrollHandler {
 		})
 		.catch(e => {
 			this.container.dataset.loading = "0";
-			console.error("Failed to load page", e); // todo popup
+			if (typeof(e) == "object" && e.message != undefined)
+				addPopup(`Error while loading page : ${e.message}.`);
+			else
+				addPopup(`Error while loading page : ${e.toString()}.`);
+			
 		})
 	}
 

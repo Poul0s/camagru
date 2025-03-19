@@ -9,6 +9,7 @@
 	</head>
 	<body>
 		<?php include('components/navBar/header.php'); ?>
+		<?php include('components/popup.php'); ?>
 		<div class="fitPageContainer">
 			<div id="postImage">
 				<canvas id="postImage-picLoader"></canvas>

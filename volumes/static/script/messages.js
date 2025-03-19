@@ -105,8 +105,8 @@ function setCurrentConversation(convData) {
 	sendBtn.onclick = async () => {
 		let inputElem = document.getElementById("msg-cF-input")
 		let input = inputElem.value;
-		if (input.length === 0 || input.length > 2048) { // todo get real size 
-			// todo popup err
+		if (input.length === 0 || input.length > 2048) {
+			addPopup("Error : Message empty or too long.");
 			return;
 		}
 		inputElem.value = "";
@@ -119,8 +119,11 @@ function setCurrentConversation(convData) {
 				convData.convId = data.id;
 				setupMsgListScrollWatcher(convData);
 			} catch (e) {
-				console.error("Failed to create conversation", e);
-				// todo popup err
+				if (typeof(e) == "object" && e.message != undefined)
+					addPopup(`Error: ${e.message}.`);
+				else
+					addPopup(`Error: ${e.toString()}.`);
+				
 			}
 		}
 		if (convData.convId != null) {
@@ -146,7 +149,11 @@ function setCurrentConversation(convData) {
 			})
 			.catch(err => {
 				console.error("Failed to send message", err)
-				// todo popup err
+				if (typeof(err) == "object" && err.message != undefined)
+					addPopup(`Error: ${err.message}.`);
+				else
+					addPopup(`Error: ${err.toString()}.`);
+				
 			})
 		}
 	}
@@ -180,7 +187,10 @@ if (msgTarget != undefined) {
 	.catch(e => {
 		convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId).start();
 		console.error("failed to load conversation", e);
-		// todo error popup
+		if (typeof(e) == "object" && e.message != undefined)
+			addPopup(`Error: ${e.message}.`);
+		else
+			addPopup(`Error: ${e.toString()}.`);
 	})
 } else {
 	convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId).start();

@@ -47,7 +47,7 @@
 		$headers .= "Content-Type: text/html; charset=UTF-8\r\n";
 
 
-		mail($to, $object, $body, $headers);
+		return mail($to, $object, $body, $headers);
 	}
 
 	?>

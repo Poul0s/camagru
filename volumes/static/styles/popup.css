@@ -1,0 +1,87 @@
+:root {
+	--popup-height: 65px;
+	--popup-margin: 10px;
+}
+
+#popupContainer {
+	position: absolute;
+	left: 50%;
+	top: calc(2vh + var(--header-height, 0));
+	transform: translateX(-50%);
+	z-index: 600;
+}
+
+.popup {
+	width: 400px;
+	height: var(--popup-height);
+	background-color: red;
+	margin: var(--popup-margin);
+	padding: 5px;
+	border-radius: 10px;
+	opacity: 1;
+	transition: opacity 5s cubic-bezier(0.22, 0, 1.0, 0.55) 4s;
+	overflow: hidden;
+}
+
+@media screen and (max-width: 768px) {
+	.popup {
+		width: 90vw;
+	}
+}
+
+.popup:first-child {
+	-webkit-animation: move 0.5s ease-out;
+	animation: move 0.5s ease-out;
+}
+.popup.popup-noAnimation {
+	-webkit-animation: none !important;
+	animation: none !important;
+}
+
+@-webkit-keyframes move {
+	0%		{margin-top: calc(var(--popup-height) + var(--popup-margin));}
+	100%	{margin-top: var(--popup-margin);}
+}
+
+@keyframes move {
+	0%		{margin-top: calc(var(--popup-height) + var(--popup-margin));}
+	100%	{margin-top: var(--popup-margin);}
+}
+
+.popup-error {
+	background-color: red;
+}
+.popup-success {
+	background-color: green;
+}
+.popup-message {
+	background-color: cornflowerblue;
+}
+.popup-template {
+	display: none;
+}
+
+.popup-content {
+	display: inline-block;
+	width: calc(100% - 15px - 5px);
+	hyphens: auto;
+	word-break: break-all;
+	line-break: anywhere;
+	color: white;
+	font-size: 1.2em;
+}
+
+.popup-close {
+	width: 15px;
+	height: 15px;
+	float: right;
+	fill: #444444;
+}
+.popup-close:hover {
+	fill: #555555;
+}
+.popup-close:active {
+	fill: #656565;
+}
+
+

@@ -13,6 +13,7 @@
 
 	<body>
 		<?php include('components/navBar/header.php'); ?>
+		<?php include('components/popup.php'); ?>
 		<div class="fitPageContainer">
 			<div id="usersSearchList">
 				<img src="/loading.gif" id="loadingUsersGif" />

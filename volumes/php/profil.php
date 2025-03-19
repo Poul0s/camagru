@@ -14,6 +14,7 @@
 	<body>
 		<?php include('components/navBar/header.php'); ?>
 		<?php include('components/floatingList.php'); ?>
+		<?php include('components/popup.php'); ?>
 		<div class="fitPageContainer">
 			<div id="profilContainer">
 				<div id="profil-header">

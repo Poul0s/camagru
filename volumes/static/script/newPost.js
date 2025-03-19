@@ -157,8 +157,7 @@ navigator.mediaDevices
 		async function importFile(file) {
 			const allowedTypes = ['image/jpeg', 'image/png'];
 			if (!allowedTypes.includes(file.type)) {
-				console.error("File type isnt allowed");
-				// todo popup error
+				addPopup(`Error: file type "${file.type}" not allowed`)
 				return;
 			}
 
@@ -177,7 +176,7 @@ navigator.mediaDevices
 				postImagePic.src = base64;
 			} catch (e) {
 				console.error(e);
-				// todo popup error
+				addPopup(`Unexpected error occurred (${e.toString()}).`)
 			}
 
 		}

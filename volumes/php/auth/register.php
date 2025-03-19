@@ -47,6 +47,7 @@
 			$stmt = $conn->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, SHA2(?, 512));');
 			$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
 			$stmt->bind_param('sss', $_POST['username'], $_POST['email'], $_POST['password']);
+			include '../utils/addPopup.php';
 
 			try {
 				$stmt->execute();
@@ -74,9 +75,10 @@
 				$success = send_mail($_POST['email'], 'verify_mail', $mail_data);
 
 				if ($success) {
-					// todo popup confirm email sent
+					addPopup("Account created with success. A confirmation mail as been sent to your email adress.", 1);
 				} else {
-					// todo popup err
+					addPopup("Account created with success.", 1);
+					addPopup("Failed to send confirmation email.", 0);
 				}
 				redirectNext();
 				die();
@@ -107,6 +109,7 @@
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
+		<?php include('../components/popup.php'); ?>
 		<div id="logo-container" class="container">
 			<div id="logo"></div>
 		</div>

@@ -1,12 +1,14 @@
 <?php
 	session_start();
+	include '../utils/redirectNext.php';
 	if (isset($_SESSION["userId"])) {
 		redirectNext();
 		die();
 	}
-
+	include '../utils/addPopup.php'; 
+	
 	if (!isset($_GET['token'])) {
-		// todo error popup no token
+		addPopup("Error: token undefined");
 		header("Location: /auth/login.php");
 		die();
 	}
@@ -28,7 +30,7 @@
 			include '../utils/jwt.php';
 			$tokenData = validate_token($_GET['token']);
 			if ($tokenData === false || !isset($tokenData['type']) || $tokenData['type'] != 'reset_password') {
-				// todo error popup invalid token
+				addPopup("Error: token is invalid or expired.");
 				header("Location: /auth/resetPassword.php");
 				die();
 			} else {
@@ -41,13 +43,14 @@
 					$stmt->execute();
 					$stmt->close();
 					$conn->close();
-					// todo popup success
+					addPopup("Password successfully reset.", 1);
 					header("Location: /auth/login.php");
 					die();
 				} catch (mysqli_sql_exception $e) {
 					$stmt->close();
 					$conn->close();
-					// todo error popup retry
+					error_log($e);
+					addPopup("An unexpected error occured. Please retry or contact us if the issue persist.");
 				}
 			}
 		}
@@ -61,20 +64,21 @@
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
+		<?php include('../components/popup.php'); ?>
 		<div id="logo-container" class="container">
 			<div id="logo"></div>
 		</div>
 
 		<div id="form-container" class="container">
 			<form method="post" name="resetPasswordForm" class="centerize" onsubmit="return validateForm()">
-				<h1 id="form-title">Reset your password</h1>
+				<h1 id="form-title">Reset password</h1>
 				<input name="password" type="password" placeholder="Enter new password"/>
 				<p id="password-error" class="input-err"><?php echo $passwordError ?></p>
 				<div class="input-sep"></div>
 				<input name="password_confirm" type="password" placeholder="Confirm password"/>
 				<p id="password_confirm-error" class="input-err"></p>
 				<div class="input-sep"></div>
-				<button type="submit">Register</button>
+				<button type="submit">Reset password</button>
 			</form>
 		</div>
 

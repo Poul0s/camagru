@@ -37,8 +37,6 @@ function loadProfilContent(userData) {
 			followButtonElem.setAttribute("disabled", "true");
 		}
 		contactButtonElem.onclick = () => window.location = "/messages.php?userId=" + `${userData.userId}`.urlify();
-	} else {
-		// TODO (popup user doesnt exist)
 	}
 }
 
@@ -56,7 +54,10 @@ fetchJson('/api/users/user?username=' + username)
 })
 .catch(e => {
 	loadProfilContent(null);
-	console.log("Failed to load profil", e); // todo popup
+	if (typeof(e) == "object" && e.message != undefined)
+		addPopup(`Failed to load profil : ${e.message}.`);
+	else
+		addPopup(`Failed to load profil : ${e.toString()}.`);
 })
 
 function profilFollowNewElement(data) {
