@@ -28,17 +28,25 @@ function imageLoaded() {
 	postImageTakePic.style.display = "none";
 	postImagePic.style.display = "block";
 	let confirmBtn = document.getElementById("completeImage");
+	let description = document.getElementById("imageDescription").innerText;
 
 	confirmBtn.removeAttribute("disabled");
 	confirmBtn.onclick = async () => {
 		let data = {}
 		if (currentBackgroundFilter)
-			data.background = currentBackgroundFilter.src;
+			data.background = currentBackgroundFilter.dataset.imgId;
 		data.addedFilters = [];
 		addedFilters.forEach(ele => {
-			data.addedFilters.push(ele.src);
+			data.addedFilters.push({
+				"img": ele.dataset.imgId,
+				"x": "-1",
+				"y": "-1",
+				"sizex": "-1",
+				"sizey": "-1",
+			});
 		})
 		data.picture = postImagePic.src;
+		data.description = description;
 		// todo post
 	}
 }

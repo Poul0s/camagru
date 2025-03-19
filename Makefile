@@ -6,6 +6,9 @@ build:
 
 up:
 	mkdir -p ./volumes/mariadb
+	mkdir -p ./volumes/user_content/posts_picture
+	mkdir -p ./volumes/user_content/profile_picture
+	chgrp -R www-data ./volumes/user_content || true
 	docker compose up -d
 
 down:
@@ -22,9 +25,6 @@ shell-php:
 
 shell-mariadb:
 	docker exec -it mariadb bash
-
-# shell-publicApi:
-# 	docker exec -it public-api bash
 
 shell-api:
 	docker exec -it api bash

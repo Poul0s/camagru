@@ -43,10 +43,22 @@
 	overflow-y: auto;
 }
 
-#completeImage {
+#imageDescription {
 	grid-column: 2 / 3;
 	grid-row: 2 / 3;
 	margin-top: 4vh;
+	margin-left: auto;
+	margin-right: auto;
+	width: 60vh;
+	max-width: 60vh;
+	min-height: 5vh;
+	font-size: 1.2em;
+}
+
+#completeImage {
+	grid-column: 2 / 3;
+	grid-row: 3 / 4;
+	margin-top: 1vh;
 	margin-left: auto;
 	margin-right: auto;
 	width: fit-content;
@@ -113,9 +125,16 @@
 		overflow-x: auto;
 	}
 
-	#completeImage {
+	#imageDescription {
 		grid-column: 1 / 2;
 		grid-row: 4 / 5;
+		width: 90vw;
+		max-width: 90vw;
+	}
+
+	#completeImage {
+		grid-column: 1 / 2;
+		grid-row: 5 / 6;
 	}
 }
 

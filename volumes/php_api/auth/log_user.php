@@ -10,7 +10,7 @@
 	require __DIR__.'/../utils/dbConnection.php';
 	
 	try {
-		$stmt = $conn->prepare('SELECT userId FROM sessions WHERE sessionId = ?;');
+		$stmt = $conn->prepare('SELECT userId, email_confirmed FROM sessions WHERE sessionId = ?;');
 		$stmt->bind_param('s', $token);
 		$stmt->execute();
 		$result = $stmt->get_result();
@@ -18,6 +18,7 @@
 			$row = $result->fetch_row();
 			$stmt->close();
 			$USERID = $row[0];
+			$USERACCOUNTCONFIRMED = $row[1];
 		} else {
 			$stmt->close();
 			die_error(401);

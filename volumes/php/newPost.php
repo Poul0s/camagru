@@ -34,7 +34,9 @@
 			</div>
 
 			<div id="imageList">
+				<!-- todo load images -->
 			</div>
+			<textarea id="imageDescription"></textarea>
 			<button id="completeImage" disabled>Post</button>
 		</div>
 		<?php include('components/navBar/footer.php'); ?>

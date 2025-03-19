@@ -22,19 +22,6 @@ services:
       - db
       - webserver
 
-  # public-api:
-  #   container_name: public-api
-  #   env_file: .env
-  #   depends_on:
-  #     - mariadb
-  #   build:
-  #     context: ./images/public-api
-  #     dockerfile: Dockerfile
-  #   networks:
-  #     - db
-  #     - webserver
-  #   restart: always
-
   php-server:
     container_name: php-server
     env_file: .env
@@ -64,6 +51,8 @@ services:
     restart: always
     volumes:
       - api-data:/var/www/php
+      - user-content:/media/user-content
+      - static-data:/media/static/
 
   nginx:
     container_name: nginx
@@ -107,6 +96,13 @@ volumes:
       type: none
       device: ./volumes/php_api/
       o: bind
+  user-content:
+    driver: local
+    driver_opts:
+      type: none
+      device: ./volumes/user_content/
+      o: bind
+      # todo add to nginx
 
 
 networks:
