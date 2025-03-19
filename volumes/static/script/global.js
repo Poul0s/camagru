@@ -102,7 +102,7 @@ class loadPageOnScrollHandler {
 			if (this.invertScrollDirection && scrollHeight !== this.container.scrollHeight && this.container.scrollHeight > this.container.clientHeight) {
 				this.container.scrollTop += this.container.scrollHeight - scrollHeight
 			}
-			this.refreshScrollEvents();
+			this.refreshEvents();
 		})
 		.catch(e => {
 			this.container.dataset.loading = "0";
@@ -153,7 +153,7 @@ class loadPageOnScrollHandler {
 		this.container.removeEventListener("DOMMouseScroll", this.onMouseWheel);
 	}
 
-	refreshScrollEvents() {
+	refreshEvents() {
 		this.removeEvents();
 		if (this.container.scrollHeight > this.container.clientHeight) {
 			this.container.addEventListener("scroll", this.onScroll);
@@ -167,14 +167,21 @@ class loadPageOnScrollHandler {
 	}
 }
 
-// todo test and apply, btw didnt checked if error response is json
+// todo apply
 function fetchJson() {
-	return fetch(...arguments)
-		.then(res => {
-			if (res.ok) {
-				return res.json()
+	let args = arguments
+	return new Promise((res, rej) => {
+		fetch(...args)
+		.then(async resp => {
+			if (resp.ok) {
+				res(await resp.json())
 			} else {
-				throw new Error(`Error while fetching api ${res.status} (${res.statusText})`)
+				if (resp.headers.get("content-type").startsWith("application/json")) {
+					rej(await resp.json());
+				} else {
+					rej(`Error while fetching api ${resp.status} (${resp.statusText})`)
+				}
 			}
 		})
+	})
 }

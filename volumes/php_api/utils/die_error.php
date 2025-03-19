@@ -9,10 +9,10 @@
 	function die_error($error_code, $complement_data = null) {
 		global $error_messages;
 		$msg = $error_messages[$error_code];
-		$result = array([
+		$result = [
 			'message' => $msg,
 			'success' => false
-		]);
+		];
 		if ($complement_data !== null)
 			$result = array_merge($result, $complement_data);
 		echo json_encode($result);

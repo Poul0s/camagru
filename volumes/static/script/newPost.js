@@ -91,11 +91,6 @@ function enableFilterSelection() {
 			let dropX = event.clientX - currentDragginElement.offsetX;
 			let dropY = event.clientY - currentDragginElement.offsetY;
 			let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
-			console.log(dropX < filtersDropBoxRect.right,
-				dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left,
-				dropY < filtersDropBoxRect.bottom,
-				dropY + currentDragginElement.element.clientHeight > filtersDropBoxRect.top
-			)
 			if (dropX < filtersDropBoxRect.right
 				&& dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left
 				&& dropY < filtersDropBoxRect.bottom

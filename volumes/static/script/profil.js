@@ -25,7 +25,6 @@ function loadProfilContent(userData) {
 	let followButtonElem = document.getElementById("follow-button");
 	let contactButtonElem = document.getElementById("contact-button");
 	if (userData) {
-		console.log(userData);
 		user_id = userData.userId;
 		usernameElem.innerText = userData.username;
 		nbPostElem.innerText = minimizeNumber(userData.nb_post) + " " + nbPostSuffix;
@@ -108,7 +107,6 @@ function profilFollowGetElementId(elem) {
 }
 
 function showProfilFollow(type, user_id) {
-	console.log("aa", type, user_id);
 	// type = 0 -> followers, type = 1 -> following
 	new floatingList(
 		type ? "Following" : "Followers",

@@ -15,8 +15,6 @@ class floatingList extends loadPageOnScrollHandler {
 		this.floatingListTitle.innerText = title;
 		this.loadNewElement = loadNewElement;
 		this.clearElems();
-		this.floatingListSearch.addEventListener("input", this.onSearchType);
-		this.floatingListBack.addEventListener("click", this.onBackClick);
 		this.floatingListBack.style.display = "block";
 
 		super.start();
@@ -33,7 +31,7 @@ class floatingList extends loadPageOnScrollHandler {
 
 	onSearchType = () => {
 		this.search = this.floatingListSearch.value;
-		for (let child=element.firstElementChild; child!==null; child=child.nextElementSibling) {
+		for (let child=this.floatingListElems.firstElementChild; child!==null; child=child.nextElementSibling) {
 			if (child === this.floatingListLoading)
 				continue;
 			if (this.search !== ""
@@ -43,21 +41,31 @@ class floatingList extends loadPageOnScrollHandler {
 				child.style.removeProperty("display");
 			}
 		}
-		this.refreshScrollEvents();
+		this.refreshEvents();
 	}
 
 	clearElems() {
-		while (this.floatingListElems.childElementCount !== 1)
+		while (this.floatingListElems.childElementCount !== 1) {
 			this.floatingListElems.removeChild(this.floatingListElems.firstElementChild);
+		}
 	}
 
 	onBackClick = (event) => {
-		this.removeEvents();
-		this.floatingListBack.style.display = "none";
+		if (event.target == this.floatingListBack) {
+			this.removeEvents();
+			this.floatingListBack.style.display = "none";
+		}
 	}
 
 	removeEvents() {
+		this.floatingListSearch.removeEventListener("input", this.onSearchType);
 		this.floatingListBack.removeEventListener("click", this.onBackClick);
 		super.removeEvents();
+	}
+
+	refreshEvents() {
+		super.refreshEvents();
+		this.floatingListSearch.addEventListener("input", this.onSearchType);
+		this.floatingListBack.addEventListener("click", this.onBackClick);
 	}
 }
