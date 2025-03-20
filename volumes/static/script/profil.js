@@ -35,8 +35,10 @@ function loadProfilContent(userData) {
 		followButtonElem.innerText = userData.following ? unfollowButton : followButton;
 		if (userData.username === current_username) {
 			followButtonElem.setAttribute("disabled", "true");
+			contactButtonElem.setAttribute("disabled", "true");
+		} else {
+			contactButtonElem.onclick = () => window.location = "/messages.php?userId=" + `${userData.userId}`.urlify();
 		}
-		contactButtonElem.onclick = () => window.location = "/messages.php?userId=" + `${userData.userId}`.urlify();
 	}
 }
 

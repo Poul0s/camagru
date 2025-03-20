@@ -96,7 +96,7 @@
 	height: 5vh;
 
 	margin-left: auto;
-	margin-right: 1vw;
+	margin-right: 0.8vw;
 	margin-top: auto;
 	margin-bottom: auto;
 }
@@ -109,9 +109,27 @@
 	fill: rgb(140, 10, 10);
 }
 
+#settings-btn {
+	width: 5vh;
+	height: 5vh;
+
+	margin-left: 0.8vw;
+	margin-right: 0.8vw;
+	margin-top: auto;
+	margin-bottom: auto;
+}
+
+#settings-btn:hover {
+	filter: invert(0.2);
+}
+
+#settings-btn:active {
+	filter: invert(0.3);
+}
+
 #profileBtn {
-	margin-left: 1vw;
-	margin-right: 1vw;
+	margin-left: 0.8vw;
+	margin-right: 0.8vw;
 	margin-top: auto;
 	margin-bottom: auto;
 	height: 6vh;

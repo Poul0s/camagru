@@ -36,18 +36,41 @@ function imageLoaded() {
 		if (currentBackgroundFilter)
 			data.background = currentBackgroundFilter.dataset.imgId;
 		data.addedFilters = [];
+		let pictureRect = postImagePic.getBoundingClientRect();
 		addedFilters.forEach(ele => {
+			let rect = ele.getBoundingClientRect();
+			let posX = (rect.left - pictureRect.left) / pictureRect.width;
+			let posY = (rect.top - pictureRect.top) / pictureRect.height;
+			let ratioSizeX = rect.width / pictureRect.width;
+			let ratioSizeY = rect.height / pictureRect.height;
+
 			data.addedFilters.push({
 				"img": ele.dataset.imgId,
-				"x": "-1",
-				"y": "-1",
-				"sizex": "-1",
-				"sizey": "-1",
+				"x": posX,
+				"y": posY,
+				"sizex": ratioSizeX,
+				"sizey": ratioSizeY,
 			});
 		})
 		data.picture = postImagePic.src;
 		data.description = description;
-		// todo post
+		fetchJson("/api/postImage", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify(data)
+		})
+		.then(res => {
+			addPopup("Post successfully published.", 1);
+			// todo redirect to post (id: res.id)
+		})
+		.catch(error => {
+			if (typeof(error) == "object" && error.message != undefined)
+				addPopup(`Error: ${error.message}.`);
+			else
+				addPopup(`Error: ${error.toString()}.`);
+		})
 	}
 }
 

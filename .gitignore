@@ -1,3 +1,4 @@
 *.env
 volumes/mariadb
+volumes/user_content
 _*.py

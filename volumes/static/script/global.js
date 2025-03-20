@@ -182,7 +182,11 @@ function fetchJson() {
 				res(await resp.json())
 			} else {
 				if (resp.headers.get("content-type").startsWith("application/json")) {
-					rej(await resp.json());
+					let data = await resp.json();
+					if (typeof(data) == "object") {
+						data._statusCode = resp.status;
+					}
+					rej(data);
 				} else {
 					rej(`Error while fetching api ${resp.status} (${resp.statusText})`)
 				}

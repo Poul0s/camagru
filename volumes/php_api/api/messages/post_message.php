@@ -12,7 +12,7 @@
 	$jsonData = file_get_contents('php://input');
 	$data = json_decode($jsonData, true);
 
-	if (!isset($data['content'])
+	if (!is_array($data) || !isset($data['content'])
 		|| !isset($data['convId']) || !(gettype($data['convId']) === "integer"))
 		die_error(400);
 

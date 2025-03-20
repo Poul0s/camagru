@@ -10,7 +10,10 @@
 	require __DIR__.'/../utils/dbConnection.php';
 	
 	try {
-		$stmt = $conn->prepare('SELECT userId, email_confirmed FROM sessions WHERE sessionId = ?;');
+		$stmt = $conn->prepare('SELECT sessions.userId, users.email_confirmed
+									FROM sessions
+									INNER JOIN users ON sessions.userId = users.id
+									WHERE sessions.sessionId = ?;');
 		$stmt->bind_param('s', $token);
 		$stmt->execute();
 		$result = $stmt->get_result();
@@ -24,6 +27,7 @@
 			die_error(401);
 		}
 	} catch (mysqli_sql_exception $e) {
+		error_log($e);
 		die_error(500);
 	}
 	?>

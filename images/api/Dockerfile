@@ -1,6 +1,6 @@
 FROM debian:bookworm
 
-RUN apt update -y && apt full-upgrade -y && apt install -y wget php-fpm=2:8.2+93 php-mysql php-curl mariadb-client
+RUN apt update -y && apt full-upgrade -y && apt install -y wget php-fpm=2:8.2+93 php8.2-gd php8.2-mysql php8.2-curl mariadb-client
 
 COPY conf/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/www.conf
 

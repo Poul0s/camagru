@@ -9,6 +9,7 @@ up:
 	mkdir -p ./volumes/user_content/posts_picture
 	mkdir -p ./volumes/user_content/profile_picture
 	chgrp -R www-data ./volumes/user_content || true
+	chmod -R g+w volumes/user_content || true
 	docker compose up -d
 
 down:
@@ -39,5 +40,6 @@ clean:
 fclean: clean
 	@echo -n "Are you sure to delete all data including db? (sudo may be required) [y/N] " && read ans && [ $${ans:-N} = y ]
 	rm -rf volumes/mariadb || sudo rm -rf volumes/mariadb
+	rm -rf volumes/user_content || sudo rm -rf volumes/user_content
 
 .PHONY: all build up down logs clean shell-nginx

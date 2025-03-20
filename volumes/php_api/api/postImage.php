@@ -15,12 +15,24 @@
 	$data = json_decode($jsonData, true);
 
 
-	if (!isset($data['picture'])
+	if (!is_array($data) || !isset($data['picture'])
 		|| !isset($data['description']) || !is_string($data['description']))
 		die_error(400);
 
+	function imagecreatefromdataurl($url) {
+		$arr = explode(";", $url);
+		$base64img = current(array_filter($arr, function ($str) {return (str_starts_with($str, "base64,"));}));
+		if (!$base64img)
+			return false;
+		$base64img = substr($base64img, 7); // len of base64,
+		$data = base64_decode($base64img);
+		if (!$data)
+			return false;
+		return imagecreatefromstring($data);
+	}
+	
 
-	$picture = imagecreatefromstring($data['picture']);
+	$picture = imagecreatefromdataurl($data['picture']);
 	if ($picture === false)
 		die_error(400, ["message" => "Bad image format"]);
 	$imageSize = imagesx($picture);
@@ -35,34 +47,54 @@
 		$baseImage = $picture;
 	}
 	if (isset($data['background'])) {
-		$backgroundImage = imagecreatefrompng("/media/static/filters/" . $data['background']);
+		$backgroundImage = imagecreatefrompng("/media/static/filters/" . $data['background'] . ".png");
 		if ($backgroundImage === false)
 			die_error(400, ["message" => "Bad background image format"]);
 		imagecopyresized($baseImage, $backgroundImage, 0, 0, 0, 0, $imageSize, $imageSize, imagesx($backgroundImage), imagesy($backgroundImage));
 	}
 
 	if (isset($data['addedFilters'])) {
-		if (!is_array("/media/static/filters/" . $data['addedFilters']))
+		if (!is_array($data['addedFilters']))
 			die_error(400);
 		foreach ($data['addedFilters'] as $key => $value) {
-			if (!isset($value['img'])
-				|| !isset($value['x']) || (gettype($value['x']) !== "float" && gettype($value['x']) !== "integer")
-				|| !isset($value['y']) || (gettype($value['y']) !== "float" && gettype($value['y']) !== "integer")
-				|| !isset($value['sizex']) || (gettype($value['sizex']) !== "float" && gettype($value['sizex']) !== "integer") || $value['sizex'] < 0 || $value['sizex'] > 1
-				|| !isset($value['sizey']) || (gettype($value['sizey']) !== "float" && gettype($value['sizey']) !== "integer") || $value['sizey'] < 0 || $value['sizey'] > 1)
+			if (!is_array($value) || !isset($value['img'])
+				|| !isset($value['x']) || (gettype($value['x']) !== "double" && gettype($value['x']) !== "integer")
+				|| !isset($value['y']) || (gettype($value['y']) !== "double" && gettype($value['y']) !== "integer")
+				|| !isset($value['sizex']) || (gettype($value['sizex']) !== "double" && gettype($value['sizex']) !== "integer") || $value['sizex'] < 0 || $value['sizex'] > 1
+				|| !isset($value['sizey']) || (gettype($value['sizey']) !== "double" && gettype($value['sizey']) !== "integer") || $value['sizey'] < 0 || $value['sizey'] > 1)
 				die_error(400, ["message" => "Missing or wrong filter property values"]);
 
-			$filter = imagecreatefrompng($value['img']);
+			$filter = imagecreatefrompng("/media/static/filters/" . $value['img'] . ".png");
 			if ($filter === false)
 				die_error(400, ["message" => "Bad filter image format"]);
 			imagecopyresized($baseImage, $filter, $imageSize * $value['x'], $imageSize * $value['y'], 0, 0, $imageSize * $value['sizex'], $imageSize * $value['sizey'], imagesx($filter), imagesy($filter));
 		}
 	}
 
-	// todo save img and store bdd
+	function generateRandomFilename($path = "", $ext = "txt") {
+		$ret = null;
+		do {
+			$bytes = random_bytes(16); // hex size -> 32
+			$ret = bin2hex($bytes) . ".$ext";
+		} while (file_exists($path . $ret));
+		return $ret;
+	}
 
-
+	$path = "/media/user-content/posts_picture/";
+	$filename = generateRandomFilename($path, "png");
+	$success = imagepng($baseImage, $path . $filename);
+	if (!$success)
+		die_error(500, ["message" => "Failed to save picture"]);
 	
-
-	die_error(500, ["message" => "WIP"]);
+	try {
+		$stmt = $conn->prepare("INSERT INTO post (authorId, imagePath, description) VALUES (?, ?, ?)");
+		$stmt->bind_param("iss", $USERID, $filename, $data['description']);
+		$stmt->execute();
+		$id = $stmt->insert_id;
+		$stmt->close();
+		echo json_encode(["id" => $id]);
+	} catch (mysqli_sql_exception $e) {
+		unlink($path . $filename);
+		die_error(500);
+	}
 	?>
