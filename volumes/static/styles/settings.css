@@ -104,3 +104,79 @@
 	margin-left: calc(2.1em - 0.75em - 0.125em);
 	background-color: white;
 }
+
+
+/* 2fa */
+
+.tfa-show-info {
+	width: 100%;
+	height: 100%;
+	overflow-y: scroll;
+	overflow-x: hidden;
+}
+
+.tfa-si-title {
+	width: 100%;
+	text-align: center;
+	display: inline-block;
+	font-size: 1.4em;
+	line-height: 200%;
+}
+
+.tfa-si-sep {
+	width: 100%;
+	height: 1px;
+	background-color: #444444;
+}
+
+.tfa-si-qr {
+	width: 75%;
+	height: auto;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 10px;
+	display: block;
+}
+
+.tfa-si-token-label {
+	width: 100%;
+	margin-top: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	display: block;
+}
+
+.tfa-si-token {
+	overflow-x: scroll;
+	color: #444444;
+	background-color: #444444;
+	user-select: none;
+	transition: background-color 0.2s, color 0.2s;
+}
+
+.tfa-si-token:hover {
+	user-select: auto;
+	color: unset;
+	background-color: unset;
+}
+
+.tfa-si-warning {
+	margin-top: 10px;
+	padding-left: 10px;
+	padding-right: 10px;
+	display: block;
+}
+
+.tfa-si-recup-codes {
+	margin-top: 10px;
+	margin-left: 10px;
+	margin-right: 10px;
+	margin-bottom: 10px;
+	width: calc(100% - 20px);
+	overflow-x: scroll;
+
+	background-color: #444444;
+	color: #b4b4b4;
+	display: block;
+	white-space: nowrap;
+}

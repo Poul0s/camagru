@@ -5,10 +5,10 @@
 		redirectNext();
 		die();
 	}
-	include '../utils/addPopup.php'; 
+	include '../utils/addPopupNotification.php'; 
 	
 	if (!isset($_GET['token'])) {
-		addPopup("Error: token undefined");
+		addPopupNotification("Error: token undefined");
 		header("Location: /auth/login.php");
 		die();
 	}
@@ -30,7 +30,7 @@
 			include '../utils/jwt.php';
 			$tokenData = validate_token($_GET['token']);
 			if ($tokenData === false || !isset($tokenData['type']) || $tokenData['type'] != 'reset_password') {
-				addPopup("Error: token is invalid or expired.");
+				addPopupNotification("Error: token is invalid or expired.");
 				header("Location: /auth/resetPassword.php");
 				die();
 			} else {
@@ -43,14 +43,14 @@
 					$stmt->execute();
 					$stmt->close();
 					$conn->close();
-					addPopup("Password successfully reset.", 1);
+					addPopupNotification("Password successfully reset.", 1);
 					header("Location: /auth/login.php");
 					die();
 				} catch (mysqli_sql_exception $e) {
 					$stmt->close();
 					$conn->close();
 					error_log($e);
-					addPopup("An unexpected error occured. Please retry or contact us if the issue persist.");
+					addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				}
 			}
 		}
@@ -64,7 +64,7 @@
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
-		<?php include('../components/popup.php'); ?>
+		<?php include('../components/popupNotification.php'); ?>
 		<div id="logo-container" class="container">
 			<div id="logo"></div>
 		</div>

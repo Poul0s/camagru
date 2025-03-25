@@ -1,10 +1,10 @@
 <?php
 	include '../utils/checkConnected.php';
-	include '../utils/addPopup.php';
+	include '../utils/addPopupNotification.php';
 	include './auth.php';
 
 	loggedOut();
-	addPopup("You are now logged out.", 2);
+	addPopupNotification("You are now logged out.", 2);
 	header("Location: /auth/login.php");
 	die();
 	?>

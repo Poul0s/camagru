@@ -20,9 +20,9 @@ async function followUserButton() {
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined)
-					addPopup(`Error: ${error.message}.`);
+					addPopupNotification(`Error: ${error.message}.`);
 				else
-					addPopup(`Error: ${error.toString()}.`);
+					addPopupNotification(`Error: ${error.toString()}.`);
 				followText.dataset.following = "0";
 			})
 		} else {
@@ -34,9 +34,9 @@ async function followUserButton() {
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined)
-					addPopup(`Error: ${error.message}.`);
+					addPopupNotification(`Error: ${error.message}.`);
 				else
-					addPopup(`Error: ${error.toString()}.`);
+					addPopupNotification(`Error: ${error.toString()}.`);
 				followText.dataset.following = "1";
 			})
 		}
@@ -108,9 +108,9 @@ class loadPageOnScrollHandler {
 		.catch(e => {
 			this.container.dataset.loading = "0";
 			if (typeof(e) == "object" && e.message != undefined)
-				addPopup(`Error while loading page : ${e.message}.`);
+				addPopupNotification(`Error while loading page : ${e.message}.`);
 			else
-				addPopup(`Error while loading page : ${e.toString()}.`);
+				addPopupNotification(`Error while loading page : ${e.toString()}.`);
 			
 		})
 	}

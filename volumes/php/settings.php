@@ -13,6 +13,7 @@
 	<body>
 		<?php include('components/navBar/header.php'); ?>
 		<?php include('components/popup.php'); ?>
+		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer">
 			<div id="settings-container">
 				<div class="settings-category">

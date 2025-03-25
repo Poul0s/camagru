@@ -23,7 +23,7 @@
 			$emailError = 'Invalid email.';
 		} else {
 			include '../utils/dbConnection.php';
-			include '../utils/addPopup.php';
+			include '../utils/addPopupNotification.php';
 
 			try {
 				$stmt = $conn->prepare("SELECT id, username FROM users WHERE email = ? LIMIT 1;");
@@ -51,13 +51,13 @@
 						'{link_duration}' => $duration
 					);
 					send_mail($_POST['email'], 'reset_password_mail', $mail_data);
-					addPopup("Reset password mail successfully sent.", 1);
+					addPopupNotification("Reset password mail successfully sent.", 1);
 				} else {
-					addPopup("Error: failed to find account");
+					addPopupNotification("Error: failed to find account");
 				}
 				$stmt->close();
 			} catch (mysqli_sql_exception $e) {
-				addPopup("An unexpected error occured. Please retry or contact us if the issue persist.");
+				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				error_log($e);
 			}
 			$conn->close();
@@ -74,7 +74,7 @@
 		<link rel="stylesheet" href="/styles/login.css">
 	</head>
 	<body>
-		<?php include('../components/popup.php'); ?>
+		<?php include('../components/popupNotification.php'); ?>
 		<div id="logo-container" class="container">
 			<div id="logo"></div>
 		</div>

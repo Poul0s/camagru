@@ -1,4 +1,22 @@
 <?php
+
+	function b32_patcher($input) {
+		$char_equivalent = array(
+			"0" => "A", "1" => "B", "2" => "C", "3" => "D", "4" => "E", "5" => "F", "6" => "G", "7" => "H",
+			"8" => "I", "9" => "J", "A" => "K", "B" => "L", "C" => "M", "D" => "N", "E" => "O", "F" => "P",
+			"G" => "Q", "H" => "R", "I" => "S", "J" => "T", "K" => "U", "L" => "V", "M" => "W", "N" => "X",
+			"O" => "Y", "P" => "Z", "Q" => "2", "R" => "3", "S" => "4", "T" => "5", "U" => "6", "V" => "7"
+		);
+
+		$len = strlen($input);
+		$input = strtoupper($input);
+		$ret = "";
+		for ($i = 0; $i < $len; $i++) {
+			$ret .= $char_equivalent[$input[$i]];
+		}
+		return $ret;
+	}
+
 	require '../../auth/log_user.php';
 
 	if ($_SERVER['REQUEST_METHOD'] !== "POST"
@@ -45,7 +63,8 @@
 			}
 			$stmt->close();
 			$stmt = $conn->prepare("UPDATE users SET 2fa_token = ? WHERE id = ?;");
-			$secret = bin2hex(openssl_random_pseudo_bytes(16, $strong_result));
+			$secret = bin2hex(openssl_random_pseudo_bytes(8, $strong_result));
+			$secret = b32_patcher($secret);
 			$stmt->bind_param("si", $secret, $USERID);
 			$stmt->execute();
 			echo json_encode(["token" => $secret, "recuperation_codes" => $recuperation_codes]);

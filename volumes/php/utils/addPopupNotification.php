@@ -1,5 +1,5 @@
 <?php
-	function addPopup($message, $type = 0) {
+	function addPopupNotification($message, $type = 0) {
 		if (!session_id()) {
 			session_start();
 		}

@@ -3,10 +3,10 @@
 
 	if (isset($_GET["token"])) {
 		include '../utils/jwt.php';
-		include '../utils/addPopup.php';
+		include '../utils/addPopupNotification.php';
 		$tokenData = validate_token($_GET['token']);
 		if ($tokenData === false || !isset($tokenData['type']) || $tokenData['type'] !== 'verify-email') {
-			addPopup("Error: token is invalid or expired.");
+			addPopupNotification("Error: token is invalid or expired.");
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Bad request', true, 400);
 			header("Location: /auth/login.php");
 			die();
@@ -22,26 +22,26 @@
 					$stmt->close();
 					$confirmed = $row[0];
 					if ($confirmed) {
-						addPopup("Email adress already confirmed.", 2);
+						addPopupNotification("Email adress already confirmed.", 2);
 					} else {
 						$stmt = $conn->prepare('UPDATE users SET email_confirmed = 1 WHERE email = ?;');
 						$stmt->bind_param('s', $tokenData['email']);
 						$stmt->execute();
 						$stmt->close();
-						addPopup("Successfully verified account.", 1);
+						addPopupNotification("Successfully verified account.", 1);
 					}
 				} else {
-					addPopup("Error: Account inexistant.");
+					addPopupNotification("Error: Account inexistant.");
 				}
 			} catch (mysqli_sql_exception $e) {
 				error_log($e);
-				addPopup("An unexpected error occured. Please retry or contact us if the issue persist.");
+				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				header($_SERVER['SERVER_PROTOCOL'] . ' 500 Internal server error', true, 500);
 			}
 			$conn->close();
 		}
 	} else {
-		addPopup("Error: token is undefined.");
+		addPopupNotification("Error: token is undefined.");
 		header($_SERVER['SERVER_PROTOCOL'] . ' 400 Bad request', true, 400);
 		header("Location: /auth/login.php");
 		die();

@@ -58,7 +58,7 @@ html, body {
 
 /* floating list */
 
-.floatingList-container {
+.popup-container {
 	position: absolute;
 	left: 0;
 	top: 0;
@@ -70,20 +70,32 @@ html, body {
 	display: none;
 }
 
-.floatingList {
+.popup {
 	position: absolute;
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
 	background-color: #C3C3C3;
-	
-	display: flex;
-	flex-direction: column;
+
 	width: 440px;
 	height: 500px;
 
 	border-radius: 20px;
 	overflow: hidden;
+}
+
+@media screen and (max-width: 768px) {
+	.popup {
+		width: 80%;
+		height: 60%;
+		border-radius: 4vw;
+	}
+}
+
+
+.floatingList {
+	display: flex;
+	flex-direction: column;
 }
 
 .floatingList-title {
@@ -115,14 +127,6 @@ html, body {
 	overflow-y: auto;
 	width: 100%;
 	flex-grow: 1;
-}
-
-@media screen and (max-width: 768px) {
-	.floatingList {
-		width: 80%;
-		height: 60%;
-		border-radius: 4vw;
-	}
 }
 
 .floatingList-loadingGif {

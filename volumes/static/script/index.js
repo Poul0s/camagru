@@ -43,9 +43,9 @@ async function loadFollowSuggestions() {
 	})
 	.catch(err => {
 		if (typeof(err) == "object" && err.message != undefined)
-			addPopup(`Error while loading suggestions : ${err.message}.`);
+			addPopupNotification(`Error while loading suggestions : ${err.message}.`);
 		else
-			addPopup(`Error while loading suggestions : ${err.toString()}.`);
+			addPopupNotification(`Error while loading suggestions : ${err.toString()}.`);
 	});
 }
 

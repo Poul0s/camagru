@@ -1,3 +1,14 @@
+function CopyToken(token) {
+	navigator.clipboard.writeText(token).then(
+		() => {
+			addPopupNotification("Successfully copied token", 1);
+		},
+		(err) => {
+			addPopupNotification("Failed to copy token : " + err.toString());
+		},
+	);
+}
+
 const buttonTriggers = {
 	"stg-2fa": function (toggle) {
 		if (toggle) {
@@ -11,17 +22,28 @@ const buttonTriggers = {
 				})
 			})
 			.then((data) => {
-				console.log(data)
 				let uri = `otpauth://totp/Camagru:${current_username}?secret=${data.token}&issuer=Camagru`;
-				// todo show link+token hidden and codes with floatingList and some update
+				let recupCodes = data.recuperation_codes.map(e => `"${e}"`).join(', ');
+				console.log(recupCodes);
+				let popupCont = document.createElement("div");
+				popupCont.classList.add("tfa-show-info");
+				popupCont.innerHTML = `
+					<span class="tfa-si-title">2FA Credentials</span>
+					<div class="tfa-si-sep"></div>
+					<img src="https://qrcode.tec-it.com/API/QRCode?data=${uri.urlify()}" class="tfa-si-qr" alt="2FA QR Code" />
+					<span class="tfa-si-token-label">Token : <span class="tfa-si-token" onclick="CopyToken('${data.token}')">${data.token}</span></span>
+					<span class="tfa-si-warning">Here are your recovery codes below. Note that each code is unique and should be used only if you lose access to your authenticator app.</span>
+					<span class="tfa-si-recup-codes" onclick="CopyToken(this.innerText)">${recupCodes}</span>
+				`;
+				new emptyPopup(popupCont);
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined) {
-					addPopup(`Error: ${error.message}.`);
+					addPopupNotification(`Error: ${error.message}.`);
 					document.getElementById("stg-2fa").dataset.toggle = error._statusCode == "409" ? "1" : "0";
 				}
 				else {
-					addPopup(`Error: ${error.toString()}.`);
+					addPopupNotification(`Error: ${error.toString()}.`);
 					document.getElementById("stg-2fa").dataset.toggle = "0";
 				}
 			})

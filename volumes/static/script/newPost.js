@@ -62,14 +62,14 @@ function imageLoaded() {
 			body: JSON.stringify(data)
 		})
 		.then(res => {
-			addPopup("Post successfully published.", 1);
+			addPopupNotification("Post successfully published.", 1);
 			// todo redirect to post (id: res.id)
 		})
 		.catch(error => {
 			if (typeof(error) == "object" && error.message != undefined)
-				addPopup(`Error: ${error.message}.`);
+				addPopupNotification(`Error: ${error.message}.`);
 			else
-				addPopup(`Error: ${error.toString()}.`);
+				addPopupNotification(`Error: ${error.toString()}.`);
 		})
 	}
 }
@@ -188,7 +188,7 @@ navigator.mediaDevices
 		async function importFile(file) {
 			const allowedTypes = ['image/jpeg', 'image/png'];
 			if (!allowedTypes.includes(file.type)) {
-				addPopup(`Error: file type "${file.type}" not allowed`)
+				addPopupNotification(`Error: file type "${file.type}" not allowed`)
 				return;
 			}
 
@@ -207,7 +207,7 @@ navigator.mediaDevices
 				postImagePic.src = base64;
 			} catch (e) {
 				console.error(e);
-				addPopup(`Unexpected error occurred (${e.toString()}).`)
+				addPopupNotification(`Unexpected error occurred (${e.toString()}).`)
 			}
 
 		}

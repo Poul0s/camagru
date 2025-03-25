@@ -1,9 +1,9 @@
 :root {
-	--popup-height: 65px;
-	--popup-margin: 10px;
+	--popupNotif-height: 65px;
+	--popupNotif-margin: 10px;
 }
 
-#popupContainer {
+#popupNotificationContainer {
 	position: absolute;
 	left: 50%;
 	top: calc(2vh + var(--header-height, 0));
@@ -11,11 +11,11 @@
 	z-index: 600;
 }
 
-.popup {
+.popupNotif {
 	width: 400px;
-	height: var(--popup-height);
+	height: var(--popupNotif-height);
 	background-color: red;
-	margin: var(--popup-margin);
+	margin: var(--popupNotif-margin);
 	padding: 5px;
 	border-radius: 10px;
 	opacity: 1;
@@ -24,44 +24,44 @@
 }
 
 @media screen and (max-width: 768px) {
-	.popup {
+	.popupNotif {
 		width: 90vw;
 	}
 }
 
-.popup:first-child {
+.popupNotif:first-child {
 	-webkit-animation: move 0.5s ease-out;
 	animation: move 0.5s ease-out;
 }
-.popup.popup-noAnimation {
+.popupNotif.popupNotif-noAnimation {
 	-webkit-animation: none !important;
 	animation: none !important;
 }
 
 @-webkit-keyframes move {
-	0%		{margin-top: calc(var(--popup-height) + var(--popup-margin));}
-	100%	{margin-top: var(--popup-margin);}
+	0%		{margin-top: calc(var(--popupNotif-height) + var(--popupNotif-margin));}
+	100%	{margin-top: var(--popupNotif-margin);}
 }
 
 @keyframes move {
-	0%		{margin-top: calc(var(--popup-height) + var(--popup-margin));}
-	100%	{margin-top: var(--popup-margin);}
+	0%		{margin-top: calc(var(--popupNotif-height) + var(--popupNotif-margin));}
+	100%	{margin-top: var(--popupNotif-margin);}
 }
 
-.popup-error {
+.popupNotif-error {
 	background-color: red;
 }
-.popup-success {
+.popupNotif-success {
 	background-color: green;
 }
-.popup-message {
+.popupNotif-message {
 	background-color: cornflowerblue;
 }
-.popup-template {
+.popupNotif-template {
 	display: none;
 }
 
-.popup-content {
+.popupNotif-content {
 	display: inline-block;
 	width: calc(100% - 15px - 5px);
 	hyphens: auto;
@@ -71,16 +71,16 @@
 	font-size: 1.2em;
 }
 
-.popup-close {
+.popupNotif-close {
 	width: 15px;
 	height: 15px;
 	float: right;
 	fill: #444444;
 }
-.popup-close:hover {
+.popupNotif-close:hover {
 	fill: #555555;
 }
-.popup-close:active {
+.popupNotif-close:active {
 	fill: #656565;
 }
 

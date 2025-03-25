@@ -9,7 +9,7 @@
 	</head>
 	<body>
 		<?php include('components/navBar/header.php'); ?>
-		<?php include('components/popup.php'); ?>
+		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer">
 			<div id="posts" class="gen-scroll">
 			</div>

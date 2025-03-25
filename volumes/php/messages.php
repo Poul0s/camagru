@@ -9,7 +9,7 @@
 	</head>
 	<body>
 		<?php include('components/navBar/header.php'); ?>
-		<?php include('components/popup.php'); ?>
+		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer flex flex-row">
 			<div id="conversation-list" class="flex-grow flex flex-column" data-loading="1">
 				<img src="/loading.gif" id="loadingConversationsGif" />
