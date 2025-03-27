@@ -115,20 +115,6 @@
 	overflow-x: hidden;
 }
 
-.tfa-si-title {
-	width: 100%;
-	text-align: center;
-	display: inline-block;
-	font-size: 1.4em;
-	line-height: 200%;
-}
-
-.tfa-si-sep {
-	width: 100%;
-	height: 1px;
-	background-color: #444444;
-}
-
 .tfa-si-qr {
 	width: 75%;
 	height: auto;

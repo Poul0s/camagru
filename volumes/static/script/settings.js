@@ -24,18 +24,17 @@ const buttonTriggers = {
 			.then((data) => {
 				let uri = `otpauth://totp/Camagru:${current_username}?secret=${data.token}&issuer=Camagru`;
 				let recupCodes = data.recuperation_codes.map(e => `"${e}"`).join(', ');
-				console.log(recupCodes);
 				let popupCont = document.createElement("div");
 				popupCont.classList.add("tfa-show-info");
 				popupCont.innerHTML = `
-					<span class="tfa-si-title">2FA Credentials</span>
-					<div class="tfa-si-sep"></div>
+					<span class="popup-title">2FA Credentials</span>
+					<div class="popup-sep"></div>
 					<img src="https://qrcode.tec-it.com/API/QRCode?data=${uri.urlify()}" class="tfa-si-qr" alt="2FA QR Code" />
 					<span class="tfa-si-token-label">Token : <span class="tfa-si-token" onclick="CopyToken('${data.token}')">${data.token}</span></span>
 					<span class="tfa-si-warning">Here are your recovery codes below. Note that each code is unique and should be used only if you lose access to your authenticator app.</span>
 					<span class="tfa-si-recup-codes" onclick="CopyToken(this.innerText)">${recupCodes}</span>
 				`;
-				new emptyPopup(popupCont);
+				new EmptyPopup(popupCont);
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined) {
@@ -48,7 +47,34 @@ const buttonTriggers = {
 				}
 			})
 		} else {
-			// todo ask 2fa code or passkey and send to back
+			let inputPopup = new InputPopup("Disable 2FA", [{"name": "token", "placeholder": "Enter your 6 digits code or recuperation code", "required": true}]);
+			inputPopup.getResult()
+			.then(result => {
+				if (result == null) {
+					document.getElementById("stg-2fa").dataset.toggle = "1";
+				} else {
+					fetchJson("/api/settings/toggle2fa", {
+						method: "POST",
+						headers: {
+							'Content-Type': "application/json"
+						},
+						body: JSON.stringify({
+							"toggle": false,
+							"token": result["token"]
+						})
+					})
+					.then(() => {
+						addPopupNotification("Two-Factor-Authentication successfully disabled", 1);
+					})
+					.catch(error => {
+						if (typeof(error) == "object" && error.message != undefined)
+							addPopupNotification(`Error: ${error.message}.`);
+						else
+							addPopupNotification(`Error: ${error.toString()}.`);
+						document.getElementById("stg-2fa").dataset.toggle = "1";
+					})
+				}
+			})
 		}
 	}
 }

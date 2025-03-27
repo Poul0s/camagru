@@ -110,7 +110,7 @@ function profilFollowGetElementId(elem) {
 
 function showProfilFollow(type, user_id) {
 	// type = 0 -> followers, type = 1 -> following
-	new floatingList(
+	new FloatingList(
 		type ? "Following" : "Followers",
 		`/api/users/${type ? "following" : "followers"}?user_id=${user_id}`,
 		profilFollowNewElement,

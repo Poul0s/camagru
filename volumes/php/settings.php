@@ -1,5 +1,23 @@
 <?php
 	include 'utils/checkConnected.php';
+	include 'utils/dbConnection.php';
+
+	$stmt = $conn->prepare("SELECT 2fa_token FROM users WHERE id = ?;");
+	$stmt->bind_param('i', $_SESSION["userId"]);
+	$stmt->execute();
+	$result = $stmt->get_result();
+	if ($result->num_rows == 0) {
+		$result->close();
+		$stmt->close();
+		$conn->close();
+	}
+	$row = $result->fetch_row();
+	$result->close();
+	$stmt->close();
+
+	$TOTPEnabled = $row[0] == null ? "0" : "1";
+	
+	$conn->close();
 	?>
 
 <!DOCTYPE html>
@@ -29,7 +47,7 @@
 					<div class="settings-btn settings-category-btn"><img class="settings-category-fold-icon" src="/svg/triangle.svg"/><span>Security</span></div>
 					<div class="settings-category-content-container">
 						<div class="settings-category-content">
-							<div class="settings-btn settings-btn-toggle" id="stg-2fa">
+							<div class="settings-btn settings-btn-toggle" id="stg-2fa" <?php echo "data-toggle='$TOTPEnabled'"; ?> >
 								<span>2 Factor Authentication</span>
 								<div class="settings-toggle-container">
 									<div class="settings-toggle-bullet"></div>
