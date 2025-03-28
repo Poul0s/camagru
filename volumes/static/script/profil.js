@@ -1,8 +1,6 @@
 const nbPostSuffix = "posts";
 const nbFollowersSuffix = "followers";
 const nbFollowingSuffix = "following";
-const followButton = "Follow";
-const unfollowButton = "Unfollow";
 var user_id = null;
 
 function minimizeNumber(number) {
@@ -32,12 +30,15 @@ function loadProfilContent(userData) {
 		nbFollowersElem.addEventListener("click", () => showProfilFollow(0, user_id));
 		nbFollowingElem.innerText = minimizeNumber(userData.nb_following) + " " + nbFollowingSuffix;
 		nbFollowingElem.addEventListener("click", () => showProfilFollow(1, user_id));
-		followButtonElem.innerText = userData.following ? unfollowButton : followButton;
+		followButtonElem.innerText = userData.following ? followButtonElem.dataset.unfollowText : followButtonElem.dataset.followText;
+		followButtonElem.dataset.following = userData.following ? "1" : "0"
 		if (userData.username === current_username) {
 			followButtonElem.setAttribute("disabled", "true");
 			contactButtonElem.setAttribute("disabled", "true");
 		} else {
 			contactButtonElem.href = "/messages.php?userId=" + `${userData.userId}`.urlify();
+			followButtonElem.parentElement.dataset.userId = user_id;
+			followButtonElem.addEventListener("click", followUserButton);
 		}
 	}
 }

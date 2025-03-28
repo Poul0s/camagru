@@ -22,7 +22,7 @@
 					<div id="prh-global-info">
 						<div id="prh-gi-actions">
 							<span id="prh-gi-username"></span>
-							<button class="prh-gi-actionButton" id="follow-button">Follow</button>
+							<button class="prh-gi-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
 							<a class="prh-gi-actionButton" id="contact-button">Contact</a>
 						</div>
 						<div id="prh-gi-infos">

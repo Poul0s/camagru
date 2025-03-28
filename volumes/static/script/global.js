@@ -16,7 +16,7 @@ async function followUserButton() {
 			fetchJson("/api/users/follow?user_id=" + followElem.dataset.userId)
 			.then(data => {
 				followText.dataset.following = data.success ? "1" : "0";
-				followText.innerText = data.success ? followBtnUndoVal : followBtnVal;
+				followText.innerText = data.success ? (followText.dataset.unfollowText || followBtnUndoVal) : (followText.dataset.followText || followBtnVal);
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined)
@@ -30,7 +30,7 @@ async function followUserButton() {
 			fetchJson("/api/users/unfollow?user_id=" + followElem.dataset.userId)
 			.then(data => {
 				followText.dataset.following = data.success ? "0" : "1";
-				followText.innerText = data.success ? followBtnVal : followBtnUndoVal;
+				followText.innerText = data.success ? (followText.dataset.followText || followBtnVal) : (followText.dataset.unfollowText || followBtnUndoVal);
 			})
 			.catch(error => {
 				if (typeof(error) == "object" && error.message != undefined)

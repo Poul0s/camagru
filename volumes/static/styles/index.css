@@ -70,6 +70,7 @@
 	background-position: center;
 	background-repeat: no-repeat;
 	background-size: contain;
+	flex-shrink: 0;
 }
 
 .fsb-list-username {
