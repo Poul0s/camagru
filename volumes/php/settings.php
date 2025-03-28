@@ -53,15 +53,15 @@
 									<div class="settings-toggle-bullet"></div>
 								</div>
 							</div>
-							<div class="settings-category">
+							<!-- <div class="settings-category">
 								<div class="settings-btn settings-category-btn"><img class="settings-category-fold-icon" src="/svg/triangle.svg"/><span>Manage passkey</span></div>
 								<div class="settings-category-content-container">
 									<div class="settings-category-content">
 										<div class="settings-btn"><span>Add passkey</span></div>
-										<!-- todo list existing passkeys -->
+										list existing passkeys
 									</div>
 								</div>
-							</div>
+							</div> -->
 							<div class="settings-btn"><span>Change password</span></div>
 							<div class="settings-btn"><span>Change email</span></div>
 							<div class="settings-btn settings-btn-red"><span>Disconnect</span></div>

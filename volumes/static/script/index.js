@@ -12,22 +12,18 @@ async function loadFollowSuggestions() {
 			let infoContainer = document.createElement("div");
 			infoContainer.classList.add("fsb-list-infoContainer");
 			
-			let pp = document.createElement("img");
-			pp.src = "/defaultPP.jpg"; // todo get user pp
+			let pp = document.createElement("a");
+			pp.style.backgroundImage = "url('/defaultPP.jpg')"; // todo get user pp
 			pp.classList.add("fsb-list-pp");
+			pp.href = "/profil.php?username=" + user.username;
 			infoContainer.appendChild(pp);
-			pp.addEventListener("click", () => {
-				window.location.href = "/profil.php?username=" + user.username;
-			});
 			
 			
-			let userElem = document.createElement("span");
+			let userElem = document.createElement("a");
 			userElem.innerText = user.username;
 			userElem.classList.add("fsb-list-username");
 			infoContainer.appendChild(userElem);
-			userElem.addEventListener("click", () => {
-				window.location.href = "/profil.php?username=" + user.username;
-			});
+			userElem.href = "/profil.php?username=" + user.username;
 
 			elem.appendChild(infoContainer);
 

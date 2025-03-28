@@ -57,6 +57,7 @@
 }
 
 .fsb-list-pp {
+	display: block;
 	border-radius: 50%;
 	width: 4.5vh;
 	height: 4.5vh;
@@ -66,9 +67,13 @@
 	flex-grow: 0;
 	cursor: pointer;
 	pointer-events: auto;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
 }
 
 .fsb-list-username {
+	display: inline-block;
 	color: #F0F0F0;
 	margin-top: auto;
 	margin-bottom: auto;
@@ -79,6 +84,7 @@
 	flex-grow: 1;
 	cursor: pointer;
 	pointer-events: auto;
+	text-decoration: none;
 }
 
 .fsb-list-infoContainer:hover .fsb-list-pp {

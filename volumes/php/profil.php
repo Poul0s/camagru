@@ -23,7 +23,7 @@
 						<div id="prh-gi-actions">
 							<span id="prh-gi-username"></span>
 							<button class="prh-gi-actionButton" id="follow-button">Follow</button>
-							<button class="prh-gi-actionButton" id="contact-button">Contact</button>
+							<a class="prh-gi-actionButton" id="contact-button">Contact</a>
 						</div>
 						<div id="prh-gi-infos">
 							<span class="prh-gi-info" id="nb_post">-1</span>

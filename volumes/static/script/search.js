@@ -4,7 +4,7 @@ let search = params.get('q') || "";
 let usersSearchList = document.getElementById("usersSearchList");
 let loadingUsersGif = document.getElementById("loadingUsersGif");
 function addSearchUserElement(element) {
-	let userRow = document.createElement("div");
+	let userRow = document.createElement("a");
 	userRow.classList.add("flex", "flex-row", "uSL-elem");
 	userRow.dataset.userId = element.id;
 
@@ -24,14 +24,12 @@ function addSearchUserElement(element) {
 		followBtn.innerText = element['following'] ? followBtnUndoVal : followBtnVal;
 		followBtn.dataset.following = element['following'] ? "1" : "0";
 		followBtn.addEventListener("click", followUserButton);
+		followBtn.addEventListener("click", (e) => e.preventDefault() );
+		followBtn.addEventListener("auxclick", (e) => e.preventDefault() );
 		userRow.appendChild(followBtn);
 	}
 	
-	userRow.addEventListener("click", (event) => {
-		if (!event.target.classList.contains("uSL-btn")) {
-			window.location = "/profil.php?username=" + element.username.urlify();
-		}
-	})
+	userRow.href = "/profil.php?username=" + element.username.urlify();
 
 	usersSearchList.insertBefore(userRow, loadingUsersGif);
 }

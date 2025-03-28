@@ -50,6 +50,7 @@
 }
 
 .prh-gi-actionButton {
+	display: inline-block;
 	padding-left: 1.5vw;
 	padding-right: 1.5vw;
 	padding-top: 0.2vw;
@@ -64,6 +65,7 @@
 	
 	line-height: 100%;
 	border: none;
+	text-decoration: none;
 }
 
 .prh-gi-actionButton:hover {
@@ -115,6 +117,7 @@
 }
 
 .prh-follow-elem-pp {
+	display: block;
 	border-radius: 50%;
 	height: 90%;
 	width: auto;
@@ -126,7 +129,8 @@
 	flex-grow: 0;
 	cursor: pointer;
 	pointer-events: auto;
-
+	background-position: center;
+	background-size: cover;
 }
 
 .prh-follow-elem-username {
@@ -140,6 +144,8 @@
 	flex-grow: 1;
 	cursor: pointer;
 	pointer-events: auto;
+	display: block;
+	text-decoration: none;
 }
 
 .prh-follow-elem-infoContainer:hover .prh-follow-elem-pp {

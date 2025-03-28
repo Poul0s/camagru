@@ -17,6 +17,7 @@
 }
 
 #main-header-logo {
+	display: block;
 	width: 5vh;
 	height: 5vh;
 
@@ -109,14 +110,20 @@
 	fill: rgb(140, 10, 10);
 }
 
-#settings-btn {
-	width: 5vh;
-	height: 5vh;
+#settings-btn-container {
+	width: fit-content;
+	height: fit-content;
 
+	display: block;
 	margin-left: 0.8vw;
 	margin-right: 0.8vw;
 	margin-top: auto;
 	margin-bottom: auto;
+}
+
+#settings-btn {
+	width: 5vh;
+	height: 5vh;
 }
 
 #settings-btn:hover {
@@ -127,11 +134,18 @@
 	filter: invert(0.3);
 }
 
-#profileBtn {
+#profileBtn-container {
+	display: block;
+	width: fit-content;
+	height: fit-content;
 	margin-left: 0.8vw;
 	margin-right: 0.8vw;
 	margin-top: auto;
 	margin-bottom: auto;
+	border-radius: 50%;
+}
+
+#profileBtn {
 	height: 6vh;
 	width: 6vh;
 	border-radius: 50%;

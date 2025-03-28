@@ -37,7 +37,7 @@ function loadProfilContent(userData) {
 			followButtonElem.setAttribute("disabled", "true");
 			contactButtonElem.setAttribute("disabled", "true");
 		} else {
-			contactButtonElem.onclick = () => window.location = "/messages.php?userId=" + `${userData.userId}`.urlify();
+			contactButtonElem.href = "/messages.php?userId=" + `${userData.userId}`.urlify();
 		}
 	}
 }
@@ -72,22 +72,18 @@ function profilFollowNewElement(data) {
 	let infoContainer = document.createElement("div");
 	infoContainer.classList.add("prh-follow-elem-infoContainer");
 
-	let pp = document.createElement("img");
-	pp.src = "/defaultPP.jpg"; // todo get user pp
+	let pp = document.createElement("a");
+	pp.style.backgroundImage = "url('/defaultPP.jpg')"; // todo get user pp
 	pp.classList.add("prh-follow-elem-pp");
 	infoContainer.appendChild(pp);
-	pp.addEventListener("click", () => {
-		window.location.href = "/profil.php?username=" + data.username;
-	});
+	pp.href = "/profil.php?username=" + data.username;
 	
 	
-	let userElem = document.createElement("span");
+	let userElem = document.createElement("a");
 	userElem.innerText = data.username;
 	userElem.classList.add("prh-follow-elem-username");
 	infoContainer.appendChild(userElem);
-	userElem.addEventListener("click", () => {
-		window.location.href = "/profil.php?username=" + data.username;
-	});
+	userElem.href = "/profil.php?username=" + data.username;
 
 	elem.appendChild(infoContainer);
 
