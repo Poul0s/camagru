@@ -68,15 +68,15 @@
 	text-decoration: none;
 }
 
-.prh-gi-actionButton:hover {
+.prh-gi-actionButton:hover:not([disabled="true"]) {
 	background-color: #b6b6b6;
 }
 
-.prh-gi-actionButton:active {
+.prh-gi-actionButton:active:not([disabled="true"]) {
 	background-color: #a0a0a0;
 }
 
-.prh-gi-actionButton:disabled {
+.prh-gi-actionButton:disabled, .prh-gi-actionButton[disabled="true"] {
 	background-color: #C9C9C9;
 	cursor: not-allowed;
 }
