@@ -76,6 +76,103 @@ const buttonTriggers = {
 				}
 			})
 		}
+	},
+	"stg-set-pp": function () {
+		let popupCont = document.createElement("div");
+		popupCont.innerHTML = `
+			<span class="popup-title">Profile picture</span>
+			<div class="popup-sep"></div>
+			<div class="set-pp-import">
+				<label id="set-pp-import-label" for="set-pp-import-input">Click to import image</label>
+				<input type="file" id="set-pp-import-input" accept="image/png, image/jpeg" />
+				<img id="set-pp-img" />
+			</div>
+			<button class="set-pp-submit">Change profile picture</button>
+		`;
+		let importContainer = popupCont.querySelector(".set-pp-import");
+		let importInput = popupCont.querySelector("#set-pp-import-input");
+		let ppImg = popupCont.querySelector("#set-pp-img");
+		let ppData = null;
+		let submitBtn = popupCont.querySelector(".set-pp-submit");
+
+		async function importFile(file) {
+
+			const allowedTypes = ['image/jpeg', 'image/png'];
+			if (!allowedTypes.includes(file.type)) {
+				addPopupNotification(`Error: file type "${file.type}" not allowed`)
+				return;
+			}
+
+			try {
+				let base64 = await convertBlobToBase64(file);
+				ppImg.onload = () => {
+					importContainer.dataset.active="1";
+					ppData = base64
+				}
+	
+				ppImg.onerror = (err) => {
+					importContainer.dataset.active="0";
+					console.log(err);
+					addPopupNotification("Failed to load image : " + err.toString());
+					ppData = null;
+				}
+				ppImg.src = base64;
+			} catch (e) {
+				console.error(e);
+				addPopupNotification(`Unexpected error occurred (${e.toString()}).`)
+			}
+		}
+
+		importContainer.ondragleave = () => {
+			importContainer.classList.remove("draggingOver");
+		}
+		importContainer.ondragover = (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			if (!importContainer.classList.contains("draggingOver"))
+				importContainer.classList.add("draggingOver");
+		}
+		importContainer.ondrop = (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			importContainer.classList.remove("draggingOver");
+			if (event.dataTransfer.files && event.dataTransfer.files[0])
+				importFile(event.dataTransfer.files[0]);
+		}
+
+		importInput.onchange = () => {
+			if (importInput.files && importInput.files[0])
+				importFile(importInput.files[0]);
+		}
+
+		let popup = new EmptyPopup(popupCont);
+
+		submitBtn.onclick = () => {
+			if (ppData) {
+				popup.closePopup();
+				fetchJson("/api/settings/setProfilePicture", {
+					method: "POST",
+					headers: {
+						'Content-Type': "application/json"
+					},
+					body: JSON.stringify({
+						"picture": ppData
+					})
+				})
+				.then(() => {
+					addPopupNotification(`Profile picture successfully changed.`, 1);
+				})
+				.catch((error) => {
+					if (typeof(error) == "object" && error.message != undefined)
+						addPopupNotification(`Error: ${error.message}.`);
+					else
+						addPopupNotification(`Error: ${error.toString()}.`);
+				})
+			} else {
+				addPopupNotification("No image selected");
+			}
+		}
+
 	}
 }
 

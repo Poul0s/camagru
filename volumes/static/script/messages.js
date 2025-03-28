@@ -13,15 +13,16 @@ function addConversationListElem(data) {
 	let elem = document.createElement("div");
 	elem.classList.add("msg-cL-elem", "flex", "flex-row");
 
+	let otherUsers = data.members.filter(member => member.userId != current_userid)
+
 	let pp = document.createElement("img");
 	pp.classList.add("msg-cL-pp")
-	pp.src = "/defaultPP.jpg"; // todo get user pp
+	let ppUserId = otherUsers[0].userId
+	pp.src = `/profile_picture/${ppUserId}.png`;
 	elem.appendChild(pp);
 
 	let usernameTextElem = document.createElement("span");
-	let convUsernames = data.members
-						.filter(member => member.userId != current_userid)
-						.map(member => member.username)
+	let convUsernames = otherUsers.map(member => member.username)
 						.join(', ')
 	usernameTextElem.classList.add("flex-grow", "msg-cL-usernames")
 	usernameTextElem.innerText = convUsernames;
@@ -47,7 +48,7 @@ function addConversationMsgElem(data) {
 	}
 
 	let pp = document.createElement("img");
-	pp.src = '/defaultPP.jpg'; // todo get usr pp
+	pp.src = `/profile_picture/${data.authorId}.png`;
 	pp.classList.add("msg-cM-pp");
 	
 	let content = document.createElement("span");
@@ -91,13 +92,13 @@ function setCurrentConversation(convData) {
 	if (currentConv == convData)
 		return;
 
-	// todo get and set user pp
+	let othersMembers = convData.members.filter(member => member.userId != current_userid);
 
+	let pp = document.getElementById("msg-cH-pp");
+	pp.src = `/profile_picture/${othersMembers[0].userId}.png`;
 
 	let usernameTextElem = document.getElementById("msg-cH-usernames");
-	let convUsernames = convData.members
-						.filter(member => member.userId != current_userid)
-						.map(member => member.username)
+	let convUsernames = othersMembers.map(member => member.username)
 						.join(', ')
 	usernameTextElem.innerText = convUsernames;
 

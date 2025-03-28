@@ -13,7 +13,7 @@ async function loadFollowSuggestions() {
 			infoContainer.classList.add("fsb-list-infoContainer");
 			
 			let pp = document.createElement("a");
-			pp.style.backgroundImage = "url('/defaultPP.jpg')"; // todo get user pp
+			pp.style.backgroundImage = `url('/profile_picture/${user.id}.png')`;
 			pp.classList.add("fsb-list-pp");
 			pp.href = "/profil.php?username=" + user.username;
 			infoContainer.appendChild(pp);

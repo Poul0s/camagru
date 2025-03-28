@@ -67,6 +67,7 @@ services:
     restart: always
     volumes:
       - static-data:/var/www/static/
+      - user-content:/var/www/user-content
       - php-data:/var/www/php
     ports:
       - "443:443"

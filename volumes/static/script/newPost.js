@@ -10,19 +10,6 @@ let addedFilters = []
 const width = postImage.clientWidth;
 const height = postImage.clientHeight;
 
-function convertBlobToBase64(blobUrl) {
-	return new Promise((res, rej) => {
-		var reader = new FileReader();
-		reader.readAsDataURL(blobUrl); 
-		reader.onloadend = function() {
-			res(reader.result);
-		}
-		reader.onerror = function(err) {
-			rej(err);
-		}
-	})
-}
-
 function imageLoaded() {
 	postImageVideo.style.display = "none";
 	postImageTakePic.style.display = "none";
@@ -203,6 +190,7 @@ navigator.mediaDevices
 	
 				postImagePic.onerror = (err) => {
 					console.log(err);
+					addPopupNotification("Failed to load image : " + err.toString());
 				}
 				postImagePic.src = base64;
 			} catch (e) {

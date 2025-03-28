@@ -10,7 +10,7 @@ function addSearchUserElement(element) {
 
 	let pp = document.createElement("img");
 	pp.classList.add("uSL-pp")
-	pp.src = "/defaultPP.jpg"; // todo get user pp
+	pp.src = `/profile_picture/${element.id}.png`;
 	userRow.appendChild(pp);
 
 	let userElem = document.createElement("span");

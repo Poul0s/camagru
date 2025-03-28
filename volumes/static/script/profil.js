@@ -17,6 +17,7 @@ function minimizeNumber(number) {
 
 function loadProfilContent(userData) {
 	let usernameElem = document.getElementById("prh-gi-username");
+	let ppElem = document.getElementById("prh-picture");
 	let nbPostElem = document.getElementById("nb_post");
 	let nbFollowersElem = document.getElementById("nb_followers");
 	let nbFollowingElem = document.getElementById("nb_following");
@@ -25,6 +26,7 @@ function loadProfilContent(userData) {
 	if (userData) {
 		user_id = userData.userId;
 		usernameElem.innerText = userData.username;
+		ppElem.src = `/profile_picture/${user_id}.png`;
 		nbPostElem.innerText = minimizeNumber(userData.nb_post) + " " + nbPostSuffix;
 		nbFollowersElem.innerText = minimizeNumber(userData.nb_followers) + " " + nbFollowersSuffix;
 		nbFollowersElem.addEventListener("click", () => showProfilFollow(0, user_id));
@@ -74,7 +76,7 @@ function profilFollowNewElement(data) {
 	infoContainer.classList.add("prh-follow-elem-infoContainer");
 
 	let pp = document.createElement("a");
-	pp.style.backgroundImage = "url('/defaultPP.jpg')"; // todo get user pp
+	pp.style.backgroundImage = `url('/profile_picture/${data.id}.png')`;
 	pp.classList.add("prh-follow-elem-pp");
 	infoContainer.appendChild(pp);
 	pp.href = "/profil.php?username=" + data.username;

@@ -172,7 +172,6 @@ class loadPageOnScrollHandler {
 	}
 }
 
-// todo apply
 function fetchJson() {
 	let args = arguments
 	return new Promise((res, rej) => {
@@ -192,5 +191,18 @@ function fetchJson() {
 				}
 			}
 		})
+	})
+}
+
+function convertBlobToBase64(blobUrl) {
+	return new Promise((res, rej) => {
+		var reader = new FileReader();
+		reader.readAsDataURL(blobUrl); 
+		reader.onloadend = function() {
+			res(reader.result);
+		}
+		reader.onerror = function(err) {
+			rej(err);
+		}
 	})
 }

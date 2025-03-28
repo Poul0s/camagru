@@ -26,7 +26,7 @@
 			</svg>
 		</a>
 		<a id="profileBtn-container" href="/profil.php">
-			<img id="profileBtn" src="/defaultPP.jpg" />
+			<img id="profileBtn" src="/<?php echo isset($_SESSION["userId"]) ? "profile_picture/" . $_SESSION['userId'] . ".png" : "defaultPP.jpg" ?>" />
 		</a>
 	</div>
 
