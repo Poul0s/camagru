@@ -18,7 +18,7 @@
 
 	if (strlen($data['content']) == 0)
 		die_error(401, ['message' => 'Message cannot be empty']);
-	if (strlen($data['content']) > 2048) # todo get real size
+	if (strlen($data['content']) > 2048) # todo get real size (set in env)
 		die_error(401, ['message' => 'Message too long']);
 	
 	try {

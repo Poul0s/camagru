@@ -168,3 +168,29 @@ html, body {
 	margin-top: auto;
 	margin-bottom: 20px;
 }
+
+/* thanks to https://codepen.io/thetallweeks/pen/yybGra */
+.loadingEllipsis:after {
+	overflow: hidden;
+	display: inline-block;
+	vertical-align: bottom;
+	-webkit-animation: ellipsis steps(4,end) 900ms infinite;
+	animation: ellipsis steps(4,end) 900ms infinite;
+	content: "…";
+	width: 0px;
+	margin-right: 1.25em;
+}
+
+@keyframes ellipsis {
+	to {
+		width: 1.25em;
+		margin-right: 0px;
+	}
+}
+
+@-webkit-keyframes ellipsis {
+	to {
+		width: 1.25em;
+		margin-right: 0px;
+	}
+}

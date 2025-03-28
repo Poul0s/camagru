@@ -103,7 +103,6 @@ volumes:
       type: none
       device: ./volumes/user_content/
       o: bind
-      # todo add to nginx
 
 
 networks:
