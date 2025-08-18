@@ -8,6 +8,8 @@ RUN mkdir -p /var/www
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 775 /var/www
 
+RUN sed -i 's/^post_max_size = .*/post_max_size = 100M/' /etc/php/8.2/fpm/php.ini
+
 EXPOSE 9000
 
 CMD ["/usr/sbin/php-fpm8.2", "-F", "-O"]
