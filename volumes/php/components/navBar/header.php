@@ -10,7 +10,12 @@
 				</div>
 			</a>
 			<a class="main-header-nav-elem" href="/newPost.php">
-				<img  id="new-post-btn" src="/svg/newPostLogo.svg" />
+				<img id="new-post-btn" src="/svg/newPostLogo.svg" />
+			</a>
+			<a class="main-header-nav-elem" href="/gallery.php">
+				<svg id="gallery-btn" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" fill="none">
+					<path stroke="#000000" stroke-width="12" d="M30 40c0-5.523 4.477-10 10-10h112c5.523 0 10 4.477 10 10v112c0 5.523-4.477 10-10 10H40c-5.523 0-10-4.477-10-10V40Z"/><path stroke="#000000" stroke-linecap="round" stroke-linejoin="round" stroke-width="12" d="m30 138 34-34 24 24 40-40 34 34"/>
+				</svg>
 			</a>
 		</nav>
 		<svg onclick="window.location = '/auth/logout.php';" id="logoutBtn" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" transform="matrix(-1, 0, 0, 1, 0, 0)">

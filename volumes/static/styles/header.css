@@ -110,6 +110,19 @@
 	fill: rgb(140, 10, 10);
 }
 
+#gallery-btn {
+	width: 4.7vh;
+	height: 4.7vh;
+}
+
+#gallery-btn:hover {
+	filter: invert(0.2);
+}
+
+#gallery-btn:active {
+	filter: invert(0.3);
+}
+
 #settings-btn-container {
 	width: fit-content;
 	height: fit-content;
