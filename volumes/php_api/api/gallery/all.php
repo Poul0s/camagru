@@ -1,10 +1,7 @@
 <?php
 	// /api/gallery/all?page=
-	if (isset($_COOKIE['PHPSESSID'])) {
-		require '../../auth/log_user.php';
-	}
+	require '../../auth/try_log_user.php';
 	require_once '../../utils/die_error.php';
-	require_once '../../utils/dbConnection.php';
 
 	if (!isset($_GET['page']) || !ctype_digit($_GET['page']))
 		die_error(400);

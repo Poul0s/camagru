@@ -1,4 +1,4 @@
-<?php include 'utils/checkConnected.php' ?>
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="en">
 	<head>
@@ -8,7 +8,13 @@
 		<link rel="stylesheet" href="/styles/gallery.css">
 	</head>
 	<body>
-		<?php include('components/navBar/header.php'); ?>
+		<?php 
+			if (isset($_SESSION["userId"]))
+				include('components/navBar/header.php');
+			else
+				include('components/navBar/disconnectedHeader.php');
+
+		?>
 		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer" data-loading="0">
 			<div id="posts-grid">
