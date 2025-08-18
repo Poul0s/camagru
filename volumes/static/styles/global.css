@@ -142,6 +142,8 @@ html, body {
 	display: block;
 }
 
+/* inpoutPopup */
+
 .inputPopup {
 	display: flex;
 	flex-direction: column;
@@ -168,6 +170,110 @@ html, body {
 	margin-top: auto;
 	margin-bottom: 20px;
 }
+
+/* postPopup */
+
+.postPopup {
+	display: flex;
+	flex-direction: column;
+	
+	width: 50vw;
+	height: 80vh;
+}
+
+@media screen and (max-width: 768px) {
+	.postPopup {
+		width: 80%;
+		height: 70%; 
+		border-radius: 4vw;
+	}
+}
+
+.postPopup-header {
+	display: flex;
+	flex-direction: row;
+	height: 10%;
+	width: 100%;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.postPopup-authorInfo {
+	display: flex;
+	flex-direction: row;
+	height: 100%;
+	overflow: hidden;
+	flex-grow: 1;
+	pointer-events: none;
+}
+
+.postPopup-authorPP {
+	display: block;
+	border-radius: 50%;
+	width: auto;
+	height: 70%;
+	aspect-ratio: 1 / 1;
+	margin-left: 5%;
+	margin-top: auto;
+	margin-bottom: auto;
+	flex-grow: 0;
+	cursor: pointer;
+	pointer-events: auto;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
+	flex-shrink: 0;
+}
+
+.postPopup-authorUsername {
+	display: inline-block;
+	color: #F0F0F0;
+	margin-top: auto;
+	margin-bottom: auto;
+	margin-left: 2%;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	flex-grow: 1;
+	cursor: pointer;
+	pointer-events: auto;
+	text-decoration: none;
+}
+
+.postPopup-authorInfo:hover .postPopup-authorPP {
+	filter: brightness(0.7);
+}
+
+.postPopup-authorInfo:hover .postPopup-authorUsername {
+	color: #D0D0D0;
+}
+
+.postPopup-authorInfo:active .postPopup-authorPP {
+	filter: brightness(0.5);
+}
+
+.postPopup-authorInfo:active .postPopup-authorUsername {
+	color: #C0C0C0;
+}
+
+.postPopup-followAuthor {
+	color: #288ECD;
+	margin-top: auto;
+	margin-bottom: auto;
+	margin-right: 5%;
+	margin-left: 3%;
+	cursor: pointer;
+	flex-shrink: 0;
+	pointer-events: auto;
+}
+
+.postPopup-followAuthor:hover {
+	color: #2979AB;
+}
+
+
+
+
 
 /* thanks to https://codepen.io/thetallweeks/pen/yybGra */
 .loadingEllipsis:after {

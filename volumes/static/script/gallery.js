@@ -16,7 +16,7 @@ function addPictureElem(data) {
 	imageContainer.appendChild(image)
 	elem.appendChild(imageContainer)
 	elem.onclick = () => {
-		// todo post details
+		new PostPopup(data.id);
 	}
 
 	imageGrid.appendChild(elem);

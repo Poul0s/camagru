@@ -15,6 +15,7 @@
 				include('components/navBar/disconnectedHeader.php');
 
 		?>
+		<?php include('components/popup.php'); ?>
 		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer" data-loading="0">
 			<div id="posts-grid">

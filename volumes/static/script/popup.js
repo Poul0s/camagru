@@ -195,3 +195,43 @@ class InputPopup extends Popup {
 		})
 	}
 }
+
+class PostPopup extends Popup {
+	constructor(postId) {
+		super("postPopup");
+
+		// todo add popup loading gif system
+
+		fetchJson(`/api/gallery/postDetail?postId=${postId}`)
+		.then(data => {
+			console.log(data);
+			let authorPP = this.popup.querySelector(".postPopup-authorPP");
+			authorPP.style.backgroundImage = `url('/profile_picture/${data.authorId}.png')`;
+			authorPP.href = "/profil.php?username=" + data.authorUsername;
+
+			let authorUsername = this.popup.querySelector(".postPopup-authorUsername");
+			authorUsername.innerText = data.authorUsername;
+			authorUsername.href = "/profil.php?username=" + data.authorUsername;
+
+			let followBtn = this.popup.querySelector(".postPopup-followAuthor");
+			if (current_userid == null || data.authorId == current_userid) {
+				followBtn.style.display = "none";
+			} else {
+				followBtn.style.display = "block";
+				followBtn.innerText = data.followingAuthor ? followBtnUndoVal : followBtnVal;
+				followBtn.dataset.following = data.followingAuthor ? "1" : "0";
+				followBtn.parentElement.dataset.userId = data.authorId;
+				followBtn.addEventListener("click", followUserButton);
+			}
+			this.displayPopup();
+		})
+		.catch(error => {
+			if (typeof(error) == "object" && error.message != undefined)
+				addPopupNotification(`Error: ${error.message}.`);
+			else
+				addPopupNotification(`Error: ${error.toString()}.`);
+			console.error(error);
+			this.closePopup();
+		})
+	}
+}
