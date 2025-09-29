@@ -71,6 +71,7 @@ services:
       - php-data:/var/www/php
     ports:
       - "443:443"
+      - "80:80"
 
 volumes:
   db-data:

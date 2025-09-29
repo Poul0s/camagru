@@ -9,8 +9,10 @@ RUN openssl req -x509 -nodes -out /etc/nginx/ssl/camagru.crt -keyout /etc/nginx/
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 775 /var/www
 
+RUN rm /etc/nginx/sites-enabled/default
+
 COPY conf/nginx.conf /etc/nginx/conf.d
 
-EXPOSE 443
+EXPOSE 443 80
 
 CMD ["nginx", "-g", "daemon off;"]
