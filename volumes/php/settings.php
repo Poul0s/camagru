@@ -2,7 +2,7 @@
 	include 'utils/checkConnected.php';
 	include 'utils/dbConnection.php';
 
-	$stmt = $conn->prepare("SELECT 2fa_token FROM users WHERE id = ?;");
+	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed FROM users WHERE id = ?;");
 	$stmt->bind_param('i', $_SESSION["userId"]);
 	$stmt->execute();
 	$result = $stmt->get_result();
@@ -16,6 +16,7 @@
 	$stmt->close();
 
 	$TOTPEnabled = $row[0] == null ? "0" : "1";
+	$EmailConfirmed = $row[1] ? "1" : "0";
 	
 	$conn->close();
 	?>
@@ -64,6 +65,11 @@
 							</div> -->
 							<div class="settings-btn"><span>Change password</span></div>
 							<div class="settings-btn"><span>Change email</span></div>
+							<?php
+								if (!$EmailConfirmed) {
+									echo '<div class="settings-btn" id="stg-sent-verif-email"><span>Resent verification email</span></div>';
+								}
+							?>
 							<div class="settings-btn settings-btn-red"><span>Disconnect</span></div>
 							<div class="settings-btn settings-btn-red"><span>Delete account</span></div>
 						</div>

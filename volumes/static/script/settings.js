@@ -172,7 +172,30 @@ const buttonTriggers = {
 				addPopupNotification("No image selected");
 			}
 		}
+	},
 
+	"stg-sent-verif-email": function () {
+		if (this.lastSentTime != undefined && (Date.now() - this.lastSentTime) < 30000) {
+			addPopupNotification("You can only request a new verification email every 30 seconds.");
+			return;
+		}
+		this["stg-sent-verif-email"].lastSentTime = Date.now();
+		fetchJson("/api/settings/sendVerificationEmail", {
+			method: "POST",
+			headers: {
+				'Content-Type': "application/json"
+			}
+		})
+		.then(() => {
+			addPopupNotification("Verification email sent. Please check your inbox.", 1);
+		})
+		.catch((error) => {
+			this["stg-sent-verif-email"].lastSentTime = null;
+			if (typeof(error) == "object" && error.message != undefined)
+				addPopupNotification(`Error: ${error.message}.`);
+			else
+				addPopupNotification(`Error: ${error.toString()}.`);
+		})
 	}
 }
 

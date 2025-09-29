@@ -5,6 +5,7 @@
 		'403' => "Forbidden",
 		'404' => "Not found",
 		'409' => "Conflict",
+		'425' => "Too Early",
 		'500' => "Internal server error"
 	];
 	function die_error($error_code, $complement_data = null) {
