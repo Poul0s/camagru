@@ -1,4 +1,10 @@
-<?php include 'utils/checkConnected.php' ?>
+<?php 
+	session_start();
+	if (!isset($_SESSION["userId"])) {
+		header("Location: /gallery.php");
+		die();
+	}
+?>
 <!DOCTYPE html>
 <html lang="en">
 	<head>
