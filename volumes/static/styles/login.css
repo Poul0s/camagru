@@ -13,6 +13,7 @@
 	width: 23.3vw;
 	height: 25vw;
 	background-color: gray;
+	display: block;
 
 	position: absolute;
 	top: 50%;
