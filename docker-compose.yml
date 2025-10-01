@@ -73,6 +73,16 @@ services:
       - "443:443"
       - "80:80"
 
+  websocket:
+    container_name: websocket
+    env_file: .env
+    build:
+      context: ./images/websocket
+      dockerfile: Dockerfile
+    networks:
+      - webserver
+    restart: always
+
 volumes:
   db-data:
     driver: local

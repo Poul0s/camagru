@@ -124,9 +124,13 @@
 .msg-cM-msg .msg-cM-content {
 	word-break: break-word;
 	color: white;
-	background-color: #0e96d9;
+	background-color: #b9b9b9;
 	padding: 0.7vh;
 	border-radius: 0.5em;
+}
+
+.msg-cM-msg.myMsg .msg-cM-content {
+	background-color: #0e96d9;
 }
 
 

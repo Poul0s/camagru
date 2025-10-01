@@ -9,11 +9,11 @@
 	if ($USERACCOUNTCONFIRMED)
 		die_error(401, ['message'=>'Account already confirmed.']);
 	
-	if (apcu_enabled()) {
-		if (apcu_exists("VERIF_EMAIL_$USERID")) {
-			die_error(425, ['message' => 'You must wait 30 seconds before resent verification link email.']);
-		} else {
-			apcu_add("VERIF_EMAIL_$USERID", 1, 30);
+	// if (apcu_enabled()) {
+	// 	if (apcu_exists("VERIF_EMAIL_$USERID")) {
+	// 		die_error(425, ['message' => 'You must wait 30 seconds before resent verification link email.']);
+	// 	} else {
+	// 		apcu_add("VERIF_EMAIL_$USERID", 1, 30);
 
 			include '../../utils/jwt.php';
 			include '../../utils/send_mail.php';
@@ -47,10 +47,10 @@
 			} else {
 				die_error(500);
 			}
-		}
-	} else {
-		error_log("APCU Not enabled.");
-	}
+		// }
+	// } else {
+	// 	error_log("APCU Not enabled.");
+	// }
 
 
 	?>

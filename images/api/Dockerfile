@@ -12,9 +12,9 @@ RUN mkdir -p /var/www
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 775 /var/www
 
-RUN pecl install apcu
-RUN echo "extension=apcu.so" > /etc/php/8.2/mods-available/apcu.ini
-RUN phpenmod -v 8.2 apcu
+# RUN pecl install apcu
+# RUN echo "extension=apcu.so" > /etc/php/8.2/mods-available/apcu.ini
+# RUN phpenmod -v 8.2 apcu
 
 COPY script/init_var.sh /root/init_var.sh
 RUN chmod a+x /root/init_var.sh

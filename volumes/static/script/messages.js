@@ -166,9 +166,9 @@ function setCurrentConversation(convData) {
 		setupMsgListScrollWatcher(convData);
 }
 
-if (msgTarget != undefined) {
+if (msgTarget != undefined && msgTarget != current_userid) {
 	fetchJson('/api/messages/get_conv_by_user?userId=' + msgTarget)
-	.then(res => {
+	.then(async res => {
 		if (res.convId == null) {
 			res.members = [
 				{userId: current_userid, lastMsgRead: null},
@@ -176,7 +176,16 @@ if (msgTarget != undefined) {
 			]
 		}
 		res.members[0].username = current_username;
-		res.members[1].username = "todo get username";
+		try {
+			let username = await fetchJson('/api/users/getUsername?userid=' + msgTarget);
+			res.members[1].username = username.username;
+		} catch (e) {
+			if (typeof(e) == "object" && e._statusCode != undefined && e._statusCode == 404) {
+				throw e;
+			} else {
+				res.members[1].username = `{${msgTarget}}`;
+			}
+		}
 		addConversationListElem(res);
 		setCurrentConversation(res);
 		convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId);
@@ -187,7 +196,6 @@ if (msgTarget != undefined) {
 	})
 	.catch(e => {
 		convListScrollWatcher = new loadPageOnScrollHandler(convListContainer, '/api/messages/get_conversations', addConversationListElem, false, getConvListElemId).start();
-		console.error("failed to load conversation", e);
 		if (typeof(e) == "object" && e.message != undefined)
 			addPopupNotification(`Error: ${e.message}.`);
 		else
@@ -204,3 +212,36 @@ msg_input.oninput = function() {
 	msg_input.style.height = "";
 	msg_input.style.height = msg_input.scrollHeight + "px";
 };
+
+function test_websocket() {
+	fetchJson(`/api/generateWsToken`)
+	.then(data => {
+		// init_websocket(data.token);
+		console.log("WebSocket token received (" + data.token + "), initializing connection...");
+
+		let ws = new WebSocket("wss://" + document.location.host + "/ws/");
+		ws.onopen = function() {
+			console.log("WebSocket connection established.");
+			ws.send(JSON.stringify({type: "auth", token: data.token}))
+		};
+
+		ws.onmessage = function(event) {
+			console.log("Message received: ", event.data);
+		};
+
+		ws.onerror = function(error) {
+			console.error("WebSocket error: ", error);
+		};
+
+		ws.onclose = function() {
+			console.log("WebSocket connection closed.");
+		};
+
+	})
+	.catch(err => {
+		if (typeof(error) == "object" && error.message != undefined)
+			addPopupNotification(`Error: ${error.message}.`);
+		else
+			addPopupNotification(`Error: ${error.toString()}.`);
+	});
+}

@@ -30,6 +30,9 @@ shell-mariadb:
 shell-api:
 	docker exec -it api bash
 
+shell-ws:
+	docker exec -it websocket bash
+
 clean:
 	-docker stop $(shell docker ps -qa);
 	-docker rm $(shell docker ps -qa);

@@ -175,7 +175,7 @@ const buttonTriggers = {
 	},
 
 	"stg-sent-verif-email": function () {
-		if (this.lastSentTime != undefined && (Date.now() - this.lastSentTime) < 30000) {
+		if (this["stg-sent-verif-email"].lastSentTime != undefined && (Date.now() - this["stg-sent-verif-email"].lastSentTime) < 30000) {
 			addPopupNotification("You can only request a new verification email every 30 seconds.");
 			return;
 		}
