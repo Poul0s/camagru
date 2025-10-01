@@ -22,15 +22,18 @@
 		die_error(401, ['message' => 'Message too long']);
 	
 	try {
-		$stmt = $conn->prepare("SELECT 1
-					FROM conversation
-					JOIN conversation_member member
-					ON member.convId = conversation.id
-					WHERE conversation.id = ?
-					AND member.userId = ?");
-		$stmt->bind_param("ii", $data["convId"], $USERID);
+		$stmt = $conn->prepare("SELECT userId
+									   FROM conversation_member
+									   WHERE convId = ?;");
+		$stmt->bind_param("i", $data["convId"]);
 		$stmt->execute();
-		$exist = $stmt->get_result()->num_rows !== 0;
+		
+		$members = array();
+		$result = $stmt->get_result();
+		$result = $result->fetch_all();
+		$members = array_map(fn($row) => $row[0], $result);
+
+		$exist = in_array($USERID, $members);
 		$stmt->close();
 		if ($exist) {
 			$stmt = $conn->prepare("INSERT INTO conversation_message (convId, authorId, content)
@@ -40,6 +43,27 @@
 			$id = $stmt->insert_id;
 			$stmt->close();
 			echo json_encode(['id' => $id]);
+
+			fastcgi_finish_request(); // release client
+
+			$data = [
+				"event" => "message",
+				"from" => $USERID,
+				"convId" => $data["convId"],
+				"members" => $members,
+				"content" => $data["content"]
+			];
+
+			$socket = stream_socket_client("tcp://websocket:8081", $errno, $errstr, 5);
+			if (!$socket) {
+				error_log("Erreur connection socket: $errstr ($errno)");
+			} else {
+				$msg = json_encode($data);
+				$length = strlen($msg);
+			
+				fwrite($socket, pack('J', $length) . $msg);
+				fclose($socket);
+			}
 		} else {
 			die_error(404, ["message" => "Conversation does not exist"]);
 		}

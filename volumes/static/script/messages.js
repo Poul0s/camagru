@@ -92,6 +92,7 @@ function setCurrentConversation(convData) {
 	if (currentConv == convData)
 		return;
 
+	currentConv = convData;
 	let othersMembers = convData.members.filter(member => member.userId != current_userid);
 
 	let pp = document.getElementById("msg-cH-pp");
@@ -213,10 +214,10 @@ msg_input.oninput = function() {
 	msg_input.style.height = msg_input.scrollHeight + "px";
 };
 
-function test_websocket() {
+
+function init_websocket() {
 	fetchJson(`/api/generateWsToken`)
 	.then(data => {
-		// init_websocket(data.token);
 		console.log("WebSocket token received (" + data.token + "), initializing connection...");
 
 		let ws = new WebSocket("wss://" + document.location.host + "/ws/");
@@ -226,7 +227,19 @@ function test_websocket() {
 		};
 
 		ws.onmessage = function(event) {
-			console.log("Message received: ", event.data);
+			console.log("Message received: ", event.data)
+			let message = JSON.parse(event.data);
+			switch (message.event) {
+				case "message":
+					if (currentConv != null && currentConv.convId === message.convId) {
+						addConversationMsgElem({
+							new: true,
+							authorId: message.from,
+							content: message.content
+						});
+					}
+					break;
+			}
 		};
 
 		ws.onerror = function(error) {
@@ -235,13 +248,16 @@ function test_websocket() {
 
 		ws.onclose = function() {
 			console.log("WebSocket connection closed.");
+			setTimeout(init_websocket, 5000);
 		};
 
 	})
-	.catch(err => {
+	.catch(error => {
 		if (typeof(error) == "object" && error.message != undefined)
 			addPopupNotification(`Error: ${error.message}.`);
 		else
 			addPopupNotification(`Error: ${error.toString()}.`);
+		setTimeout(init_websocket, 15000);
 	});
 }
+init_websocket();

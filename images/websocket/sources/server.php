@@ -67,6 +67,13 @@ while (true) {
 								case "addAuthToken":
 									Auth::ReceiveToken($data);
 									break;
+								case "message":
+									foreach ($clientsData as $_ => $client) {
+										if (is_a($client, "Client") && $client->loggedIn && $client->userId != $data->from && in_array($client->userId, $data->members)) {
+											$client->SendMessage($message);
+										}
+									}
+									break;
 							}
 						}
 					}

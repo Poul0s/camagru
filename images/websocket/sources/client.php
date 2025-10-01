@@ -59,8 +59,10 @@
 
 		public function ReadMessage() {
 			$data = fread($this->socket, 2);
-			if (!$data)
+			if (!$data) {
+				echo "No data to read\n";
 				return false;
+			}
 			$header = array_values(unpack('C*', $data));
 		
 			$b1 = $header[0];
@@ -68,6 +70,7 @@
 		
 			$fin = ($b1 >> 7) & 1;
 			$opcode = $b1 & 0x0F;
+			echo "opcode " . $opcode . "\n";
 			$isMasked = ($b2 >> 7) & 1;
 			$length = $b2 & 0x7F;
 		
@@ -75,8 +78,10 @@
 			if ($length == 126 || $length == 127) {
 				$lengthBytesLength = $length == 126 ? 2 : 8;
 				$data = fread($this->socket, $lengthBytesLength);
-				if (!$data)
+				if (!$data) {
+					echo "No length to read\n";
 					return false;
+				}
 				$lengthBytes = array_values(unpack('C*', $data));
 		
 				$length = 0;
@@ -86,8 +91,10 @@
 		
 			if ($isMasked) {
 				$mask = fread($this->socket, 4);
-				if (!$mask)
+				if (!$mask) {
+					echo "No mask to read\n";
 					return false;
+				}
 			}
 		
 			if ($length !== 0) {
@@ -120,6 +127,10 @@
 				case 0xA:
 					$this->pongResponded = true;
 					return false;
+
+				default:
+					echo "unmanaged opcode " . $opcode . "\n";
+					break;
 			}
 		}
 
