@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>404 Not Found</title>
+		<style>
+			#game {
+				width: 600px;
+				height: 600px;
+				background-image: url('/grass.png');
+				background-repeat: repeat;
+				display: none;
+				margin: 0 auto;
+				position: relative;
+			}
+
+			#score {
+				font-size: 24px;
+				font-family: Arial, sans-serif;
+				font-weight: bold;
+				color: #FFFFFF;
+				text-shadow: 2px 2px 4px #000000;
+				margin: 10px;
+				display: block;
+				position: absolute;
+				z-index: 2;
+			}
+
+			#start {
+				background-color: #4CAF50;
+				color: white;
+				font-size: 32px;
+				border: none;
+				border-radius: 5px;
+				cursor: pointer;
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				z-index: 3;
+				display: block;
+				padding: 15px 35px;
+				border-radius: 30px;
+				box-shadow: 0px 2px 9px #000000;
+			}
+
+			:root {
+				--pixel-size: calc(600px / 20);
+			}
+
+			.snake-part {
+				width: var(--pixel-size);
+				height: var(--pixel-size);
+				position: absolute;
+				transition: left 0.1s, top 0.1s, transform 0.1s;
+				background-color: indigo;
+				z-index: 1;
+			}
+
+			.snake-head {
+				background-color: rgb(111, 0, 190); /* Added for better visibility */
+				border-radius: 0 var(--pixel-size) var(--pixel-size) 0;
+			}
+
+			.snake-tail {
+				border-radius: var(--pixel-size) 0 0 var(--pixel-size);
+			}
+
+			.apple {
+				width: calc(var(--pixel-size) - 4px);
+				height: calc(var(--pixel-size) - 4px);
+				position: absolute;
+				background-color: red;
+				border-radius: 50%;
+				z-index: 0;
+				transform: translate(2px, 2px);
+			}
+
+		</style>
+	</head>
+	<body>
+		<!-- todo -->
+		<h1><span id="init">404</span> Not Found</h1>
+		<p>The requested resource could not be found on this server. You can go home by clicking <a href="/">here</a>.</p>
+		<div id="game">
+			<span id="score">Score: 0</span>
+			<button id="start">Start</button>
+		</div>
+
+
+		<script>
+			var nbClick = 0;
+			var lastClick = 0;
+			init.onclick = function() {
+				if (Date.now() - lastClick < 500)
+					nbClick++;
+				else
+					nbClick = 0;
+				lastClick = Date.now();
+				if (nbClick === 5)
+					game.style.display = 'block';
+			}
+
+			var snake = {};
+			var apples = [];
+			var scoreVal = 0;
+			var timerStart = null;
+			var pixelSize = 600 / 20;
+			
+			var cheatComb = []
+			var disableCollision = false;
+			var expApples = false;
+			var spawnAppleNb = 1;
+			var pause = false;
+
+			function reset() {
+				if (snake.partsElem) {
+					for (var i = 0; i < snake.partsElem.length; i++) {
+						snake.partsElem[i].remove();
+					}
+				}
+
+				snake = {
+					died: false,
+					direction: 'right',
+					head: {x: 3, y: 1},
+					size: 3,
+					grow: false,
+					partsElem: []
+				}
+
+				let head = document.createElement('div');
+				head.classList.add('snake-head');
+				head.classList.add('snake-part');
+				head.style.left = snake.head.x * pixelSize + 'px';
+				head.style.top = snake.head.y * pixelSize + 'px';
+				game.appendChild(head);
+
+				let mid = document.createElement('div');
+				mid.classList.add('snake-part');
+				mid.style.left = (snake.head.x - 1) * pixelSize + 'px';
+				mid.style.top = snake.head.y * pixelSize + 'px';
+				game.appendChild(mid);
+
+				let tail = document.createElement('div');
+				tail.classList.add('snake-tail');
+				tail.classList.add('snake-part');
+				tail.style.left = (snake.head.x - 2) * pixelSize + 'px';
+				tail.style.top = snake.head.y * pixelSize + 'px';
+				game.appendChild(tail);
+
+				snake.partsElem.push(head);
+				snake.partsElem.push(mid);
+				snake.partsElem.push(tail);
+
+				for (var i = 0; i < apples.length; i++) {
+					apples[i].e.remove();
+				}
+				apples = [];
+
+				score.innerText = 'Score: 0';
+				scoreVal = 0;
+				timerStart = null;
+
+				cheatComb = []
+				disableCollision = false;
+				expApples = false;
+				spawnAppleNb = 1;
+			}
+
+			function toggleMenu() {
+				if (start.style.display === 'none')
+					start.style.display = 'block';
+				else
+					start.style.display = 'none';
+			}
+
+			start.onclick = launchGame;
+			function launchGame() {
+				reset();
+				toggleMenu();
+				spawnApple();
+				window.requestAnimationFrame(gameLoop);
+			}
+
+
+			window.addEventListener('keydown', function(e) {
+				if (e.key === 'ArrowUp' && snake.direction !== 'down')
+					snake.nextDirection = 'up';
+				else if (e.key === 'ArrowDown' && snake.direction !== 'up')
+					snake.nextDirection = 'down';
+				else if (e.key === 'ArrowLeft' && snake.direction !== 'right')
+					snake.nextDirection = 'left';
+				else if (e.key === 'ArrowRight' && snake.direction !== 'left')
+					snake.nextDirection = 'right';
+				else if (e.key === 'Escape' && !snake.died)
+					pause = !pause;
+				else {
+					cheatComb.push(e.key);
+					if (cheatComb.length > 7)
+						cheatComb.shift();
+					
+					const cheat1 = 'coll';
+					const cheat2 = 'appl';
+					if (cheatComb.join('').includes(cheat1)) {
+						disableCollision = true;
+					} else if (cheatComb.join('').includes(cheat2)) {
+						expApples = true;
+					}
+				}
+			});
+
+			function moveSnake() {
+				for (var i = (snake.grow ? 1 : (snake.partsElem.length - 1)); i > 0; i--) {
+					snake.partsElem[i].style.left = snake.partsElem[i - 1].style.left;
+					snake.partsElem[i].style.top = snake.partsElem[i - 1].style.top;
+				}
+				if (snake.grow)
+					snake.grow = false;
+
+				let tailDirection = '0deg';
+				if (snake.partsElem[snake.partsElem.length - 1].style.left === snake.partsElem[snake.partsElem.length - 2].style.left) {
+					if (parseInt(snake.partsElem[snake.partsElem.length - 1].style.top) > parseInt(snake.partsElem[snake.partsElem.length - 2].style.top))
+						tailDirection = '270deg';
+					else
+						tailDirection = '90deg';
+				} else {
+					if (parseInt(snake.partsElem[snake.partsElem.length - 1].style.left) > parseInt(snake.partsElem[snake.partsElem.length - 2].style.left))
+						tailDirection = '180deg';
+					else
+						tailDirection = '0deg';
+				}
+				snake.partsElem[snake.partsElem.length - 1].style.transform = 'rotate(' + tailDirection + ')';
+
+				// Update the head's position based on the current direction
+				let head = snake.partsElem[0];
+				snake.direction = snake.nextDirection || snake.direction;
+				snake.nextDirection = null;
+				switch (snake.direction) {
+					case 'right':
+						head.style.left = (parseInt(head.style.left) + pixelSize) + 'px';
+						head.style.transform = 'rotate(0deg)';
+						snake.head.x++;
+						break;
+					case 'left':
+						head.style.left = (parseInt(head.style.left) - pixelSize) + 'px';
+						head.style.transform = 'rotate(180deg)';
+						snake.head.x--;
+						break;
+					case 'up':
+						head.style.top = (parseInt(head.style.top) - pixelSize) + 'px';
+						head.style.transform = 'rotate(270deg)';
+						snake.head.y--;
+						break;
+					case 'down':
+						head.style.top = (parseInt(head.style.top) + pixelSize) + 'px';
+						head.style.transform = 'rotate(90deg)';
+						snake.head.y++;
+						break;
+				}
+			}
+
+			function checkCollision() {
+				if (snake.head.x < 0 || snake.head.x >= 20 || snake.head.y < 0 || snake.head.y >= 20) {
+					return true;
+				}
+				return false;
+			}
+
+			function spawnApple() {
+				console.log('Spawning ' + spawnAppleNb + ' apple(s)');
+				for (var k = 0; k < spawnAppleNb; k++) {
+					console.log('Spawning apple ' + (k + 1));
+					let freeCase = 20 * 20 - snake.partsElem.length - apples.filter(a => !a.eaten).length;
+					if (freeCase <= 0)
+						break;
+
+					let apple = document.createElement('div');
+					apple.classList.add('apple');
+	
+					let validPosition = false;
+					let x, y;
+					while (!validPosition) {
+						x = Math.floor(Math.random() * 20);
+						y = Math.floor(Math.random() * 20);
+						validPosition = true;
+						console.log('Trying position: (' + x + ', ' + y + ')');
+						for (var i = 0; i < snake.partsElem.length; i++) {
+							let partX = parseInt(snake.partsElem[i].style.left) / pixelSize;
+							let partY = parseInt(snake.partsElem[i].style.top) / pixelSize;
+							if (partX === x && partY === y) {
+								validPosition = false;
+								break;
+							}
+						}
+						for (var j = 0; j < apples.length; j++) {
+							if (apples[j].x === x && apples[j].y === y && !apples[j].eaten) {
+								validPosition = false;
+								break;
+							}
+						}
+					}
+					console.log('Apple position: (' + x + ', ' + y + ')');
+	
+					apple.style.left = (x * pixelSize) + 'px';
+					apple.style.top = (y * pixelSize) + 'px';
+					game.appendChild(apple);
+					apples.push({ e: apple, x: x, y: y, eaten: false }); // Store the apple's reference
+				}
+			}
+
+			function checkApple() {
+				let res = false;
+				for (var i = 0; i < apples.length; i++) {
+					if (snake.head.x === apples[i].x && snake.head.y === apples[i].y && !apples[i].eaten) {
+						apples[i].eaten = true; // Mark the apple as eaten
+						res = true;
+						if (expApples)
+							spawnAppleNb += 1;
+					} else if (apples[i].eaten) {
+						apples[i].e.remove(); // Remove the apple from the DOM
+						apples.splice(i, 1); // Remove the apple from the array
+						i--; // Adjust index after removal
+					}
+				}
+				return res;
+			}
+			
+
+			var timerLast = 0;
+			function gameLoop(chrono) {
+				if (!pause) {
+					if (!timerStart) {
+						timerStart = chrono;
+						timerLast = chrono;
+						moveSnake();
+					}
+	
+					// Update the timerLast to track the elapsed time
+					let timeElapsed = chrono - timerLast;
+					if (timeElapsed > 100) {
+						moveSnake();
+						timerLast = chrono;
+					}
+	
+					if (!disableCollision && checkCollision()) {
+						snake.died = true;
+					}
+	
+					if (checkApple()) {
+						snake.grow = true;
+						scoreVal++;
+						score.innerText = 'Score: ' + scoreVal;
+						spawnApple();
+						let newPart = snake.partsElem[1].cloneNode();
+						game.appendChild(newPart);
+						snake.partsElem.splice(1, 0, newPart);
+					}
+	
+					if (snake.died) {
+						toggleMenu();
+						return;
+					}
+				}
+				window.requestAnimationFrame(gameLoop);
+			}
+		</script>
+	</body>
+</html>
