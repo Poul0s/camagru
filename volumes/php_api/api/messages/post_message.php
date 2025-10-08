@@ -16,7 +16,7 @@
 		|| !isset($data['convId']) || !(gettype($data['convId']) === "integer"))
 		die_error(400);
 
-	if (strlen($data['content']) == 0)
+	if ($data['content'] === '')
 		die_error(401, ['message' => 'Message cannot be empty']);
 	if (strlen($data['content']) > 2048) # todo get real size (set in env)
 		die_error(401, ['message' => 'Message too long']);

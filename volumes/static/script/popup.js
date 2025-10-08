@@ -205,6 +205,8 @@ class PostPopup extends Popup {
 		fetchJson(`/api/gallery/postDetail?postId=${postId}`)
 		.then(data => {
 			console.log(data);
+
+			// header
 			let authorPP = this.popup.querySelector(".postPopup-authorPP");
 			authorPP.style.backgroundImage = `url('/profile_picture/${data.authorId}.png')`;
 			authorPP.href = "/profil.php?username=" + data.authorUsername;
@@ -223,6 +225,46 @@ class PostPopup extends Popup {
 				followBtn.parentElement.dataset.userId = data.authorId;
 				followBtn.addEventListener("click", followUserButton);
 			}
+
+
+			// post content
+			let image = this.popup.querySelector(".postPopup-postImage");
+			image.src = "/posts_picture/" + data.imagePath
+
+			// post actions
+			let likeBtn = this.popup.querySelector(".postPopup-like");
+			likeBtn.onclick = (event) => {
+				if (current_userid == null) {
+					window.location.href = "/auth/login.php";
+				} else {
+					likeBtn.dataset.like = likeBtn.dataset.like == "0" ? "1" : "0";
+					let newNb = data.nbLikes - (data.liked ? 1 : 0) + (likeBtn.dataset.like == "1" ? 1 : 0);
+					nbLikesElem.innerText = reduceNumberText(newNb);
+					fetchJson(`/api/gallery/postAction`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({
+							"type": "like",
+							"postId": postId,
+							"toggle": likeBtn.dataset.like == "1"
+						})
+					})
+					.then(() => {})
+					.catch(error => {
+						if (typeof(error) == "object" && error.message != undefined)
+							addPopupNotification(`Error: ${error.message}.`);
+						else
+							addPopupNotification(`Error: ${error.toString()}.`);
+					})
+				}
+			}
+			likeBtn.dataset.like = data.liked ? "1" : "0";
+
+			let nbLikesElem = this.popup.querySelector(".postPopup-nbLikes");
+			nbLikesElem.innerText = reduceNumberText(data.nbLikes);
+
 			this.displayPopup();
 		})
 		.catch(error => {

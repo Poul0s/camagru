@@ -1,0 +1,116 @@
+<?php
+
+	// /api/gallery/postAction
+	/// {'type': 'like', 'postId': number, 'toggle', bool}
+	/// {'type': 'comment', 'postId': number, 'content', string}
+	/// {'type': 'delete', 'postId': number}
+	/// {'type': 'likeComment', 'postId': number, 'commentId': number, 'toggle': bool}
+
+	require_once '../../utils/die_error.php';
+	
+	if ($_SERVER['REQUEST_METHOD'] !== "POST"
+	|| !isset($_SERVER["CONTENT_TYPE"]) || $_SERVER["CONTENT_TYPE"] != "application/json")
+		die_error(400, ['message' => 'Invalid request method']);
+	
+	require '../../auth/log_user.php';
+
+	$jsonData = file_get_contents('php://input');
+	$data = json_decode($jsonData, true);
+
+	if (!is_array($data) || !isset($data["type"]) || !isset($data["postId"]) || !is_int($data["postId"]))
+		die_error(400);
+	try {
+		switch ($data["type"]) {
+			case "like":
+				if (!isset($data["toggle"]) || !is_bool($data["toggle"]))
+					die_error(400, ["message" => "Missing or invalid value 'toggle'"]);
+				else
+					LikePost($data);
+				break;
+			case "comment":
+				if (!isset($data["content"]) || !is_string($data["content"]))
+					die_error(400, ["message" => "Missing or invalid value 'content'"]);
+				elseif ($data["content"] === '')
+					die_error(401, ['message' => 'Message cannot be empty']);
+				elseif (strlen($data["content"]) > 2048) # todo get real size (set in env)
+					die_error(401, ['message' => 'Message too long']);
+				else
+					AddPostComment($data);
+				break;
+			case "delete":
+				DeletePost($data);
+				break;
+			case "likeComment":
+				if (!isset($data["toggle"]) || !is_bool($data["toggle"]))
+					die_error(400, ["message" => "Missing or invalid value 'toggle'"]);
+				elseif (!isset($data["commentId"]) || !is_int($data["commentId"]))
+					die_error(400, ["message" => "Missing or invalid value 'commentId'"]);
+				else
+					LikePostComment($data);
+				break;
+			default:
+				die_error(400, ["message" => "Invalid action"]);
+		}
+	} catch (mysqli_sql_exception $e) {
+		error_log($e);
+		die_error(500, ["message" => "SQL Exception"]);
+	}
+
+	function LikePost($data) {
+		global $conn, $USERID;
+		if ($data["toggle"])
+			$query = "INSERT IGNORE INTO post_like (userId, postId) VALUES (?, ?)";
+		else
+			$query = "DELETE FROM post_like WHERE userId = ? AND postId = ?";
+		$stmt = $conn->prepare($query);
+		$stmt->bind_param("ii", $USERID, $data["postId"]);
+		$stmt->execute();
+		$stmt->close();
+		echo json_encode(["success" => true, "qr" => $query]);
+		// todo check on a deleted post
+	}
+
+	function AddPostComment($data) {
+		global $conn, $USERID;
+		$stmt = $conn->prepare("INSERT INTO post_comment (authorId, postId, content) VALUES (?, ?, ?)");
+		$stmt->bind_param('iis', $USERID, $data['postId'], $data['content']);
+		$stmt->execute();
+		$stmt->close();
+		echo json_encode(["success" => true]);
+	}
+
+	function DeletePost($data) {
+		global $conn, $USERID;
+		$stmt = $conn->prepare("SELECT authorId FROM post WHERE id = ?");
+		$stmt->bind_param("i", $data["postId"]);
+		$stmt->execute();
+		$result = $stmt->get_result();
+		$row = $result->fetch_row();
+		$stmt->close();
+		if (!$row)
+			die_error(404, ["message" => "Post not found."]);
+		elseif ($row[0] !== $USERID)
+			die_error(403, ["message" => "You're not allowed to delete this post."]);
+		else {
+			$stmt = $conn->prepare("DELETE FROM post WHERE postId = ? AND authorId = ?");
+			$stmt->bind_param("ii", $data["postId"], $USERID);
+			$stmt->execute();
+			$stmt->close();
+			echo json_encode(["success" => true]);
+		}
+	}
+
+	function LikePostComment($data) {
+		global $conn, $USERID;
+		if ($data["toggle"])
+			$query = "INSERT IGNORE INTO post_comment_like (userId, commentId) VALUES (?, ?)";
+		else
+			$query = "DELETE FROM post_comment_like WHERE userId = ? AND commentId = ?";
+		$stmt = $conn->prepare($query);
+		$stmt->bind_param("ii", $USERID, $data["commentId"]);
+		$stmt->execute();
+		$stmt->close();
+		echo json_encode(["success" => true]);
+	}
+
+	?>
