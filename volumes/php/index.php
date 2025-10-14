@@ -1,4 +1,5 @@
 <?php 
+	require_once './auth/SessionHandler.php';
 	session_start();
 	if (!isset($_SESSION["userId"])) {
 		header("Location: /gallery.php");

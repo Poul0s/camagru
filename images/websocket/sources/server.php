@@ -78,6 +78,10 @@ while (true) {
 						}
 					}
 				} else {
+					if (feof($conn)) {
+						$clientsData[$conn]->DisconnectClient();
+						continue;
+					}
 					if ($clientsData[$conn]->connected == false) {
 						$clientsData[$conn]->SetClientProtocol();
 					} else {

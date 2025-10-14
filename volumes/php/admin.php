@@ -57,7 +57,7 @@
 						}
 
 						try {
-							include 'utils/dbConnection.php';
+							require_once 'utils/dbConnection.php';
 							$stmt = $conn->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, SHA2(?, 512));");
 							for ($i = 0; $i < count($users); $i++) {
 								$username = $users[$i];

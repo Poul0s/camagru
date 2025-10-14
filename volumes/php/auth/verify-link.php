@@ -11,7 +11,7 @@
 			header("Location: /auth/login.php");
 			die();
 		} else {
-			include '../utils/dbConnection.php';
+			require_once '../utils/dbConnection.php';
 			try {
 				$stmt = $conn->prepare('SELECT email_confirmed FROM users WHERE email = ? LIMIT 1;');
 				$stmt->bind_param('s', $tokenData['email']);
@@ -38,7 +38,6 @@
 				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				header($_SERVER['SERVER_PROTOCOL'] . ' 500 Internal server error', true, 500);
 			}
-			$conn->close();
 		}
 	} else {
 		addPopupNotification("Error: token is undefined.");

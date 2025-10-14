@@ -1,5 +1,6 @@
 <?php
 	include '../utils/redirectNext.php';
+	require_once './SessionHandler.php';
 	session_start();
 	if (isset($_SESSION["userId"])) {
 		redirectNext();
@@ -19,7 +20,7 @@
 	$emailRegex = "/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/im";
 	$passwordRegex = "/^(?=[A-Za-z0-9!-\/:-@]*\d)(?=[A-Za-z0-9!-\/:-@]*[!-\/:-@])(?=[A-Za-z0-9!-\/:-@]*[a-z])(?=[A-Za-z0-9!-\/:-@]*[A-Z])(?=[A-Za-z0-9!-\/:-@]*[a-zA-Z])[A-Za-z0-9!-\/:-@]{{$passwordMinSize},}$/m";
 	if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-		include '../utils/dbConnection.php';
+		require_once '../utils/dbConnection.php';
 		if (!isset($_POST["username"])) {
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			die();
@@ -54,7 +55,6 @@
 				include 'auth.php';
 				loggedIn($_POST['username'], $stmt->insert_id, false);
 				$stmt->close();
-				$conn->close();
 
 				include '../utils/jwt.php';
 				include '../utils/send_mail.php';
@@ -95,7 +95,6 @@
 					$usernameError = 'username already used.';
 				
 					$stmt->close();
-				$conn->close();
 			}
 		}
 	}

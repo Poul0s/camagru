@@ -1,6 +1,6 @@
 <?php
 	include 'utils/checkConnected.php';
-	include 'utils/dbConnection.php';
+	require_once 'utils/dbConnection.php';
 
 	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed FROM users WHERE id = ?;");
 	$stmt->bind_param('i', $_SESSION["userId"]);
@@ -9,7 +9,6 @@
 	if ($result->num_rows == 0) {
 		$result->close();
 		$stmt->close();
-		$conn->close();
 	}
 	$row = $result->fetch_row();
 	$result->close();
@@ -18,7 +17,6 @@
 	$TOTPEnabled = $row[0] == null ? "0" : "1";
 	$EmailConfirmed = $row[1] ? "1" : "0";
 	
-	$conn->close();
 	?>
 
 <!DOCTYPE html>
@@ -71,7 +69,7 @@
 								}
 							?>
 							<div class="settings-btn settings-btn-red"><span>Disconnect</span></div>
-							<div class="settings-btn settings-btn-red"><span>Delete account</span></div>
+							<div class="settings-btn settings-btn-red" id="stg-delete-acc"><span>Delete account</span></div>
 						</div>
 					</div>
 				</div>

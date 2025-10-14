@@ -1,5 +1,6 @@
 <?php
 	include '../utils/redirectNext.php';
+	require_once './SessionHandler.php';
 	session_start();
 	if (isset($_SESSION["userId"])) {
 		redirectNext();
@@ -17,7 +18,7 @@
 			die();
 		}
 
-		include '../utils/dbConnection.php';
+		require_once '../utils/dbConnection.php';
 		$stmt = $conn->prepare("SELECT id, username, admin, 2fa_token FROM users WHERE username = ? AND password = SHA2(?, 512) LIMIT 1;");
 		$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
 		$stmt->bind_param("ss", $_POST["username"], $_POST["password"]);
@@ -33,7 +34,6 @@
 				$_SESSION["WAIT_TOTP_USERADMIN"] = $row[2];
 				$_SESSION["WAIT_TOTP_START"] = time();
 				$stmt->close();
-				$conn->close();
 				if (isset($_GET["next"]))
 					header("Location: /auth/2fa.php?next=" . $_GET["next"]);
 				else
@@ -44,7 +44,6 @@
 			include 'auth.php';
 			loggedIn($row[1], $row[0], $row[2]);
 			$stmt->close();
-			$conn->close();
 			redirectNext();
 			die();
 		} else {
@@ -53,7 +52,6 @@
 
 
 		$stmt->close();
-		$conn->close();
 	}
 	?>
 

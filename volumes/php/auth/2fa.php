@@ -1,5 +1,6 @@
 <?php
 	include '../utils/redirectNext.php';
+	require_once './SessionHandler.php';
 	session_start();
 	include '../utils/addPopupNotification.php';
 
@@ -28,7 +29,7 @@
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			die();
 		} else {
-			include '../utils/dbConnection.php';
+			require_once '../utils/dbConnection.php';
 			include 'auth.php';
 			if (is_numeric($_POST["2fa"]) && strlen($_POST["2fa"]) == 6) {
 				$stmt = $conn->prepare("SELECT 2fa_token FROM users WHERE id = ?;");
@@ -37,7 +38,6 @@
 				$res = $stmt->get_result();
 				if ($res->num_rows === 0) {
 					$stmt->close();
-					$conn->close();
 					exitErr("Inexistant account.");
 				}
 				$row = $res->fetch_row();
@@ -50,7 +50,6 @@
 					$CODE_ERR = "Incorrect code";
 				}
 				$stmt->close();
-				$conn->close();
 				$res->close();
 			} else {
 				$stmt = $conn->prepare("DELETE FROM 2fa_recup_code WHERE userId = ? AND code = ? LIMIT 1;");
@@ -63,7 +62,6 @@
 				} else
 					$CODE_ERR = "Incorrect code";
 				$stmt->close();
-				$conn->close();
 			}
 		}
 	}

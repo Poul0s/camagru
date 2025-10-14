@@ -1,5 +1,6 @@
 <?php
 	include '../utils/redirectNext.php';
+	require_once './SessionHandler.php';
 	session_start();
 	if (isset($_SESSION['userId'])) {
 		redirectNext();
@@ -22,7 +23,7 @@
 			header($_SERVER['SERVER_PROTOCOL'] . ' 400 Invalid form', true, 400);
 			$emailError = 'Invalid email.';
 		} else {
-			include '../utils/dbConnection.php';
+			require_once '../utils/dbConnection.php';
 			include '../utils/addPopupNotification.php';
 
 			try {
@@ -60,7 +61,6 @@
 				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				error_log($e);
 			}
-			$conn->close();
 			redirectNext();
 			die();
 		}

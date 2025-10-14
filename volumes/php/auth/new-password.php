@@ -1,4 +1,5 @@
 <?php
+	require_once './SessionHandler.php';
 	session_start();
 	include '../utils/redirectNext.php';
 	if (isset($_SESSION["userId"])) {
@@ -34,7 +35,7 @@
 				header("Location: /auth/resetPassword.php");
 				die();
 			} else {
-				include '../utils/dbConnection.php';
+				require_once '../utils/dbConnection.php';
 				$stmt = $conn->prepare('UPDATE users SET password = SHA2(?, 512) WHERE id = ?;');
 				$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
 				$stmt->bind_param('si', $_POST['password'], $tokenData['userId']);
@@ -42,13 +43,11 @@
 				try {
 					$stmt->execute();
 					$stmt->close();
-					$conn->close();
 					addPopupNotification("Password successfully reset.", 1);
 					header("Location: /auth/login.php");
 					die();
 				} catch (mysqli_sql_exception $e) {
 					$stmt->close();
-					$conn->close();
 					error_log($e);
 					addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				}
