@@ -42,9 +42,43 @@
 		$code = $code % pow(10, 6);
 		$code = str_pad($code, 6, "0", STR_PAD_LEFT);
 
-		error_log($code);
-
 		return $code == $expectedCode;
+	}
+
+	function checkUserTotpCode($user, $inputCode, &$CODE_ERR) {
+		include_once __DIR__.'/dbConnection.php';
+		global $conn;
+		$success = false;
+		if (is_numeric($inputCode) && strlen($inputCode) == 6) {
+			$stmt = $conn->prepare("SELECT 2fa_token FROM users WHERE id = ?;");
+			$stmt->bind_param("i", $user);
+			$stmt->execute();
+			$res = $stmt->get_result();
+			if ($res->num_rows === 0) {
+				$stmt->close();
+				$res->close();
+				$CODE_ERR = "Inexistant account.";
+			} else {
+				$row = $res->fetch_row();
+				if ($row[0] != null && checkTotp($row[0], $inputCode))
+					$success = true;
+				else
+					$CODE_ERR = "Incorrect code";
+				$stmt->close();
+				$res->close();
+			}
+		} else {
+			$stmt = $conn->prepare("DELETE FROM 2fa_recup_code WHERE userId = ? AND code = ? LIMIT 1;");
+			$stmt->bind_param("is", $user, $inputCode);
+			$stmt->execute();
+			if ($stmt->affected_rows != 0)
+				$success = true;
+			else
+				$CODE_ERR = "Incorrect code";
+			$stmt->close();
+		}
+
+		return $success;
 	}
 
 	?>

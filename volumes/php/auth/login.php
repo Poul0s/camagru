@@ -19,7 +19,7 @@
 		}
 
 		require_once '../utils/dbConnection.php';
-		$stmt = $conn->prepare("SELECT id, username, admin, 2fa_token FROM users WHERE username = ? AND password = SHA2(?, 512) LIMIT 1;");
+		$stmt = $conn->prepare("SELECT id, username, admin, 2fa_token, remove_at IS NOT NULL FROM users WHERE username = ? AND password = SHA2(?, 512) LIMIT 1;");
 		$_POST["password"] = getenv("SERVER_SALT") . $_POST["password"];
 		$stmt->bind_param("ss", $_POST["username"], $_POST["password"]);
 
@@ -27,25 +27,29 @@
 		$res = $stmt->get_result();
 		if ($res->num_rows > 0) {
 			$row = $res->fetch_row();
-
-			if ($row[3] != null) {
-				$_SESSION["WAIT_TOTP_USERNAME"] = $row[1];
-				$_SESSION["WAIT_TOTP_USERID"] = $row[0];
-				$_SESSION["WAIT_TOTP_USERADMIN"] = $row[2];
-				$_SESSION["WAIT_TOTP_START"] = time();
+			if ($row[4] == "1") {
+				$PASSWORD_ERR = "Invalid username or password";
+				// todo reactivation page
+			} else {
+				if ($row[3] != null) {
+					$_SESSION["WAIT_TOTP_USERNAME"] = $row[1];
+					$_SESSION["WAIT_TOTP_USERID"] = $row[0];
+					$_SESSION["WAIT_TOTP_USERADMIN"] = $row[2];
+					$_SESSION["WAIT_TOTP_START"] = time();
+					$stmt->close();
+					if (isset($_GET["next"]))
+						header("Location: /auth/2fa.php?next=" . $_GET["next"]);
+					else
+						header("Location: /auth/2fa.php");
+					die();
+				}
+	
+				include 'auth.php';
+				loggedIn($row[1], $row[0], $row[2]);
 				$stmt->close();
-				if (isset($_GET["next"]))
-					header("Location: /auth/2fa.php?next=" . $_GET["next"]);
-				else
-					header("Location: /auth/2fa.php");
+				redirectNext();
 				die();
 			}
-
-			include 'auth.php';
-			loggedIn($row[1], $row[0], $row[2]);
-			$stmt->close();
-			redirectNext();
-			die();
 		} else {
 			$PASSWORD_ERR = "Invalid username or password";
 		}

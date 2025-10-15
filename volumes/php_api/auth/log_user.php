@@ -13,7 +13,7 @@
 		$stmt = $conn->prepare('SELECT sessions.userId, users.email_confirmed
 									FROM sessions
 									INNER JOIN users ON sessions.userId = users.id
-									WHERE sessions.sessionId = ?;');
+									WHERE sessions.id = ?;');
 		$stmt->bind_param('s', $token);
 		$stmt->execute();
 		$result = $stmt->get_result();

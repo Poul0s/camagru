@@ -27,7 +27,7 @@
 			include '../utils/addPopupNotification.php';
 
 			try {
-				$stmt = $conn->prepare("SELECT id, username FROM users WHERE email = ? LIMIT 1;");
+				$stmt = $conn->prepare("SELECT id, username FROM users WHERE email = ? AND remove_at is NULL LIMIT 1;");
 				$stmt->bind_param("s", $_POST['email']);
 				$stmt->execute();
 				$res = $stmt->get_result();

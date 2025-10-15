@@ -156,6 +156,23 @@ html, body {
 	flex-direction: column;
 }
 
+.inputPopup-loadingGif {
+	width: 25px;
+	height: 25px;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: auto;
+	margin-bottom: auto;
+}
+
+.inputPopup-text {
+	width: 90%;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 20px;
+	text-align: center;
+}
+
 .inputPopup-input {
 	width: 90%;
 	margin-left: auto;

@@ -7,16 +7,19 @@
 		die_error(400);
 
 	try {
-		$stmt = $conn->prepare("SELECT id, username FROM users WHERE id = ?;");
+		$stmt = $conn->prepare("SELECT id, username, remove_at IS NOT NULL FROM users WHERE id = ?;");
 		$stmt->bind_param('i', $_GET['userid']);
 		$stmt->execute();
 		$result = $stmt->get_result();
 		if ($result->num_rows > 0) {
 			$row = $result->fetch_row();
 			$stmt->close();
+			$username = $row[1];
+			if ($row[2] == "1")
+				$username = "deleted_" . $row[0];
 			echo json_encode([
 				"userId" => $row[0],
-				"username" => $row[1],
+				"username" => $username,
 			]);
 		} else {
 			$stmt->close();

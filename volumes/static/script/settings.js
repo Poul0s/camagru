@@ -196,6 +196,44 @@ const buttonTriggers = {
 			else
 				addPopupNotification(`Error: ${error.toString()}.`);
 		})
+	},
+
+	"stg-delete-acc" : function () {
+		let deletionText = `Are you sure you want to delete your account?
+							This action is permanent and cannot be undone. Your account will be scheduled for deletion and all personal data will be permanently erased 30 days after confirmation, in accordance with our privacy policy.`;
+		
+		let deletionConfirmText = "To confirm, please enter your password below.";
+		let _2fa = document.getElementById("stg-2fa").dataset.toggle == "1";
+		let inputs = [{"name": "password", "type": "password", "placeholder": "Enter your password here", "required": true}];
+		if (_2fa) {
+			deletionConfirmText += " If you have 2FA enabled, you will also need to provide a valid 2FA code.";
+			inputs.push({"name": "token", "placeholder": "Enter your 6 digits code or recuperation code", "required": false});
+		}
+		let inputPopup = new InputPopup("Delete Account", [deletionText, deletionConfirmText].concat(inputs));
+		inputPopup.getResult()
+		.then(result => {
+			if (result != null) {
+				fetchJson("/api/settings/deleteAccount", {
+					method: "POST",
+					headers: {
+						'Content-Type': "application/json"
+					},
+					body: JSON.stringify(result)
+				})
+				.then(() => {
+					addPopupNotification("Account deletion scheduled. Your account and all personal data will be permanently erased in 30 days.", 1);
+					setTimeout(() => {
+						window.location.href = "/auth/logout.php";
+					}, 3000);
+				})
+				.catch((error) => {
+					if (typeof(error) == "object" && error.message != undefined)
+						addPopupNotification(`Error: ${error.message}.`);
+					else
+						addPopupNotification(`Error: ${error.toString()}.`);
+				})
+			}
+		})
 	}
 }
 

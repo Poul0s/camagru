@@ -22,9 +22,9 @@ function addConversationListElem(data) {
 	elem.appendChild(pp);
 
 	let usernameTextElem = document.createElement("span");
-	let convUsernames = otherUsers.map(member => member.username)
-						.join(', ')
-	usernameTextElem.classList.add("flex-grow", "msg-cL-usernames")
+	let convUsernames = otherUsers.map(member => member.disabled ? "deleted_" + member.userId : member.username)
+						.join(', ');
+	usernameTextElem.classList.add("flex-grow", "msg-cL-usernames");
 	usernameTextElem.innerText = convUsernames;
 	elem.appendChild(usernameTextElem);
 
@@ -99,7 +99,7 @@ function setCurrentConversation(convData) {
 	pp.src = `/profile_picture/${othersMembers[0].userId}.png`;
 
 	let usernameTextElem = document.getElementById("msg-cH-usernames");
-	let convUsernames = othersMembers.map(member => member.username)
+	let convUsernames = othersMembers.map(member => member.disabled ? "deleted_" + member.userId : member.username)
 						.join(', ')
 	usernameTextElem.innerText = convUsernames;
 

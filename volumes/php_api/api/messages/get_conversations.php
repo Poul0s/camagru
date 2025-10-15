@@ -40,7 +40,8 @@
 			$stmt = $conn->prepare("SELECT member.convId AS convId,
 				 member.userId AS userId,
 				 users.username AS username,
-				 member.lastMsgRead AS lastMsgRead
+				 member.lastMsgRead AS lastMsgRead,
+				 users.remove_at IS NOT NULL AS disabled
 				 FROM conversation_member member
 				 JOIN users
 				 ON users.id = member.userId
@@ -66,6 +67,7 @@
 					"userId" => $member["userId"],
 					"username" => $member["username"],
 					"lastMsgRead" => $member["lastMsgRead"],
+					"disabled" => $member["disabled"],
 				];
 			}
 			if ($current_conv_data !== null) {

@@ -25,7 +25,7 @@ function loadProfilContent(userData) {
 	let contactButtonElem = document.getElementById("contact-button");
 	if (userData) {
 		user_id = userData.userId;
-		usernameElem.innerText = userData.username;
+		usernameElem.innerText = userData.disabled ? "deleted_" + user_id : userData.username;
 		ppElem.src = `/profile_picture/${user_id}.png`;
 		nbPostElem.innerText = minimizeNumber(userData.nb_post) + " " + nbPostSuffix;
 		nbFollowersElem.innerText = minimizeNumber(userData.nb_followers) + " " + nbFollowersSuffix;
@@ -69,7 +69,7 @@ function profilFollowNewElement(data) {
 	// duplicate code of loadFollowSuggestions in index.js... maybe create function in the future
 	let elem = document.createElement("div");
 	elem.classList.add("prh-follow-elem");
-	elem.dataset.searchVal = data.username;
+	elem.dataset.searchVal = data.disabled ? `deleted_${data.id}` : data.username;
 	elem.dataset.userId = data.id;
 
 	let infoContainer = document.createElement("div");

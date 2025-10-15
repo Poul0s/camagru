@@ -20,7 +20,7 @@
 	// todo return if current user is following
 
 	try {
-		$stmt = $conn->prepare("SELECT users.id AS id, users.username AS username
+		$stmt = $conn->prepare("SELECT users.id AS id, users.username AS username, remove_at is not NULL AS disabled
 				FROM relationship
 				JOIN users ON users.id = relationship.userId
 				WHERE relationship.targetId = ? AND relationship.state = 0

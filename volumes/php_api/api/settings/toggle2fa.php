@@ -18,12 +18,12 @@
 	}
 
 	require '../../auth/log_user.php';
+	require_once '../../utils/die_error.php';
 
 	if ($_SERVER['REQUEST_METHOD'] !== "POST"
 	|| !isset($_SERVER["CONTENT_TYPE"]) || $_SERVER["CONTENT_TYPE"] != "application/json")
 		die_error(400, ['message' => 'Invalid request method']);
 
-	require_once '../../utils/die_error.php';
 
 	$jsonData = file_get_contents('php://input');
 	$data = json_decode($jsonData, true);
@@ -67,7 +67,13 @@
 			$secret = b32_patcher($secret);
 			$stmt->bind_param("si", $secret, $USERID);
 			$stmt->execute();
+			$stmt->close();
 			echo json_encode(["token" => $secret, "recuperation_codes" => $recuperation_codes]);
+			fastcgi_finish_request();
+			$stmt = $conn->prepare("DELETE FROM sessions WHERE userId = ? AND id != ?;");
+			$stmt->bind_param('is', $USERID, $_COOKIE['PHPSESSID']);
+			$stmt->execute();
+			$stmt->close();
 		} catch (mysqli_sql_exception $e) {
 			error_log($e);
 			die_error(500);
@@ -77,34 +83,11 @@
 			die_error(400);
 
 		try {
-			$success = false;
-			if (is_numeric($data['token']) && strlen($data['token']) == 6) {
-				$stmt = $conn->prepare("SELECT 2fa_token FROM users WHERE id = ?;");
-				$stmt->bind_param("i", $USERID);
-				$stmt->execute();
-				$res = $stmt->get_result();
-				if ($res->num_rows === 0) {
-					die_error(404, ["message" => "Inexistant account."]);
-					$stmt->close();
-					$conn->close();
-				}
-				$row = $res->fetch_row();
-				include '../../utils/check_totp.php';
-				if ($row[0] == null || checkTotp($row[0], $data['token']))
-					$success = true;
-				$stmt->close();
-				$res->close();
-			} else {
-				$stmt = $conn->prepare("DELETE FROM 2fa_recup_code WHERE userId = ? AND code = ? LIMIT 1;");
-				$stmt->bind_param("is", $USERID, $data['token']);
-				$stmt->execute();
-				if ($stmt->affected_rows != 0)
-					$success = true;
-				else
-					$CODE_ERR = "Incorrect code";
-				$stmt->close();
-			}
+			include '../../utils/check_totp.php';
 
+			$CODE_ERR = null;
+			$success = checkUserTotpCode($USERID, $data['token'], $CODE_ERR);
+			
 			if ($success) {
 				$stmt = $conn->prepare("UPDATE users SET 2fa_token = NULL WHERE id = ?;");
 				$stmt->bind_param("i", $USERID);

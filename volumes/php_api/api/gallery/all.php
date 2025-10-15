@@ -12,6 +12,7 @@
 	try {
 		$stmt = $conn->prepare("SELECT id, imagePath
 								FROM post
+								WHERE disabled = 0
 								ORDER BY id DESC
 								LIMIT ? OFFSET ?;");
 		$offset = $page * $page_size;

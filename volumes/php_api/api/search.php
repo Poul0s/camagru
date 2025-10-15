@@ -22,7 +22,7 @@
 				LEVENSHTEIN(?, username) AS search_dist,
 				EXISTS(SELECT 1 FROM relationship WHERE userId = ? AND targetId = users.id AND state = 0) AS following
 				FROM users
-				WHERE LEVENSHTEIN(?, username) <= 0.7 * CHAR_LENGTH(username)
+				WHERE remove_at is NULL AND LEVENSHTEIN(?, username) <= 0.7 * CHAR_LENGTH(username)
 				ORDER BY following DESC, search_dist ASC
 				LIMIT ? OFFSET ?;
 		");

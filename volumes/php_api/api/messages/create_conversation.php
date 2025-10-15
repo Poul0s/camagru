@@ -13,7 +13,7 @@
 	if ($target === $USERID)
 		die_error(401, ['message' => 'Cannot start a conversation with yourself']);
 
-	$stmt = $conn->prepare('SELECT 1 FROM users WHERE id = ?;');
+	$stmt = $conn->prepare('SELECT 1 FROM users WHERE id = ? AND remove_at is NULL;');
 	$stmt->bind_param('i', $target);
 	$stmt->execute();
 	$exist = $stmt->get_result()->num_rows;

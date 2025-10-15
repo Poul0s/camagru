@@ -138,17 +138,55 @@ class InputPopup extends Popup {
 			this.inputElementsContainer.removeChild(this.inputElementsContainer.firstElementChild);
 		}
 
+		if (typeof(inputs.then) === "function") {
+			this.displayPopup();
+			let loadingGif = document.createElement("img");
+			loadingGif.src = "/loading.gif";
+			loadingGif.classList.add("inputPopup-loadingGif");
+			this.inputElementsContainer.appendChild(loadingGif);
+			inputs.then(inputsArray => {
+				if (this.result !== undefined)
+					return ;
+				this.inputElementsContainer.removeChild(loadingGif);
+				this.setupInputs(inputsArray);
+			}).catch(err => {
+				console.error(err);
+				// todo add popup error
+				this.closePopup();
+			});
+		} else {
+			this.setupInputs(inputs);
+			this.displayPopup();
+		}
+	}
+
+	setupInputs(inputs) {
+		if (this.result !== undefined)
+			return ;
 		for (let input of inputs) {
-			let DOMElem = document.createElement("input");
-			DOMElem.classList.add("inputPopup-input");
-			DOMElem.setAttribute("name", input.name);
-			DOMElem.setAttribute("type", input.type || "text");
-			if (input.placeholder)
-				DOMElem.setAttribute("placeholder", input.placeholder);
-			if (input.required)
-				DOMElem.setAttribute("required", input.required);
-				
-			this.inputElementsContainer.appendChild(DOMElem);
+			switch (typeof(input)) {
+				case "string":
+					let DOMTextElem = document.createElement("span");
+					DOMTextElem.classList.add("inputPopup-text");
+					DOMTextElem.innerText = input;
+					this.inputElementsContainer.appendChild(DOMTextElem);
+					break;
+				case "object":
+					let DOMElem = document.createElement("input");
+					DOMElem.classList.add("inputPopup-input");
+					DOMElem.setAttribute("name", input.name);
+					DOMElem.setAttribute("type", input.type || "text");
+					if (input.placeholder)
+						DOMElem.setAttribute("placeholder", input.placeholder);
+					if (input.required)
+						DOMElem.setAttribute("required", input.required);
+						
+					this.inputElementsContainer.appendChild(DOMElem);
+					break;
+				default:
+					console.error("Invalid input description", input);
+					continue ;
+			}
 		}
 		let submitElem = document.createElement("button");
 		submitElem.classList.add("inputPopup-submit");
@@ -168,8 +206,6 @@ class InputPopup extends Popup {
 		});
 		submitElem.innerText = "Submit";
 		this.inputElementsContainer.appendChild(submitElem);
-
-		this.displayPopup();
 	}
 
 	finish(result) {
@@ -184,7 +220,7 @@ class InputPopup extends Popup {
 		this.finish(null);
 	}
 
-	// WARNING: must not be used if a getResult promise is still running
+	// WARNING: must not be used if a getResult promise is still running.
 	getResult() {
 		return new Promise((res) => {
 			if (this.result !== undefined) {

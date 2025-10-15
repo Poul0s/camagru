@@ -20,7 +20,7 @@
 
 
 	try {
-		$stmt = $conn->prepare("SELECT users.id as id, users.username as username
+		$stmt = $conn->prepare("SELECT users.id as id, users.username as username, remove_at is not NULL AS disabled
 				FROM relationship
 				JOIN users ON users.id = relationship.targetId
 				WHERE relationship.userId = ? AND relationship.state = 0
