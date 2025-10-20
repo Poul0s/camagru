@@ -30,6 +30,9 @@ services:
     build:
       context: ./images/php-server
       dockerfile: Dockerfile
+      args:
+        - USER_CONTENT_GROUP=${USER_CONTENT_GROUP}
+        - USER_CONTENT_GID=${USER_CONTENT_GID}
     networks:
       - db
       - webserver
@@ -45,6 +48,9 @@ services:
     build:
       context: ./images/api
       dockerfile: Dockerfile
+      args:
+        - USER_CONTENT_GROUP=${USER_CONTENT_GROUP}
+        - USER_CONTENT_GID=${USER_CONTENT_GID}
     networks:
       - db
       - webserver

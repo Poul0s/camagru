@@ -1,18 +1,23 @@
 FROM debian:bookworm
+ARG USER_CONTENT_GROUP
+ARG USER_CONTENT_GID
 
 RUN echo "msmtp msmtp/apply-apparmor-profile select no" | debconf-set-selections
 
 RUN apt update -y && apt full-upgrade -y && apt install -y wget php-fpm=2:8.2+93 php8.2-gd php8.2-mysql php8.2-curl php8.2-dev php-pear build-essential mariadb-client msmtp gettext
 
 COPY conf/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/www.conf
+RUN sed -i "s/^group = .*/group = ${USER_CONTENT_GROUP}/" /etc/php/8.2/fpm/pool.d/www.conf
 COPY conf/msmtprc /root/msmtprc
 
 
 RUN mkdir -p /var/www
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 775 /var/www
+RUN addgroup --gid ${USER_CONTENT_GID} ${USER_CONTENT_GROUP}
+RUN usermod -aG ${USER_CONTENT_GROUP} www-data
 
-# RUN pecl install apcu
+# RUN pecl install apcu (pecl banned :sob:)
 # RUN echo "extension=apcu.so" > /etc/php/8.2/mods-available/apcu.ini
 # RUN phpenmod -v 8.2 apcu
 
@@ -21,6 +26,7 @@ RUN chmod a+x /root/init_var.sh
 
 RUN sed -i 's/^post_max_size = .*/post_max_size = 100M/' /etc/php/8.2/fpm/php.ini
 RUN sed -i 's/^;sendmail_path =.*/sendmail_path = "\/usr\/bin\/msmtp -t -i"/' /etc/php/8.2/fpm/php.ini
+
 
 EXPOSE 9000
 
