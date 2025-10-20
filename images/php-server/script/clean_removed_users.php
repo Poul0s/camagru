@@ -5,7 +5,7 @@
 	$db_password = getenv("MARIADB_PASSWORD");
 
 	$nb_attempt = 0;
-	$max_attempt = 3;
+	$max_attempt = 5;
 	$delay = 3;
 
 	while ($nb_attempt < $max_attempt) {
@@ -20,7 +20,7 @@
 		}
 	}
 
-	if ($conn->connect_error)
+	if (!isset($conn) || $conn->connect_error)
 		die("Failed to clean accounts : connection to DB failed.");
 
 	$conn->select_db(getenv("MARIADB_DATABASE"));

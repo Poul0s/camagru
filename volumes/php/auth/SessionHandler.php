@@ -14,7 +14,8 @@
 
 		public function read($id) {
 			$stmt = $this->conn->prepare("SELECT data FROM sessions WHERE id = ? AND expires_at > NOW()");
-			$stmt->execute([$id]);
+			$stmt->bind_param("s", $id);
+			$stmt->execute();
 			$result = $stmt->get_result();
 			$row = $result->fetch_row();
 			return $row ? $row[0] : '';

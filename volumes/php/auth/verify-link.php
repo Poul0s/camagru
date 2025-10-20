@@ -3,6 +3,7 @@
 
 	if (isset($_GET["token"])) {
 		include '../utils/jwt.php';
+		require 'SessionHandler.php';
 		include '../utils/addPopupNotification.php';
 		$tokenData = validate_token($_GET['token']);
 		if ($tokenData === false || !isset($tokenData['type']) || $tokenData['type'] !== 'verify-email') {
