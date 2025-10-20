@@ -20,8 +20,8 @@
 					<span id="msg-cH-usernames" class="flex-grow text-ellipsis"></span>
 				</div>
 				<div id="conversation-msgs" class="flex-grow flex flex-column">
-				<div id="msg-cM-ender"></div>
-				<img src="/loading.gif" id="loadingConversationMsgGif" />
+					<div id="msg-cM-ender"></div>
+					<img src="/loading.gif" id="loadingConversationMsgGif" />
 				</div>
 				<div id="conversation-footer" class="flex flex-row">
 					<textarea id="msg-cF-input" class="flex-grow"></textarea>

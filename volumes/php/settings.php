@@ -74,6 +74,7 @@
 					</div>
 				</div>
 				<div class="settings-btn" id="stg-set-pp"><span>Change profile picture</span></div>
+				<div class="settings-btn"><span>Change username</span></div>
 				<div class="settings-btn"><span>Download user informations</span></div>
 			</div>
 		</div>

@@ -233,6 +233,9 @@ class InputPopup extends Popup {
 }
 
 class PostPopup extends Popup {
+
+	static watcher = null;
+
 	constructor(postId) {
 		super("postPopup");
 
@@ -301,6 +304,88 @@ class PostPopup extends Popup {
 			let nbLikesElem = this.popup.querySelector(".postPopup-nbLikes");
 			nbLikesElem.innerText = reduceNumberText(data.nbLikes);
 
+			// comments
+
+			function getCommentId(data) {
+				return data.id;
+			}
+
+			let loadingGif = this.popup.querySelector(".postPopup-cL-loadingGif");
+			function addCommentElem(data) {
+				let commentElem = document.createElement("div");
+				commentElem.classList.add("postPopup-cL-comment");
+
+				let authorPP = document.createElement("img");
+				authorPP.classList.add("postPopup-cL-pp");
+				authorPP.src = "/profile_picture/" + data.authorId + ".png";
+				commentElem.appendChild(authorPP);
+
+				let contentDiv = document.createElement("div");
+				contentDiv.classList.add("postPopup-cL-content");
+				commentElem.appendChild(contentDiv);
+
+				let username = document.createElement("span");
+				username.classList.add("postPopup-cL-username", "text-ellipsis");
+				username.innerText = data.authorUsername;
+				contentDiv.appendChild(username);
+
+				let text = document.createElement("p");
+				text.classList.add("postPopup-cL-text");
+				text.innerText = data.content;
+				contentDiv.appendChild(text);
+
+				commentsContainer.insertBefore(commentElem, loadingGif);
+			}
+
+			let path = "/api/gallery/getComments?postId=" + postId;
+			let commentsContainer = this.popup.querySelector(".postPopup-commentsList");
+			while (commentsContainer.childElementCount > 1) {
+				commentsContainer.removeChild(commentsContainer.firstElementChild);
+			}
+			if (this.watcher != null)
+				this.watcher.removeEvents();
+			this.watcher = new loadPageOnScrollHandler(commentsContainer, path, addCommentElem, false, getCommentId);
+			this.watcher.start();
+
+			// comment submission
+			let commentInput = this.popup.querySelector(".postPopup-cF-input");
+			let commentSubmit = this.popup.querySelector(".postPopup-cF-send");
+
+			commentSubmit.onclick = () => {
+				let content = commentInput.value;
+				if (content.length === 0 || content.length > 512) {
+					addPopupNotification("Error : Comment empty or too long.");
+					return;
+				}
+				commentInput.value = "";
+				fetchJson(`/api/gallery/postAction`, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						"type": "comment",
+						"postId": postId,
+						"content": content
+					})
+				})
+				.then(data => {
+					// todo add comment id on blacklist
+					addCommentElem({
+						id: data.commentId,
+						authorId: current_userid,
+						authorUsername: current_username,
+						content: content
+					});
+				})
+				.catch(error => {
+					if (typeof(error) == "object" && error.message != undefined)
+						addPopupNotification(`Error: ${error.message}.`);
+					else
+						addPopupNotification(`Error: ${error.toString()}.`);
+				})
+			}
+
 			this.displayPopup();
 		})
 		.catch(error => {
@@ -311,5 +396,11 @@ class PostPopup extends Popup {
 			console.error(error);
 			this.closePopup();
 		})
+	}
+
+	closeEvent = () => {
+		if (this.watcher != null) {
+			this.watcher.removeEvents();
+		}
 	}
 }

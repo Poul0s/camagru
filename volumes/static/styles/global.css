@@ -344,8 +344,91 @@ html, body {
 .postPopup-comments {
 	height: 100%;
 	flex-grow: 1;
+	overflow: hidden;
 	background-color: #e9e9e9;
 	box-shadow: inset 0px 0px 10px 5px #C3C3C3;
+}
+
+.postPopup-commentsList {
+	overflow-y: auto;
+	overflow-x: hidden;
+	width: 100%;
+}
+
+/* .postPopup-cL-ender {
+	width: 1;
+	height: 1;
+	margin-top: auto;
+} */
+
+.postPopup-cL-loadingGif {
+	display: none;
+	width: 5vh;
+	height: 5vh;
+	margin-left: auto;
+	margin-right: auto;
+	margin-top: 2vh;
+	margin-bottom: 2vh;
+	flex-shrink: 0;
+}
+
+.postPopup-cL-comment {
+	width: 100%;
+	padding: 1vh;
+	height: auto;
+}
+
+.postPopup-cL-pp {
+	width: 4vh;
+	height: 4vh;
+	border-radius: 50%;
+	float: left;
+}
+
+.postPopup-cL-content {
+	max-width: calc(100% - 6vh - 10px);
+	margin-left: calc(4vh + 10px);
+}
+
+.postPopup-cL-username {
+	font-weight: bold;
+	display: inline-block;
+	width: 100%;
+}
+
+.postPopup-cL-text {
+	margin-top: 5px;
+	white-space: pre-wrap;
+	word-wrap: break-word;
+}
+
+
+
+
+
+.postPopup-commentsList[data-loading="1"] .postPopup-cL-loadingGif {
+	display: block;
+}
+
+.postPopup-commentsFooter {
+	min-height: 5%;
+	background-color: rgba(0, 0, 0, 0.1);
+	padding-top: 0.5vh;
+	padding-bottom: 0.5vh;
+}
+
+.postPopup-cF-input {
+	min-height: 1.5vh;
+	max-height: 20vh;
+	margin: auto 5%;
+	resize: none;
+}
+
+.postPopup-cF-send {
+	margin-top: auto;
+	margin-bottom: auto;
+	margin-right: 2%;
+	padding: 0.5vh 1vw;
 }
 
 

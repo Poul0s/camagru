@@ -32,7 +32,7 @@
 					die_error(400, ["message" => "Missing or invalid value 'content'"]);
 				elseif ($data["content"] === '')
 					die_error(401, ['message' => 'Message cannot be empty']);
-				elseif (strlen($data["content"]) > 2048) # todo get real size (set in env)
+				elseif (strlen($data["content"]) > 512)
 					die_error(401, ['message' => 'Message too long']);
 				else
 					AddPostComment($data);
@@ -75,8 +75,9 @@
 		$stmt = $conn->prepare("INSERT INTO post_comment (authorId, postId, content) VALUES (?, ?, ?)");
 		$stmt->bind_param('iis', $USERID, $data['postId'], $data['content']);
 		$stmt->execute();
+		$id = $stmt->insert_id;
 		$stmt->close();
-		echo json_encode(["success" => true]);
+		echo json_encode(["success" => true, "commentId" => $id]);
 	}
 
 	function DeletePost($data) {
