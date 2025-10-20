@@ -1,5 +1,5 @@
 <?php
-	require '../../auth/log_user.php';
+	require '../../utils/dbConnection.php';
 	require_once '../../utils/die_error.php';
 
 	
@@ -26,12 +26,9 @@
 		$stmt->bind_param("iii", $postId, $page_size, $offset);
 		$stmt->execute();
 		$result = $stmt->get_result();
-		# todo set last msg read
 		echo json_encode($result->fetch_all(MYSQLI_ASSOC));
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {
 		die_error(500);
 	}
-			// {id, authorId, authorUsername, content}
-	die(404);
 	?>

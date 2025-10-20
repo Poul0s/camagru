@@ -238,12 +238,13 @@ class PostPopup extends Popup {
 
 	constructor(postId) {
 		super("postPopup");
+		this.toggleLoading(true);
 
 		// todo add popup loading gif system
 
 		fetchJson(`/api/gallery/postDetail?postId=${postId}`)
 		.then(data => {
-			console.log(data);
+			this.toggleLoading(false);
 
 			// header
 			let authorPP = this.popup.querySelector(".postPopup-authorPP");
@@ -351,42 +352,53 @@ class PostPopup extends Popup {
 			let commentInput = this.popup.querySelector(".postPopup-cF-input");
 			let commentSubmit = this.popup.querySelector(".postPopup-cF-send");
 
-			commentSubmit.onclick = () => {
-				let content = commentInput.value;
-				if (content.length === 0 || content.length > 512) {
-					addPopupNotification("Error : Comment empty or too long.");
-					return;
+			if (current_userid == null) {
+				commentInput.setAttribute("disabled", "disabled");
+				commentInput.setAttribute("placeholder", "Log in to post a comment.");
+				commentSubmit.onclick = () => {
+					window.location.href = "/auth/login.php";
 				}
-				commentInput.value = "";
-				fetchJson(`/api/gallery/postAction`, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json"
-					},
-					body: JSON.stringify({
-						"type": "comment",
-						"postId": postId,
-						"content": content
+				commentSubmit.innerText = "Log in";
+			} else {
+				commentInput.removeAttribute("disabled");
+				commentInput.setAttribute("placeholder", "Write a comment...");
+				commentSubmit.onclick = () => {
+					let content = commentInput.value;
+					if (content.length === 0 || content.length > 512) {
+						addPopupNotification("Error : Comment empty or too long.");
+						return;
+					}
+					commentInput.value = "";
+					fetchJson(`/api/gallery/postAction`, {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({
+							"type": "comment",
+							"postId": postId,
+							"content": content
+						})
 					})
-				})
-				.then(data => {
-					// todo add comment id on blacklist
-					addCommentElem({
-						id: data.commentId,
-						authorId: current_userid,
-						authorUsername: current_username,
-						content: content
-					});
-				})
-				.catch(error => {
-					if (typeof(error) == "object" && error.message != undefined)
-						addPopupNotification(`Error: ${error.message}.`);
-					else
-						addPopupNotification(`Error: ${error.toString()}.`);
-				})
+					.then(data => {
+						// todo add comment id on blacklist
+						addCommentElem({
+							id: data.commentId,
+							authorId: current_userid,
+							authorUsername: current_username,
+							content: content
+						});
+					})
+					.catch(error => {
+						if (typeof(error) == "object" && error.message != undefined)
+							addPopupNotification(`Error: ${error.message}.`);
+						else
+							addPopupNotification(`Error: ${error.toString()}.`);
+					})
+				}
+				commentSubmit.innerText = "send";
 			}
 
-			this.displayPopup();
 		})
 		.catch(error => {
 			if (typeof(error) == "object" && error.message != undefined)
@@ -396,6 +408,21 @@ class PostPopup extends Popup {
 			console.error(error);
 			this.closePopup();
 		})
+		this.displayPopup();
+	}
+
+	toggleLoading(toggle) {
+		for (let child of this.popup.children) {
+			if (child.classList && child.classList.contains("postPopup-loadingGif")) {
+				child.style.display = toggle ? "block" : "none";
+			} else {
+				if (toggle) {
+					child.style.display = "none";
+				} else {
+					child.style.removeProperty("display");
+				}
+			}
+		}
 	}
 
 	closeEvent = () => {

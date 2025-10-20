@@ -199,6 +199,17 @@ html, body {
 	height: 90vh;
 }
 
+.postPopup-loadingGif {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 5vh;
+	height: 5vh;
+	z-index: 500;
+	display: none;
+}
+
 @media screen and (max-width: 768px) {
 	.postPopup {
 		width: 90vw;
@@ -355,16 +366,10 @@ html, body {
 	width: 100%;
 }
 
-/* .postPopup-cL-ender {
-	width: 1;
-	height: 1;
-	margin-top: auto;
-} */
-
 .postPopup-cL-loadingGif {
 	display: none;
-	width: 5vh;
-	height: 5vh;
+	width: 2.5vh;
+	height: 2.5vh;
 	margin-left: auto;
 	margin-right: auto;
 	margin-top: 2vh;

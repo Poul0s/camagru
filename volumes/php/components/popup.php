@@ -14,6 +14,7 @@
 		<div class="inputPopup-elements"></div>
 	</div>
 	<div class="popup postPopup">
+		<img src="/loading.gif" class="postPopup-loadingGif" />
 		<div class="postPopup-header">
 			<div class="postPopup-authorInfo">
 				<a class="postPopup-authorPP"></a>
@@ -45,17 +46,7 @@
 			</div>
 			<div class="postPopup-comments flex flex-column">
 				<div class="postPopup-commentsList flex-grow">
-					<!-- <div class="postPopup-cL-ender"></div> -->
 					<img src="/loading.gif" class="postPopup-cL-loadingGif" />
-					
-					<!-- <div class="postPopup-cL-comment">
-						<img class="postPopup-cL-pp" src="/profile_picture/1.png" />
-						<div class="postPopup-cL-content">
-							<span class="postPopup-cL-username text-ellipsis">user1</span>
-							<p class="postPopup-cL-text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque fermentum sit amet lorem nec fringilla. In vel elit venenatis, venenatis turpis eget, pellentesque risus. Nulla.</p>
-						</div>
-					</div> -->
-
 				</div>
 				<div class="postPopup-commentsFooter flex flex-row">
 					<textarea class="postPopup-cF-input flex-grow"></textarea>
