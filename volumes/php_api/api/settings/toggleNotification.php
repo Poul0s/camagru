@@ -12,12 +12,26 @@
 
 	if (!is_array($data)
 		|| !isset($data['toggle']) || !is_bool($data['toggle']
-		|| !isset($data['type']) || !($data['type'] === 'comment' || $data['type'] === 'message')))
+		|| !isset($data['type']) || !(gettype($data['type']) === "string")))
 		die_error(400);
 
 	
 	try {
-		$stmt = $conn->prepare("UPDATE users SET " . ($data['type'] === 'comment' ? "allow_comment_email" : "allow_message_email") . " = ? WHERE id = ?;");
+		$column = "";
+		switch ($data['type']) {
+			case 'comment':
+				$column = "allow_comment_email";
+				break;
+			case 'message':
+				$column = "allow_message_email";
+				break;
+			case 'post':
+				$column = "allow_post_email";
+				break;
+			default:
+				die_error(400);
+		}
+		$stmt = $conn->prepare("UPDATE users SET " . $column . " = ? WHERE id = ?;");
 		$allow = $data['toggle'] ? 1 : 0;
 		$stmt->bind_param("ii", $allow, $USERID);
 		$stmt->execute();

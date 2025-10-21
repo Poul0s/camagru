@@ -55,6 +55,20 @@
 						</body>
 					</html>
 				"
+			),
+			"new_post_notification" => array(
+				"object" => "Camagru : New post",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>{author_username} just posted a new picture! Check it out <a href='{post_link}'>here</a>.</p>
+							</div>
+						</body>
+					</html>
+				"
 			)
 		);
 

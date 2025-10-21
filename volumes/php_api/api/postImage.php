@@ -75,7 +75,6 @@
 	$success = imagepng($baseImage, $path . $filename);
 	if (!$success)
 		die_error(500, ["message" => "Failed to save picture"]);
-	chmod($path, 0664);
 	
 	try {
 		$stmt = $conn->prepare("INSERT INTO post (authorId, imagePath, description) VALUES (?, ?, ?)");
@@ -86,7 +85,35 @@
 		echo json_encode(["id" => $id]);
 	} catch (mysqli_sql_exception $e) {
 		unlink($path . $filename);
-		die_error(500);
 		error_log($e);
+		die_error(500);
 	}
+
+	fastcgi_finish_request(); // release client
+	// Notify followers
+	try {
+		$stmt = $conn->prepare("SELECT relationship.userId, users.username, users.email FROM relationship JOIN users ON users.id = relationship.userId WHERE relationship.targetId = ? AND relationship.state = 0 AND users.allow_post_email = 1;");
+		$stmt->bind_param("i", $USERID);
+		$stmt->execute();
+		$result = $stmt->get_result();
+		$followersNotif = $result->fetch_all();
+		$stmt->close();
+		require '../utils/send_mail.php';
+		$mailData = array(
+			"{username}" => "",
+			"{author_username}" => $USERUSERNAME,
+			"{post_link}" => 'https://' . $_SERVER['HTTP_HOST'] . '/profil.php?username=' . htmlspecialchars($USERUSERNAME) . '&postId=' . $id
+		);
+
+		foreach ($followersNotif as $follower) {
+			$mailData["{username}"] = htmlspecialchars($follower[1]);
+			MailSender::SendMail($follower[2], 'new_post_notification', $mailData);
+		}
+	} catch (mysqli_sql_exception $e) {
+		error_log($e);
+		die();
+	}
+
+
+
 	?>

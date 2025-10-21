@@ -9,6 +9,19 @@ function CopyToken(token) {
 	);
 }
 
+function SetNotification(type, toggle) {
+	fetchJson("/api/settings/toggleNotification", {
+		method: "POST",
+		headers: {
+			'Content-Type': "application/json"
+		},
+		body: JSON.stringify({
+			"type": type,
+			"toggle": toggle
+		})
+	})
+}
+
 const buttonTriggers = {
 	"stg-2fa": function (toggle) {
 		if (toggle) {
@@ -253,29 +266,14 @@ const buttonTriggers = {
 	},
 
 	"stg-set-comment-notif": function (toggle) {
-		fetchJson("/api/settings/toggleNotification", {
-			method: "POST",
-			headers: {
-				'Content-Type': "application/json"
-			},
-			body: JSON.stringify({
-				"type": "comment",
-				"toggle": toggle
-			})
-		})
+		SetNotification("comment", toggle);
 	},
 	"stg-set-msg-notif": function (toggle) {
-		fetchJson("/api/settings/toggleNotification", {
-			method: "POST",
-			headers: {
-				'Content-Type': "application/json"
-			},
-			body: JSON.stringify({
-				"type": "message",
-				"toggle": toggle
-			})
-		})
+		SetNotification("message", toggle);
 	},
+	"stg-set-post-notif": function (toggle) {
+		SetNotification("post", toggle);
+	}
 }
 
 function toggleCategoryBtn(event) {

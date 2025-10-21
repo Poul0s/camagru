@@ -10,7 +10,7 @@
 	require __DIR__.'/../utils/dbConnection.php';
 	
 	try {
-		$stmt = $conn->prepare('SELECT sessions.userId, users.email_confirmed
+		$stmt = $conn->prepare('SELECT sessions.userId, users.email_confirmed, users.username
 									FROM sessions
 									INNER JOIN users ON sessions.userId = users.id
 									WHERE sessions.id = ?;');
@@ -22,6 +22,7 @@
 			$stmt->close();
 			$USERID = $row[0];
 			$USERACCOUNTCONFIRMED = $row[1];
+			$USERUSERNAME = $row[2];
 		} else {
 			$stmt->close();
 			die_error(401);
