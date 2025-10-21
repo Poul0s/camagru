@@ -68,7 +68,7 @@
 
 				$link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/verify-link.php?token=' . $token;
 				$mail_data = array(
-					'{username}' => $_POST['username'],
+					'{username}' => htmlspecialchars($_POST['username']),
 					'{confirm_link}' => $link,
 					'{link_duration}' => $duration
 				);

@@ -3,6 +3,10 @@ const nbFollowersSuffix = "followers";
 const nbFollowingSuffix = "following";
 var user_id = null;
 
+let params = new URLSearchParams(document.location.search);
+let username = params.get('username') || current_username;
+let postId = params.get('postId');
+
 function minimizeNumber(number) {
 	if (number >= 1e9) {
 		return (number / 1e9).toFixed(1) + 'B';
@@ -42,11 +46,12 @@ function loadProfilContent(userData) {
 			followButtonElem.parentElement.dataset.userId = user_id;
 			followButtonElem.addEventListener("click", followUserButton);
 		}
+
+		if (postId)
+			new PostPopup(postId);
 	}
 }
 
-let params = new URLSearchParams(document.location.search);
-let username = params.get('username') || current_username;
 fetchJson('/api/users/user?username=' + username)
 .then(data => {
 	if (document.readyState === "loading") {

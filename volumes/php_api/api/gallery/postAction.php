@@ -78,6 +78,53 @@
 		$id = $stmt->insert_id;
 		$stmt->close();
 		echo json_encode(["success" => true, "commentId" => $id]);
+		
+		fastcgi_finish_request(); // release client
+		
+		try {
+			$stmt = $conn->prepare("SELECT post.authorId, users.username, users.email FROM post JOIN users ON users.id = post.authorId WHERE post.id = ?;"); // todo get also preference 'notify'
+			$stmt->bind_param('i', $data['postId']);
+			$stmt->execute();
+			$result = $stmt->get_result();
+			$row = $result->fetch_row();
+			$result->close();
+			$stmt->close();
+
+			if ($row != NULL) {
+				$postAuthorId = $row[0];
+				$postAuthorUsername = $row[1];
+				$postAuthorEmail = $row[2];
+
+				$stmt = $conn->prepare("SELECT username FROM users WHERE id = ?;");
+				$stmt->bind_param('i', $USERID);
+				$stmt->execute();
+				$result = $stmt->get_result();
+				$row = $result->fetch_row();
+				$result->close();
+				$stmt->close();
+
+				if ($row != NULL)
+					$commentAuthorUsername = $row[0];
+				else
+					$commentAuthorUsername = "{USERID:" . $USERID . "}";
+
+				$link = 'https://' . $_SERVER['HTTP_HOST'] . '/profil.php?username=' . htmlspecialchars($postAuthorUsername) . '&postId=' . $data['postId'];
+
+
+				include '../../utils/send_mail.php';
+				$mail_data = array(
+					"{username}" => htmlspecialchars($postAuthorUsername),
+					"{sender_username}" => htmlspecialchars($commentAuthorUsername),
+					"{post_link}" => $link,
+					"{comment_content}" => htmlspecialchars($data['content'])
+				);
+				MailSender::SendMail($postAuthorEmail, 'comment_notification', $mail_data);
+			}
+
+		} catch (mysqli_sql_exception $e) {
+			error_log($e);
+		}
+
 	}
 
 	function DeletePost($data) {

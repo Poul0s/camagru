@@ -35,6 +35,7 @@
 	$success = imagepng($picture, $path);
 	if (!$success)
 		die_error(500, ["message" => "Failed to save picture"]);
+	chmod($path, 0664);
 
 	echo json_encode(["success" => true]);
 

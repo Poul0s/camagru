@@ -75,6 +75,7 @@
 	$success = imagepng($baseImage, $path . $filename);
 	if (!$success)
 		die_error(500, ["message" => "Failed to save picture"]);
+	chmod($path, 0664);
 	
 	try {
 		$stmt = $conn->prepare("INSERT INTO post (authorId, imagePath, description) VALUES (?, ?, ?)");

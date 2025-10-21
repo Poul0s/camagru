@@ -47,7 +47,7 @@
 					include '../utils/send_mail.php';
 					$link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/new-password.php?token=' . $token;
 					$mail_data = array(
-						'{username}' => $username,
+						'{username}' => htmlspecialchars($username),
 						'{reset_link}' => $link,
 						'{link_duration}' => $duration
 					);

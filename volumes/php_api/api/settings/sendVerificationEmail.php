@@ -36,11 +36,11 @@
 
 			$link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/verify-link.php?token=' . $token;
 			$mail_data = array(
-				'{username}' => $row[0],
+				'{username}' => htmlspecialchars($row[0]),
 				'{confirm_link}' => $link,
 				'{link_duration}' => $duration
 			);
-			$success = send_mail($row[1], 'verify_mail', $mail_data);
+			$success = MailSender::SendMail($row[1], 'verify_mail', $mail_data);
 
 			if ($success) {
 				echo '{"success":true}';
