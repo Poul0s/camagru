@@ -58,6 +58,7 @@
 
 						try {
 							require_once 'utils/dbConnection.php';
+							$conn->begin_transaction();
 							$stmt = $conn->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, SHA2(?, 512));");
 							for ($i = 0; $i < count($users); $i++) {
 								$username = $users[$i];
@@ -85,8 +86,10 @@
 									echo $follower[0] . " is now following " . $value[0] . "</br>";
 								}
 							}
+							$conn->commit();
 						} catch (mysqli_sql_exception $err) {
 							echo 'Sql error while generating users : ' . strval($err);
+							$conn->rollback();
 						}
 					}
 				}

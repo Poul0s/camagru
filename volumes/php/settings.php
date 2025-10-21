@@ -2,7 +2,7 @@
 	include 'utils/checkConnected.php';
 	require_once 'utils/dbConnection.php';
 
-	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed FROM users WHERE id = ?;");
+	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed, allow_comment_email, allow_message_email FROM users WHERE id = ?;");
 	$stmt->bind_param('i', $_SESSION["userId"]);
 	$stmt->execute();
 	$result = $stmt->get_result();
@@ -16,6 +16,8 @@
 
 	$TOTPEnabled = $row[0] == null ? "0" : "1";
 	$EmailConfirmed = $row[1] ? "1" : "0";
+	$AllowCommentNotification = $row[2] ? "1" : "0";
+	$AllowMessageNotification = $row[3] ? "1" : "0";
 	
 	?>
 
@@ -73,6 +75,24 @@
 						</div>
 					</div>
 				</div>
+				<div class="settings-category">
+					<div class="settings-btn settings-category-btn"><img class="settings-category-fold-icon" src="/svg/triangle.svg"/><span>Notifications</span></div>
+					<div class="settings-category-content-container">
+						<div class="settings-category-content">
+							<div class="settings-btn settings-btn-toggle" id="stg-set-comment-notif" <?php echo "data-toggle='$AllowCommentNotification'"; ?> >
+								<span>Post comment</span>
+								<div class="settings-toggle-container">
+									<div class="settings-toggle-bullet"></div>
+								</div>
+							</div>
+							<div class="settings-btn settings-btn-toggle" id="stg-set-msg-notif" <?php echo "data-toggle='$AllowMessageNotification'"; ?> >
+								<span>New message</span>
+								<div class="settings-toggle-container">
+									<div class="settings-toggle-bullet"></div>
+								</div>
+							</div>
+						</div>
+					</div>
 				<div class="settings-btn" id="stg-set-pp"><span>Change profile picture</span></div>
 				<div class="settings-btn"><span>Change username</span></div>
 				<div class="settings-btn"><span>Download user informations</span></div>

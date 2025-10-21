@@ -250,7 +250,32 @@ const buttonTriggers = {
 				})
 			}
 		})
-	}
+	},
+
+	"stg-set-comment-notif": function (toggle) {
+		fetchJson("/api/settings/toggleNotification", {
+			method: "POST",
+			headers: {
+				'Content-Type': "application/json"
+			},
+			body: JSON.stringify({
+				"type": "comment",
+				"toggle": toggle
+			})
+		})
+	},
+	"stg-set-msg-notif": function (toggle) {
+		fetchJson("/api/settings/toggleNotification", {
+			method: "POST",
+			headers: {
+				'Content-Type': "application/json"
+			},
+			body: JSON.stringify({
+				"type": "message",
+				"toggle": toggle
+			})
+		})
+	},
 }
 
 function toggleCategoryBtn(event) {

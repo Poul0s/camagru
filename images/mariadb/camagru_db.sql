@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS users (
   password TEXT(512) NOT NULL,
   2fa_token TEXT(32) DEFAULT NULL,
   admin BOOLEAN NOT NULL DEFAULT 0,
-  remove_at DATETIME DEFAULT NULL
+  remove_at DATETIME DEFAULT NULL,
+  allow_comment_email BOOLEAN NOT NULL DEFAULT 1,
+  allow_message_email BOOLEAN NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
