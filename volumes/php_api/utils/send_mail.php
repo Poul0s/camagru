@@ -41,6 +41,20 @@
 							</div>
 						</body>
 					</html>"
+			),
+			"message_notification" => array(
+				"object" => "Camagru : You receive a new message",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>You receive a new message from {sender_username}. It says : \"{message_content}\"</p>
+							</div>
+						</body>
+					</html>
+				"
 			)
 		);
 

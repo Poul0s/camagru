@@ -66,16 +66,29 @@ while (true) {
 							switch ($data->event) {
 								case "addAuthToken":
 									Auth::ReceiveToken($data);
+									$clientsData[$conn]->Disconnect();
 									break;
 								case "message":
+									$online_clients = array();
 									foreach ($clientsData as $_ => $client) {
 										if (is_a($client, "Client") && $client->loggedIn && $client->userId != $data->from && in_array($client->userId, $data->members)) {
 											$client->SendMessage($message);
+											if (!in_array($client->userId, $online_clients)) {
+												$online_clients[] = $client->userId;
+											}
 										}
 									}
+									$msg = json_encode($online_clients);
+									$clientsData[$conn]->SendMessage($msg);
+									$clientsData[$conn]->Disconnect();
+									break;
+								default:
+									$clientsData[$conn]->Disconnect();
 									break;
 							}
 						}
+					} else {
+						$clientsData[$conn]->Disconnect();
 					}
 				} else {
 					if (feof($conn)) {

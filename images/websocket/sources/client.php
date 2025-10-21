@@ -163,7 +163,7 @@
 		}
 
 		public function ReadMessage() {
-			// sent by api : pack('J', $length) . $msg;
+			// format : pack('J', $length) . $msg;
 
 			$data = fread($this->socket, 8);
 			if (!$data) {
@@ -177,8 +177,13 @@
 				$length = ($length << 8) + $lengthBytes[$i];
 
 			$data = fread($this->socket, $length);
-			$this->Disconnect();
 			return $data;
+		}
+
+		public function SendMessage($msg) {
+			$length = strlen($msg);
+			$payload = pack('J', $length) . $msg;
+			fwrite($this->socket, $payload);
 		}
 
 		public function Disconnect() {
