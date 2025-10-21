@@ -26,7 +26,7 @@
 
 			$stmt = $this->conn->prepare("REPLACE INTO sessions (id, userId, data, last_activity, expires_at)
 				VALUES (?, ?, ?, NOW(), ?)");
-			$sessionLifetime = $userId == null ? ini_get('session.gc_maxlifetime_visitor') : ini_get('session.gc_maxlifetime');
+			$sessionLifetime = $userId == null ? 150 : ini_get('session.gc_maxlifetime');
 			$expiresAt = date('Y-m-d H:i:s', time() + $sessionLifetime);
 			$stmt->bind_param('siss', $id, $userId, $data, $expiresAt);
 			return $stmt->execute();

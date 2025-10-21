@@ -17,7 +17,7 @@
 				"
 			),
 			"comment_notification" => array(
-				"object" => "You receive a new comment",
+				"object" => "Camagru : You receive a new comment",
 				"body" => "
 					<html>
 						<body>
@@ -29,6 +29,18 @@
 						</body>
 					</html>
 				"
+			),
+			"delete_account_confirmation" => array(
+				"object" => "Your camagru account will be deleted",
+				"body" => "<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>We receive your account deletion request. Your account will be deleted in 30 days. If you didn't request this action, please click this <a href='{cancel_link}'>link</a> and change your credentials.</p>
+							</div>
+						</body>
+					</html>"
 			)
 		);
 

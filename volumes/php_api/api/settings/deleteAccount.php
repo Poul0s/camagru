@@ -14,14 +14,15 @@
 		die_error(400, ['message' => "Invalid request content"]);
 	
 	try {
-		$stmt = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND password = SHA2(?, 512);");
+		$stmt = $conn->prepare("SELECT username, email FROM users WHERE id = ? AND password = SHA2(?, 512);");
 		$pwd = getenv("SERVER_SALT") . $data["password"];
 		$stmt->bind_param("is", $USERID, $pwd);
 		$stmt->execute();
 		$result = $stmt->get_result();
+		$row = $result->fetch_row();
 		$stmt->close();
 		$success = false;
-		if ($result->num_rows > 0) {
+		if ($row !== null) {
 			if (isset($data['token']) && !empty($data['token'])) {
 				include '../../utils/check_totp.php';
 				$CODE_ERR = null;
@@ -33,13 +34,31 @@
 		$result->close();
 
 		if ($success) {
+			$username = $row[0];
+			$email = $row[1];
+			// todo send mail
+			require '../../utils/send_mail.php';
+			require '../../utils/jwt.php';
+			// {username}, {confirm_link}
+			$tokenData = array(
+				'type' => 'cancel-delete-account',
+				'userid' => $USERID
+			);
+			$duration = 60 * 24 * 31;
+			$token = generate_token($duration, $tokenData);
+			$cancel_link = 'https://' . $_SERVER['HTTP_HOST'] . '/auth/cancel-delete-account.php?token=' . $token;
+			$mail_data = array(
+				'{username}' => htmlspecialchars($username),
+				'{cancel_link}' => $cancel_link
+			);
+			$mailSent = MailSender::SendMail($email, 'delete_account_confirmation', $mail_data);
+
 			$stmt = $conn->prepare("CALL DeleteAccount(?)");
 			$stmt->bind_param("i", $USERID);
 			$stmt->execute();
 			$stmt->close();
-			// todo send mail
 
-			echo '{"success":true}';
+			echo '{"success":true, "mailSent":' . ($mailSent ? 'true' : 'false') . ', "cancelLink":"' . $cancel_link . '"}';
 		} else {
 			$conn->close();
 			die_error(403, ["message" => "Wrong credential"]);

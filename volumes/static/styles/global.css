@@ -210,7 +210,13 @@ html, body {
 	display: none;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 1440px) {
+	.postPopup {
+		width: 85vw;
+	}
+}
+
+@media screen and (max-width: 968px) {
 	.postPopup {
 		width: 90vw;
 		/* height: 90%; */
@@ -438,7 +444,7 @@ html, body {
 
 
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 968px) {
 	.postPopup-header {
 		height: 35px;
 	}
@@ -461,7 +467,7 @@ html, body {
 	.postPopup-comments {
 		flex-grow: 1;
 		width: 100%;
-		min-height: fit-content;
+		min-height: calc(35px + 90vw + 35px);
 	}
 }
 
