@@ -53,8 +53,8 @@
 			fclose($this->socket);
 			if (($key = array_search($this->socket, $clients)) !== false)
 				array_splice($clients, $key, 1);
-			if (isset($clientsData[$this->socket]))
-				unset($clientsData[$this->socket]);
+			if (isset($clientsData[intval($this->socket)]))
+				unset($clientsData[intval($this->socket)]);
 		}
 
 		public function ReadMessage() {
