@@ -4,7 +4,7 @@ ARG USER_CONTENT_GID
 
 RUN echo "msmtp msmtp/apply-apparmor-profile select no" | debconf-set-selections
 
-RUN apt update -y && apt full-upgrade -y && apt install -y wget php-fpm=2:8.2+93 php8.2-gd php8.2-mysql php8.2-curl php8.2-dev php-pear build-essential mariadb-client msmtp gettext
+RUN apt update -y && apt full-upgrade -y && apt install -y wget php-fpm=2:8.2+93 php8.2-gd php8.2-mysql php8.2-curl php8.2-dev php-pear build-essential mariadb-client msmtp gettext php8.2-zip
 
 COPY conf/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/www.conf
 RUN sed -i "s/^group = .*/group = ${USER_CONTENT_GROUP}/" /etc/php/8.2/fpm/pool.d/www.conf

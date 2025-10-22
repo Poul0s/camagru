@@ -273,6 +273,19 @@ const buttonTriggers = {
 	},
 	"stg-set-post-notif": function (toggle) {
 		SetNotification("post", toggle);
+	},
+
+	"stg-download-user-info": function () {
+		fetchJson("/api/settings/DownloadInformations")
+		.then(() => {
+			addPopupNotification("An email with your user informations will be sent to your registered email address when processus is complete.", 1);
+		})
+		.catch((error) => {
+			if (typeof(error) == "object" && error.message != undefined)
+				addPopupNotification(`Error: ${error.message}.`);
+			else
+				addPopupNotification(`Error: ${error.toString()}.`);
+		})
 	}
 }
 

@@ -69,7 +69,37 @@
 						</body>
 					</html>
 				"
-			)
+			),
+
+			"download_information_failed" => array(
+				"object" => "Camagru : Download information failed",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>We are sorry but your request to download your information has failed due to an internal error. Please try again later. If the problem persists, contact our support.</p>
+							</div>
+						</body>
+					</html>
+				"
+			),
+
+			"download_information" => array(
+				"object" => "Camagru : Your information is ready to download",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>Your request to download your information is finish. You will find all your data in the attached file.</p>
+							</div>
+						</body>
+					</html>
+				"
+			),
 		);
 
 		public static function SendMail( $to, $mail_type, $mail_params) {
@@ -84,6 +114,39 @@
 			$headers .= "MIME-Version: 1.0\r\n";
 			$headers .= "Content-Type: text/html; charset=UTF-8\r\n";
 			return mail($to, $object, $body, $headers);
+		}
+
+		public static function SendMailAttachment( $to, $mail_type, $mail_params, $attachment_path) {
+			$object = self::MAIL_CONF[$mail_type]["object"];
+			$body = self::MAIL_CONF[$mail_type]["body"];
+
+			$body = strtr($body, $mail_params);
+
+			$separator = md5(time());
+			$eol = "\r\n";
+
+			$headers  = "From: " . getenv("SMTP_EMAIL") . "\r\n";
+			$headers .= "Reply-To: " . getenv("SMTP_EMAIL") . "\r\n";
+			$headers .= "MIME-Version: 1.0\r\n";
+			$headers .= "Content-Type: multipart/mixed; boundary=\"" . $separator . "\"\r\n";
+
+			// message
+			$message = "--" . $separator . $eol;
+			$message .= "Content-Type: text/html; charset=\"UTF-8\"" . $eol;
+			$message .= "Content-Transfer-Encoding: 7bit" . $eol . $eol;
+			$message .= $body . $eol;
+
+			// attachment
+			$file_content = file_get_contents($attachment_path);
+			$filename = basename($attachment_path);
+			$message .= "--" . $separator . $eol;
+			$message .= "Content-Type: application/octet-stream; name=\"" . $filename . "\"" . $eol;
+			$message .= "Content-Transfer-Encoding: base64" . $eol;
+			$message .= "Content-Disposition: attachment; filename=\"" . $filename . "\"" . $eol . $eol;
+			$message .= chunk_split(base64_encode($file_content)) . $eol;
+			$message .= "--" . $separator . "--";
+
+			return mail($to, $object, $message, $headers);
 		}
 	}
 

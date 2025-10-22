@@ -44,7 +44,7 @@ while (true) {
 						fclose($newConnection);
 						continue;
 					}
-					$clientsData[$newConnection] = new Client($newConnection, $host);
+					$clientsData[intval($newConnection)] = new Client($newConnection, $host);
 					$clients[] = $newConnection;
 				}
 			} else if ($conn === $serverAPI) {
@@ -53,20 +53,20 @@ while (true) {
 				if ($newConnection) {
 					stream_set_blocking($newConnection, false);
 					echo "New API connection\n";
-					$clientsData[$newConnection] = new ClientApi($newConnection);
+					$clientsData[intval($newConnection)] = new ClientApi($newConnection);
 					$clients[] = $newConnection;
 				}
 			} else {
 				// read data
-				if (is_a($clientsData[$conn], "ClientApi")) {
-					$message = $clientsData[$conn]->ReadMessage();
+				if (is_a($clientsData[intval($conn)], "ClientApi")) {
+					$message = $clientsData[intval($conn)]->ReadMessage();
 					if ($message) {
 						$data = json_decode($message, false);
 						if ($data) {
 							switch ($data->event) {
 								case "addAuthToken":
 									Auth::ReceiveToken($data);
-									$clientsData[$conn]->Disconnect();
+									$clientsData[intval($conn)]->Disconnect();
 									break;
 								case "message":
 									$online_clients = array();
@@ -79,37 +79,37 @@ while (true) {
 										}
 									}
 									$msg = json_encode($online_clients);
-									$clientsData[$conn]->SendMessage($msg);
-									$clientsData[$conn]->Disconnect();
+									$clientsData[intval($conn)]->SendMessage($msg);
+									$clientsData[intval($conn)]->Disconnect();
 									break;
 								default:
-									$clientsData[$conn]->Disconnect();
+									$clientsData[intval($conn)]->Disconnect();
 									break;
 							}
 						}
 					} else {
-						$clientsData[$conn]->Disconnect();
+						$clientsData[intval($conn)]->Disconnect();
 					}
 				} else {
 					if (feof($conn)) {
-						$clientsData[$conn]->DisconnectClient();
+						$clientsData[intval($conn)]->DisconnectClient();
 						continue;
 					}
-					if ($clientsData[$conn]->connected == false) {
-						$clientsData[$conn]->SetClientProtocol();
+					if ($clientsData[intval($conn)]->connected == false) {
+						$clientsData[intval($conn)]->SetClientProtocol();
 					} else {
-						$message = $clientsData[$conn]->ReadMessage();
+						$message = $clientsData[intval($conn)]->ReadMessage();
 						if (!$message)
 							continue;
 	
 						$messageData = json_decode($message, true);
 						if ($messageData == null) {
-							$clientsData[$conn]->DisconnectClient(1003);
+							$clientsData[intval($conn)]->DisconnectClient(1003);
 							continue;
 						}
 	
-						if (!$clientsData[$conn]->loggedIn) {
-							Auth::AuthenticateUser($clientsData[$conn], $messageData);
+						if (!$clientsData[intval($conn)]->loggedIn) {
+							Auth::AuthenticateUser($clientsData[intval($conn)], $messageData);
 						} else {
 							// handle message
 						}
@@ -123,17 +123,17 @@ while (true) {
 		$lastPing = time();
 		$cls = $clients;
 		foreach ($cls as $conn) {
-			$client = $clientsData[$conn];
+			$client = $clientsData[intval($conn)];
 			if (is_a($client, "Client")) {
-				if (!feof($conn) && $clientsData[$conn]->pongResponded) {
+				if (!feof($conn) && $clientsData[intval($conn)]->pongResponded) {
 					$client->SendMessage('ping', 0x9);
-					echo "Sending ping to " . $clientsData[$conn]->host . "\n";
-					$clientsData[$conn]->pongResponded = false;
+					echo "Sending ping to " . $clientsData[intval($conn)]->host . "\n";
+					$clientsData[intval($conn)]->pongResponded = false;
 				} else {
 					if (!feof($conn)) {
-						echo "Host " . $clientsData[$conn]->host . " didnt pong\n";
+						echo "Host " . $clientsData[intval($conn)]->host . " didnt pong\n";
 					} else {
-						echo "Host " . $clientsData[$conn]->host . " closed connection\n";
+						echo "Host " . $clientsData[intval($conn)]->host . " closed connection\n";
 					}
 					$client->DisconnectClient(1001);
 				}
