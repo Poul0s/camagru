@@ -225,4 +225,26 @@ navigator.mediaDevices
 		console.error(err);
 	})
 
-// lodo load previous pictures
+
+const imageList = document.getElementById("imageList");
+const loadingGif = document.getElementById("loadingImageListGif");
+function addPictureElem(data) {
+	let elem = document.createElement("img");
+	elem.classList.add("imageList-item");
+	elem.src = "/posts_picture/" + data.imagePath
+	elem.loading = "lazy"
+
+	imageList.insertBefore(elem, loadingGif);
+	// imageList.appendChild(elem)
+}
+
+function addPictureElemId(data) {
+	return data.id
+}
+
+// @media screen and (max-width: 768px) {
+let galleryScrollWatcher = new loadPageOnScrollHandler(imageList, '/api/gallery/user?user_id=' + current_userid, addPictureElem, false, addPictureElemId, window.innerWidth <= 768);
+galleryScrollWatcher.start();
+
+// todo add image when posted
+// todo set horizontal scroll for mobile

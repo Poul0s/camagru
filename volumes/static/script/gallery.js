@@ -26,5 +26,5 @@ function addPictureElemId(data) {
 	return data.id
 }
 
-let galleryScrollWatcher = new loadPageOnScrollHandler(fitPageContainer, '/api/gallery/all', addPictureElem, false, addPictureElemId)
+let galleryScrollWatcher = new loadPageOnScrollHandler(fitPageContainer, '/api/gallery/all', addPictureElem, false, addPictureElemId, document.)
 galleryScrollWatcher.start();

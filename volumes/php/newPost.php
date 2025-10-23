@@ -34,7 +34,8 @@
 			</div>
 
 			<div id="imageList">
-				<!-- todo load images -->
+				 <!-- <img class="imageList-item" src="/profile_picture/1.png" /> -->
+				<img src="/loading.gif" id="loadingImageListGif" />
 			</div>
 			<textarea id="imageDescription"></textarea>
 			<button id="completeImage" disabled>Post</button>

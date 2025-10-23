@@ -51,7 +51,7 @@ async function followUserButton() {
 }
 
 class loadPageOnScrollHandler {
-	constructor(container, apiPath, loadNewElement, invertScrollDirection, getElementId) {
+	constructor(container, apiPath, loadNewElement, invertScrollDirection, getElementId, horizontalScroll = false) {
 		this.container				= container;
 		this.apiPath				= apiPath;
 		this.loadNewElement			= loadNewElement;
@@ -61,6 +61,7 @@ class loadPageOnScrollHandler {
 		this.currentPage			= -1;
 		this.hoveringContainer		= false
 		this.ignoreNextScroll		= false
+		this.horizontalScroll		= horizontalScroll
 	}
 
 	clearLoadedIds() {
@@ -88,7 +89,7 @@ class loadPageOnScrollHandler {
 	loadPage(skipLoadingVerif = false) {
 		if (!skipLoadingVerif && this.container.dataset.loading == "1")
 			return;
-		let scrollHeight = this.container.scrollHeight;
+		let scrollHeight = this.horizontalScroll ? this.container.scrollWidth : this.container.scrollHeight;
 		this.container.dataset.loading = "1";
 		let pageNb = ++this.currentPage;
 		let url = new URL(this.apiPath, window.location.origin);
@@ -106,8 +107,14 @@ class loadPageOnScrollHandler {
 			});
 			this.ignoreNextScroll = true;
 			this.container.dataset.loading = "0";
-			if (this.invertScrollDirection && scrollHeight !== this.container.scrollHeight && this.container.scrollHeight > this.container.clientHeight) {
-				this.container.scrollTop += this.container.scrollHeight - scrollHeight
+			let containerScrollHeight = this.horizontalScroll ? this.container.scrollWidth : this.container.scrollHeight;
+			let clientHeight = this.horizontalScroll ? this.container.clientWidth : this.container.clientHeight;
+			if (this.invertScrollDirection && scrollHeight !== containerScrollHeight && containerScrollHeight > clientHeight) {
+				if (this.horizontalScroll) {
+					this.container.scrollLeft += this.container.scrollWidth - scrollHeight
+				} else {
+					this.container.scrollTop += this.container.scrollHeight - scrollHeight
+				}
 			}
 			this.refreshEvents();
 		})
@@ -127,8 +134,19 @@ class loadPageOnScrollHandler {
 			this.ignoreNextScroll = false;
 			return
 		}
-		if (this.invertScrollDirection ? this.container.scrollTop === 0
-			: this.container.scrollHeight - this.container.scrollTop - this.container.clientHeight === 0) {
+		let loadPage = false;
+		if (this.horizontalScroll) {
+			if (this.invertScrollDirection ? this.container.scrollLeft === 0
+				: this.container.scrollWidth - this.container.scrollLeft - this.container.clientWidth <= 1) {
+				loadPage = true;
+			}
+		} else {
+			if (this.invertScrollDirection ? this.container.scrollTop === 0
+				: this.container.scrollHeight - this.container.scrollTop - this.container.clientHeight <= 1) {
+				loadPage = true;
+			}
+		}
+		if (loadPage) {
 			this.loadPage()
 		}
 	}
@@ -137,12 +155,13 @@ class loadPageOnScrollHandler {
 		if (this.hoveringContainer) {
 			let scrollDir = 0;
 			if (event.axis) {
-				if (event.axis == event.VERTICAL_AXIS) {
+				if (event.axis == (this.horizontalScroll ? event.HORIZONTAL_AXIS : event.VERTICAL_AXIS)) {
 					scrollDir = event.detail;
 				}
 			} else {
-				scrollDir = event.deltaY;
+				scrollDir = this.horizontalScroll ? event.deltaX : event.deltaY;
 			}
+			console.log("scroll dir :", scrollDir);
 			if (this.invertScrollDirection ? scrollDir < 0 : scrollDir > 0)
 				this.loadPage()
 		}
@@ -166,7 +185,7 @@ class loadPageOnScrollHandler {
 
 	refreshEvents() {
 		this.removeEvents();
-		if (this.container.scrollHeight > this.container.clientHeight) {
+		if (this.horizontalScroll ? this.container.scrollWidth > this.container.clientWidth : this.container.scrollHeight > this.container.clientHeight) {
 			this.container.addEventListener("scroll", this.onScroll);
 		} else {
 			this.ignoreNextScroll = false;
