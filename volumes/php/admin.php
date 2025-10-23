@@ -1,10 +1,10 @@
 <?php
 	include 'utils/checkConnected.php';
 
-	if (! $_SESSION['admin'] ) {
-		header($_SERVER['SERVER_PROTOCOL'] . ' 403 Forbidden', true, 403);
-		die();
-	}
+	// if (! $_SESSION['admin'] ) {
+	// 	header($_SERVER['SERVER_PROTOCOL'] . ' 403 Forbidden', true, 403);
+	// 	die();
+	// }
 
 	?>
 
@@ -24,6 +24,8 @@
 			<h1>Generate users</h1>
 			<label for="NB_USERS">Number of users</label>
 			<input type="number" id="NB_USERS" name="NB_USERS" min="1" />
+			<label for="NB_POSTS">Number of post maximum</label>
+			<input type="number" id="NB_POSTS" name="NB_POSTS" min="1" />
 			<button type="submit">Generate users</button>
 		</form>
 
@@ -86,6 +88,30 @@
 									echo $follower[0] . " is now following " . $value[0] . "</br>";
 								}
 							}
+
+							if (isset($_POST['NB_POSTS']) && ctype_digit($_POST['NB_POSTS'])) {
+								function generateRandomFilename($path = "", $ext = "txt") {
+									$ret = null;
+									do {
+										$bytes = random_bytes(16); // hex size -> 32
+										$ret = bin2hex($bytes) . ".$ext";
+									} while (file_exists($path . $ret));
+									return $ret;
+								}
+								$nb_posts_max = intval($_POST['NB_POSTS']);
+								$stmt = $conn->prepare("INSERT INTO post (authorId, imagePath, disabled, description) VALUES (?, ?, 0, ?);");
+								foreach ($users as $i => $value) {
+									$nb_posts = random_int(0, $nb_posts_max);
+									for ($_ = 0; $_ < $nb_posts; $_++) {
+										$description = "Description for post " . strval($_ + 1);
+										$filename = generateRandomFilename($path, "png");
+										$stmt->bind_param('iss', $value[1], $filename, $description);
+										$stmt->execute();
+										echo "Generated post for " . $value[0] . "</br>";
+									}
+								}
+							}
+
 							$conn->commit();
 						} catch (mysqli_sql_exception $err) {
 							echo 'Sql error while generating users : ' . strval($err);

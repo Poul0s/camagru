@@ -1,3 +1,8 @@
+.fitPageContainer {
+	display: block;
+	overflow: auto;
+}
+
 #profilContainer {
 	width: 70vw;
 	height: fit-content;
@@ -193,7 +198,7 @@
 	height: 5vh;
 	display: flex;
 	flex-direction: row;
-	margin-bottom: 0.5vw;
+	padding-bottom: 0.5vw;
 }
 
 .profil-actionButton {
@@ -233,7 +238,7 @@
 @media (max-width: 768px) {
 	#profil-actions {
 		height: 4vh;
-		margin-bottom: 6px;
+		padding-bottom: 6px;
 	}
 	.profil-actionButton {
 		font-size: 1.2em;
@@ -245,4 +250,72 @@
 	.profil-actionButton:first-child {
 		margin-left: 20px;
 	}
+}
+
+
+/* posts */
+
+
+#profil-postsGrid {
+	margin-top: 2vh;
+    padding: 15px;
+    display: grid;
+    grid-auto-rows: auto;
+    grid-gap: 15px;
+    max-width: 100%;
+}
+
+@media (min-width: 768px) {
+    #profil-postsGrid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+@media (min-width: 1024px) {
+    #profil-postsGrid {
+        grid-template-columns: repeat(8, 1fr);
+    }
+}
+@media (max-width: 767px) {
+    #profil-postsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.post {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+}
+
+.post .image {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.post .image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.post img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+#loadingGalleryGif {
+    display: none;
+    height: 4vh;
+    width: 4vh;
+    padding: 0.8vh;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.fitPageContainer[data-loading="1"] #loadingGalleryGif {
+    display: block;
 }

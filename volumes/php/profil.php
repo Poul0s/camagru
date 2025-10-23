@@ -9,7 +9,6 @@
 		<link rel="stylesheet" href="/styles/header.css">
 		<link rel="stylesheet" href="/styles/footer.css">
 		<link rel="stylesheet" href="/styles/profil.css">
-		<script src="/script/profil.js"></script>
 	</head>
 	<body>
 		<?php include('components/navBar/header.php'); ?>
@@ -29,14 +28,14 @@
 					</div>
 				</div>
 				<div id="profil-actions">
-						<!-- <div id="prh-gi-actions">
-							<button class="prh-gi-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
-							<a class="prh-gi-actionButton" id="contact-button">Contact</a>
-						</div> -->
 					<button class="profil-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
 					<a class="profil-actionButton" id="contact-button">Contact</a>
 				</div>
 			</div>
+			<div id="profil-postsGrid">
+			</div>
+			<img src="/loading.gif" id="loadingGalleryGif" />
 		</div>
+		<script src="/script/profil.js"></script>
 	</body>
 </html>
