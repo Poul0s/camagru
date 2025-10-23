@@ -14,8 +14,15 @@ COPY conf/msmtprc /root/msmtprc
 RUN mkdir -p /var/www
 RUN chown -R www-data:www-data /var/www
 RUN chmod -R 775 /var/www
-RUN addgroup --gid ${USER_CONTENT_GID} ${USER_CONTENT_GROUP}
+RUN addgroup --allow-bad-names --gid ${USER_CONTENT_GID} ${USER_CONTENT_GROUP}
 RUN usermod -aG ${USER_CONTENT_GROUP} www-data
+
+RUN mkdir -p /media/user-content/posts_picture
+RUN mkdir -p /media/user-content/profile_picture
+RUN chown www-data:${USER_CONTENT_GROUP} /media/user-content/posts_picture
+RUN chmod g+w /media/user-content/posts_picture
+RUN chown www-data:${USER_CONTENT_GROUP} /media/user-content/profile_picture
+RUN chmod g+w /media/user-content/profile_picture
 
 # RUN pecl install apcu (pecl banned :sob:)
 # RUN echo "extension=apcu.so" > /etc/php/8.2/mods-available/apcu.ini

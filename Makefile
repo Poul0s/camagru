@@ -1,4 +1,5 @@
 include .env
+SHELL := /bin/bash
 
 all: build up logs
 
@@ -43,9 +44,14 @@ clean:
 	-docker volume rm $(shell docker volume ls -q);
 	-docker network rm $(shell docker network ls -q) 2>/dev/null
 
-fclean: clean
-	@echo -n "Are you sure to delete all data including db? (sudo may be required) [y/N] " && read ans && [ $${ans:-N} = y ]
-	rm -rf volumes/mariadb || sudo rm -rf volumes/mariadb
-	rm -rf volumes/user_content || sudo rm -rf volumes/user_content
+fclean:
+	@echo -n "Are you sure to delete all data including db? [y/N] " && read ans && [ $${ans:-N} = y ]
+	-docker stop $(shell docker ps -qa);
+	-docker rm $(shell docker ps -qa);
+	-docker rmi -f $(shell docker images -qa);
+	docker run --rm -v camagru_db-data:/data/ debian:bookworm /bin/bash -c 'rm -rf /data/*';
+	docker run --rm -v camagru_user-content:/data/ debian:bookworm /bin/bash -c 'rm -rf /data/*';
+	-docker volume rm $(shell docker volume ls -q);
+	-docker network rm $(shell docker network ls -q) 2>/dev/null
 
 .PHONY: all build up down logs clean shell-nginx
