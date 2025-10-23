@@ -6,6 +6,9 @@ function generateRandomString {
 }
 
 echo "
+HTTP_PORT='80'
+HTTPS_PORT='443'
+
 MARIADB_ROOT_PASSWORD='$(generateRandomString 16)'
 MARIADB_USER='server'
 MARIADB_PASSWORD='$(generateRandomString 16)'

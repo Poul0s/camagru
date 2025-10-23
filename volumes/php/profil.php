@@ -20,17 +20,21 @@
 				<div id="profil-header">
 					<img id="prh-picture" src="/defaultPP.jpg" />
 					<div id="prh-global-info">
-						<div id="prh-gi-actions">
-							<span id="prh-gi-username"></span>
-							<button class="prh-gi-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
-							<a class="prh-gi-actionButton" id="contact-button">Contact</a>
-						</div>
+						<span id="prh-gi-username" class="text-ellipsis"></span>
 						<div id="prh-gi-infos">
 							<span class="prh-gi-info" id="nb_post">-1</span>
 							<span class="prh-gi-info" id="nb_followers">-1</span>
 							<span class="prh-gi-info" id="nb_following">-1</span>
 						</div>
 					</div>
+				</div>
+				<div id="profil-actions">
+						<!-- <div id="prh-gi-actions">
+							<button class="prh-gi-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
+							<a class="prh-gi-actionButton" id="contact-button">Contact</a>
+						</div> -->
+					<button class="profil-actionButton" id="follow-button" data-follow-text="Follow" data-unfollow-text="Unfollow">Follow</button>
+					<a class="profil-actionButton" id="contact-button">Contact</a>
 				</div>
 			</div>
 		</div>
