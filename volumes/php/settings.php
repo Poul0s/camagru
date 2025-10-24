@@ -71,7 +71,7 @@
 									echo '<div class="settings-btn" id="stg-sent-verif-email"><span>Resent verification email</span></div>';
 								}
 							?>
-							<div class="settings-btn settings-btn-red"><span>Disconnect</span></div>
+							<div class="settings-btn settings-btn-red" onclick="window.location = '/auth/logout.php';"><span>Disconnect</span></div>
 							<div class="settings-btn settings-btn-red" id="stg-delete-acc"><span>Delete account</span></div>
 						</div>
 					</div>
@@ -101,7 +101,7 @@
 						</div>
 					</div>
 				<div class="settings-btn" id="stg-set-pp"><span>Change profile picture</span></div>
-				<div class="settings-btn"><span>Change username</span></div>
+				<div class="settings-btn" id="stg-set-username"><span>Change username</span></div>
 				<div class="settings-btn" id="stg-download-user-info"><span>Download user informations</span></div>
 			</div>
 		</div>

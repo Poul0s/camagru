@@ -356,6 +356,38 @@ const buttonTriggers = {
 				})
 			}
 		})
+	},
+
+	"stg-set-username": function() {
+		let inputs = [
+			{"name": "newUsername", "placeholder": "Enter your new username", "required": true},
+			{"name": "password", "type": "password", "placeholder": "Enter your current password", "required": true}
+		];
+		if (document.getElementById("stg-2fa").dataset.toggle == "1") {
+			inputs.push({"name": "token", "placeholder": "Enter your 6 digits code or recuperation code", "required": true});
+		}
+		let inputPopup = new InputPopup("Change Username", inputs);
+		inputPopup.getResult()
+		.then(result => {
+			if (result != null) {
+				fetchJson("/api/settings/changeUsername", {
+					method: "POST",
+					headers: {
+						'Content-Type': "application/json"
+					},
+					body: JSON.stringify(result)
+				})
+				.then(() => {
+					addPopupNotification("Username successfully changed.", 1);
+				})
+				.catch((error) => {
+					if (typeof(error) == "object" && error.message != undefined)
+						addPopupNotification(`Error: ${error.message}.`);
+					else
+						addPopupNotification(`Error: ${error.toString()}.`);
+				})
+			}
+		})
 	}
 }
 
