@@ -161,6 +161,10 @@
 	height: 100%;
 	display: none;
 }
+#postImage-pic.coverImg {
+	object-fit: cover;
+	object-position: center;
+}
 
 #postImage-takePic {
 	position: absolute;

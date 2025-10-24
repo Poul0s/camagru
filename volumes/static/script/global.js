@@ -161,7 +161,6 @@ class loadPageOnScrollHandler {
 			} else {
 				scrollDir = this.horizontalScroll ? event.deltaX : event.deltaY;
 			}
-			console.log("scroll dir :", scrollDir);
 			if (this.invertScrollDirection ? scrollDir < 0 : scrollDir > 0)
 				this.loadPage()
 		}

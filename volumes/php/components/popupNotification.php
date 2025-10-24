@@ -16,37 +16,44 @@
 	let template = popupNotificationContainer.querySelector(".popupNotif-template");
 	template.remove();
 
-	function addPopupNotification(message, type = 0) {
-		let popup = template.cloneNode(true);
-		popup.classList.remove("popupNotif-template")
-		switch (type) {
-			case 0:
-				popup.classList.add("popupNotif-error");
-				break;
-			case 1:
-				popup.classList.add("popupNotif-success");
-				break;
-			default:
-				popup.classList.add("popupNotif-message");
+	function addPopupNotification(message, type = 0, nextPage = false) {
+		if (nextPage) {
+			let nextPageNotifications = JSON.parse(window.localStorage.getItem("popupNotifs") || '[]');
+			nextPageNotifications.push([message, type]);
+			window.localStorage.setItem("popupNotifs", JSON.stringify(nextPageNotifications))
+			
+		} else {
+			let popup = template.cloneNode(true);
+			popup.classList.remove("popupNotif-template")
+			switch (type) {
+				case 0:
+					popup.classList.add("popupNotif-error");
+					break;
+				case 1:
+					popup.classList.add("popupNotif-success");
+					break;
+				default:
+					popup.classList.add("popupNotif-message");
+			}
+	
+			popup.querySelector(".popupNotif-content")
+				.innerText = message;
+	
+			popup.querySelector(".popupNotif-close")
+				.onclick = () => popup.remove();
+	
+			let noanimation = popupNotificationContainer.childElementCount == 0;
+			if (noanimation)
+				popup.classList.add("popupNotif-noAnimation");
+	
+			popupNotificationContainer.appendChild(popup);
+			
+			popup.offsetHeight; // force browser reflow 
+			popup.style.opacity = 0;
+			setTimeout(() => {
+				popup.remove();
+			}, 9000)
 		}
-
-		popup.querySelector(".popupNotif-content")
-			.innerText = message;
-
-		popup.querySelector(".popupNotif-close")
-			.onclick = () => popup.remove();
-
-		let noanimation = popupNotificationContainer.childElementCount == 0;
-		if (noanimation)
-			popup.classList.add("popupNotif-noAnimation");
-
-		popupNotificationContainer.appendChild(popup);
-		
-		popup.offsetHeight; // force browser reflow 
-		popup.style.opacity = 0;
-		setTimeout(() => {
-			popup.remove();
-		}, 9000)
 	}
 
 
@@ -58,4 +65,15 @@
 			unset($_SESSION['popup']);
 		}
 	?>
+
+	{
+		let notifs = window.localStorage.getItem("popupNotifs");
+		if (notifs) {
+			notifs = JSON.parse(notifs);
+			notifs.forEach(notif => addPopupNotification(notif[0], notif[1]));
+			window.localStorage.removeItem("popupNotifs");
+		}
+
+	}
+
 </script>

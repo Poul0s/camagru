@@ -233,6 +233,8 @@
 	display: none;
 	width: 100%;
 	height: 100%;
+	object-fit: cover;
+	object-position: center;
 }
 
 .set-pp-import[data-active="1"] #set-pp-img {

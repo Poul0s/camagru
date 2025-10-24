@@ -10,10 +10,13 @@ let addedFilters = []
 const width = postImage.clientWidth;
 const height = postImage.clientHeight;
 
-function imageLoaded() {
+function imageLoaded(imported=false) {
 	postImageVideo.style.display = "none";
 	postImageTakePic.style.display = "none";
 	postImagePic.style.display = "block";
+	if (imported) {
+		postImagePic.classList.add("coverImg");
+	}
 	let confirmBtn = document.getElementById("completeImage");
 	let description = document.getElementById("imageDescription").innerText;
 
@@ -49,8 +52,8 @@ function imageLoaded() {
 			body: JSON.stringify(data)
 		})
 		.then(res => {
-			addPopupNotification("Post successfully published.", 1);
-			// todo redirect to post (id: res.id)
+			addPopupNotification("Post successfully published.", 1, true);
+			window.location.href = "/profil.php?postId=" + res.id;
 		})
 		.catch(error => {
 			if (typeof(error) == "object" && error.message != undefined)
@@ -184,7 +187,7 @@ navigator.mediaDevices
 				postImagePic.onload = () => {
 					URL.revokeObjectURL(postImagePic.src);
 					postImageImportPic.dataset.active = "0";
-					imageLoaded();
+					imageLoaded(true);
 					enableFilterSelection();
 				}
 	
@@ -242,9 +245,5 @@ function addPictureElemId(data) {
 	return data.id
 }
 
-// @media screen and (max-width: 768px) {
 let galleryScrollWatcher = new loadPageOnScrollHandler(imageList, '/api/gallery/user?user_id=' + current_userid, addPictureElem, false, addPictureElemId, window.innerWidth <= 768);
 galleryScrollWatcher.start();
-
-// todo add image when posted
-// todo set horizontal scroll for mobile

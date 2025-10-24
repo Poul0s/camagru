@@ -27,7 +27,9 @@
 		$newPicture = imagecreatetruecolor(2000, 2000);
 		if ($newPicture === false)
 			die_error(500, ["message" => "Failed to create image"]);
-		imagecopyresized($newPicture, $picture, 0, 0, 0, 0, 2000, 2000, $imageSizeX, $imageSizeY);
+		require '../../utils/imagecopycover.php';
+		imagecopycover($newPicture, $picture, 2000, 2000, $imageSizeX, $imageSizeY);
+		imagedestroy($picture);
 		$picture = $newPicture;
 	}
 

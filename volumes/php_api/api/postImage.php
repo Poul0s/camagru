@@ -32,7 +32,9 @@
 		$baseImage = imagecreatetruecolor($imageSize, $imageSize);
 		if ($baseImage === false)
 			die_error(500, ["message" => "Failed to create image"]);
-		imagecopyresized($baseImage, $picture, 0, 0, 0, 0, $imageSize, $imageSize, imagesx($picture), imagesy($picture));
+		require '../utils/imagecopycover.php';
+		imagecopycover($baseImage, $picture, $imageSize, $imageSize, imagesx($picture), imagesy($picture));
+		imagedestroy($picture);
 	} else {
 		$baseImage = $picture;
 	}
