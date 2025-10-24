@@ -286,6 +286,76 @@ const buttonTriggers = {
 			else
 				addPopupNotification(`Error: ${error.toString()}.`);
 		})
+	},
+
+	"stg-changepwd": function () {
+		let inputs = [
+			{"name": "oldPassword", "type": "password", "placeholder": "Enter your current password", "required": true},
+			{"name": "newPassword", "type": "password", "placeholder": "Enter your new password", "required": true},
+			{"name": "confirmNewPassword", "type": "password", "placeholder": "Confirm your new password", "required": true}
+		];
+		if (document.getElementById("stg-2fa").dataset.toggle == "1") {
+			inputs.push({"name": "token", "placeholder": "Enter your 6 digits code or recuperation code", "required": true});
+		}
+		let inputPopup = new InputPopup("Change Password", inputs);
+		inputPopup.getResult()
+		.then(result => {
+			if (result != null) {
+				if (result['confirmNewPassword'] !== result['newPassword']) {
+					addPopupNotification('Error: Passwords aren\'t equivalent.')
+				} else {
+					delete result['confirmNewPassword'];
+					fetchJson("/api/settings/changePassword", {
+						method: "POST",
+						headers: {
+							'Content-Type': "application/json"
+						},
+						body: JSON.stringify(result)
+					})
+					.then(() => {
+						addPopupNotification("Password successfully changed.", 1);
+					})
+					.catch((error) => {
+						if (typeof(error) == "object" && error.message != undefined)
+							addPopupNotification(`Error: ${error.message}.`);
+						else
+							addPopupNotification(`Error: ${error.toString()}.`);
+					})
+				}
+			}
+		})
+	},
+
+	"stg-changemail": function() {
+		let inputs = [
+			{"name": "newEmail", "type": "email", "placeholder": "Enter your new email address", "required": true},
+			{"name": "password", "type": "password", "placeholder": "Enter your current password", "required": true}
+		]
+		if (document.getElementById("stg-2fa").dataset.toggle == "1") {
+			inputs.push({"name": "token", "placeholder": "Enter your 6 digits code or recuperation code", "required": true});
+		}
+		let inputPopup = new InputPopup("Change Email", inputs);
+		inputPopup.getResult()
+		.then(result => {
+			if (result != null) {
+				fetchJson("/api/settings/changeEmail", {
+					method: "POST",
+					headers: {
+						'Content-Type': "application/json"
+					},
+					body: JSON.stringify(result)
+				})
+				.then(() => {
+					addPopupNotification("A verification email has been sent to your new email address. Please check your inbox to complete the change.", 1);
+				})
+				.catch((error) => {
+					if (typeof(error) == "object" && error.message != undefined)
+						addPopupNotification(`Error: ${error.message}.`);
+					else
+						addPopupNotification(`Error: ${error.toString()}.`);
+				})
+			}
+		})
 	}
 }
 

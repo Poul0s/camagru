@@ -64,8 +64,8 @@
 									</div>
 								</div>
 							</div> -->
-							<div class="settings-btn"><span>Change password</span></div>
-							<div class="settings-btn"><span>Change email</span></div>
+							<div class="settings-btn" id="stg-changepwd"><span>Change password</span></div>
+							<div class="settings-btn" id="stg-changemail"><span>Change email</span></div>
 							<?php
 								if (!$EmailConfirmed) {
 									echo '<div class="settings-btn" id="stg-sent-verif-email"><span>Resent verification email</span></div>';

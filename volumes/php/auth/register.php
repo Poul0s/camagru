@@ -15,10 +15,11 @@
 	$usernameMaxSize = getenv('USERNAME_MAX_SIZE');
 	$emailMaxSize = getenv('EMAIL_MAX_SIZE');
 	$passwordMinSize = getenv('PASSWORD_MIN_SIZE');
+	$passwordMaxSize = getenv('PASSWORD_MAX_SIZE');
 
 	$usernameRegex = "/^[A-Za-z0-9]{1,{$usernameMaxSize}}$/m";
 	$emailRegex = "/^((?!\.)[\w\-_.]*[^.])(@\w+)(\.\w+(\.\w+)?[^.\W])$/im";
-	$passwordRegex = "/^(?=[A-Za-z0-9!-\/:-@]*\d)(?=[A-Za-z0-9!-\/:-@]*[!-\/:-@])(?=[A-Za-z0-9!-\/:-@]*[a-z])(?=[A-Za-z0-9!-\/:-@]*[A-Z])(?=[A-Za-z0-9!-\/:-@]*[a-zA-Z])[A-Za-z0-9!-\/:-@]{{$passwordMinSize},}$/m";
+	$passwordRegex = "/^(?=[A-Za-z0-9!-\/:-@]*\d)(?=[A-Za-z0-9!-\/:-@]*[!-\/:-@])(?=[A-Za-z0-9!-\/:-@]*[a-z])(?=[A-Za-z0-9!-\/:-@]*[A-Z])(?=[A-Za-z0-9!-\/:-@]*[a-zA-Z])[A-Za-z0-9!-\/:-@]{{$passwordMinSize},{$passwordMaxSize}}$/m";
 	if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 		require_once '../utils/dbConnection.php';
 		if (!isset($_POST["username"])) {

@@ -100,6 +100,36 @@
 					</html>
 				"
 			),
+
+			"change_email" => array(
+				"object" => "Camagru : Confirm your new email address",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>Please confirm your new email address by clicking this <a href='{confirm_link}'>link</a>. This link will be valid only {link_duration} minutes</p>
+							</div>
+						</body>
+					</html>
+				"
+			),
+
+			"alert_email_update" => array(
+				"object" => "Camagru : Your email address is being changed",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>We received a request to change the email address associated with your Camagru account to {new_email}. If you made this request, please ignore this email. If you didn't make this request, please contact our support immediately and consider changing your password.</p>
+							</div>
+						</body>
+					</html>
+				"
+			)
 		);
 
 		public static function SendMail( $to, $mail_type, $mail_params) {

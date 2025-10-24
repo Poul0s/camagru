@@ -215,6 +215,9 @@ function fetchJson() {
 				}
 			}
 		})
+		.catch(err => {
+			rej(`Error while fetching api : ${err.toString()}`);
+		})
 	})
 }
 

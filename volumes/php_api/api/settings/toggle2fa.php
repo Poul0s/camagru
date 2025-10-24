@@ -51,6 +51,7 @@
 	
 			$strong_result = true;
 			$recuperation_codes = [];
+			$conn->begin_transaction();
 			$stmt = $conn->prepare("INSERT INTO 2fa_recup_code (userId, code) VALUES (?, ?);");
 			for ($i = 0; $i < 10; $i++) {
 				$code = null;
@@ -68,14 +69,17 @@
 			$stmt->bind_param("si", $secret, $USERID);
 			$stmt->execute();
 			$stmt->close();
-			echo json_encode(["token" => $secret, "recuperation_codes" => $recuperation_codes]);
-			fastcgi_finish_request();
 			$stmt = $conn->prepare("DELETE FROM sessions WHERE userId = ? AND id != ?;");
 			$stmt->bind_param('is', $USERID, $_COOKIE['PHPSESSID']);
 			$stmt->execute();
 			$stmt->close();
+			$conn->commit();
+			$conn->close();
+			echo json_encode(["token" => $secret, "recuperation_codes" => $recuperation_codes]);
 		} catch (mysqli_sql_exception $e) {
 			error_log($e);
+			if ($conn->in_transaction())
+				$conn->rollback();
 			die_error(500);
 		}
 	} else {
@@ -89,6 +93,7 @@
 			$success = checkUserTotpCode($USERID, $data['token'], $CODE_ERR);
 			
 			if ($success) {
+				$conn->begin_transaction();
 				$stmt = $conn->prepare("UPDATE users SET 2fa_token = NULL WHERE id = ?;");
 				$stmt->bind_param("i", $USERID);
 				$stmt->execute();
@@ -97,6 +102,7 @@
 				$stmt->bind_param("i", $USERID);
 				$stmt->execute();
 				$stmt->close();
+				$conn->commit();
 				$conn->close();
 				echo json_encode(["success" => true]);
 			} else {
@@ -105,6 +111,8 @@
 			}
 		} catch (mysqli_sql_exception $e) {
 			error_log($e);
+			if ($conn->in_transaction())
+				$conn->rollback();
 			die_error(500);
 		}
 	}
