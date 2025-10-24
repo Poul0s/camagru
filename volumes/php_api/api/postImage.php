@@ -19,6 +19,9 @@
 		|| !isset($data['description']) || !is_string($data['description']))
 		die_error(400);
 
+	if (strlen($data['description']) > getenv('COMMENT_MAX_SIZE'))
+		die_error(400, ["message" => "Description too long"]);
+
 	include '../utils/imagecreatefromdataurl.php';
 	
 

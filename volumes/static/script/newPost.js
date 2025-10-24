@@ -18,10 +18,10 @@ function imageLoaded(imported=false) {
 		postImagePic.classList.add("coverImg");
 	}
 	let confirmBtn = document.getElementById("completeImage");
-	let description = document.getElementById("imageDescription").innerText;
-
+	
 	confirmBtn.removeAttribute("disabled");
 	confirmBtn.onclick = async () => {
+		let description = document.getElementById("imageDescription").value || "";
 		let data = {}
 		if (currentBackgroundFilter)
 			data.background = currentBackgroundFilter.dataset.imgId;

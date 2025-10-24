@@ -271,6 +271,24 @@ class PostPopup extends Popup {
 			let image = this.popup.querySelector(".postPopup-postImage");
 			image.src = "/posts_picture/" + data.imagePath
 
+			let description = this.popup.querySelector(".postPopup-postDescription");
+			description.classList.remove("expanded");
+			let expanded = false;
+			data.description = data.description || "";
+			let descriptionNoNl = data.description.replace(/\n/g, " ");
+			description.innerText = descriptionNoNl;
+			description.onclick = () => {
+				expanded = !expanded;
+				if (expanded) {
+					description.classList.add("expanded");
+					description.innerText = data.description;
+					description.scrollTop = 0;
+				} else {
+					description.classList.remove("expanded");
+					description.innerText = descriptionNoNl;
+				}
+			}
+
 			// post actions
 			let likeBtn = this.popup.querySelector(".postPopup-like");
 			likeBtn.onclick = (event) => {
