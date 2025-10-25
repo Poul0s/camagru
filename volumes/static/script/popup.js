@@ -69,26 +69,7 @@ class FloatingList extends loadPageOnScrollHandler {
 
 	LoadNewElement(data) {
 		let element = this.loadNewElement(data);
-		if (this.search !== ""
-			&& (element.dataset.searchVal == null || element.dataset.searchVal.search(this.search)) == -1)
-			element.style.display = "none"; // todo : temp method, search can find value after multiple load scroll due to bad sql request
-
 		this.floatingListElems.insertBefore(element, this.floatingListLoading);
-	}
-
-	onSearchType = () => {
-		this.search = this.floatingListSearch.value;
-		for (let child=this.floatingListElems.firstElementChild; child!==null; child=child.nextElementSibling) {
-			if (child === this.floatingListLoading)
-				continue;
-			if (this.search !== ""
-				&& (child.dataset.searchVal == null || child.dataset.searchVal.search(this.search)) == -1) {
-				child.style.display = "none";
-			} else {
-				child.style.removeProperty("display");
-			}
-		}
-		this.refreshEvents();
 	}
 
 	clearElems() {
@@ -101,14 +82,40 @@ class FloatingList extends loadPageOnScrollHandler {
 		this.removeEvents();
 	}
 
+	submitSearch() {
+		if (this.floatingListSearch.value != this.search) {
+			this.search = this.floatingListSearch.value;
+			let url = new URL(this.apiPath, window.location.origin);
+			if (this.search !== "")
+				url.searchParams.set('search', this.search);
+			else
+				url.searchParams.delete('search');
+			this.setApiPath(url);
+			this.clearLoadedIds();
+			this.clearElems();
+			this.loadPage(true);
+		}
+	}
+
+
+	searchKeyup = (event) => {
+		if (event.key == "Enter")
+			this.submitSearch();
+	}
+	onSearchType = () => {
+		this.submitSearch();
+	}
+
 	removeEvents() {
-		this.floatingListSearch.removeEventListener("input", this.onSearchType);
+		this.floatingListSearch.removeEventListener("keyup", this.searchKeyup);
+		this.floatingListSearch.removeEventListener("search", this.onSearchType);
 		super.removeEvents();
 	}
 
 	refreshEvents() {
 		super.refreshEvents();
-		this.floatingListSearch.addEventListener("input", this.onSearchType);
+		this.floatingListSearch.addEventListener("keyup", this.searchKeyup);
+		this.floatingListSearch.addEventListener("search", this.onSearchType);
 	}
 }
 
@@ -239,8 +246,6 @@ class PostPopup extends Popup {
 		super("postPopup");
 		this.toggleLoading(true);
 
-		// todo add popup loading gif system
-
 		fetchJson(`/api/gallery/postDetail?postId=${postId}`)
 		.then(data => {
 			this.toggleLoading(false);
@@ -281,8 +286,7 @@ class PostPopup extends Popup {
 							})
 						})
 						.then(() => {
-							// refresh window
-							// location.reload();
+							location.reload();
 						})
 						.catch(error => {
 							if (typeof(error) == "object" && error.message != undefined)
@@ -430,7 +434,6 @@ class PostPopup extends Popup {
 						})
 					})
 					.then(data => {
-						// todo add comment id on blacklist
 						addCommentElem({
 							id: data.commentId,
 							authorId: current_userid,

@@ -29,7 +29,6 @@
 		$offset = $page * $page_size;
 		$stmt->bind_param("sisii", $username, $USERID, $username, $page_size, $offset);
 		$stmt->execute();
-		# todo order also by already following and common follow
 		$result = $stmt->get_result();
 		echo json_encode($result->fetch_all(MYSQLI_ASSOC));
 		$stmt->close();

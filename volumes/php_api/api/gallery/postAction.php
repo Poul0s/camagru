@@ -71,9 +71,12 @@
 		$stmt = $conn->prepare($query);
 		$stmt->bind_param("ii", $USERID, $data["postId"]);
 		$stmt->execute();
+		if ($stmt->affected_rows < 1) {
+			$stmt->close();
+			die_error(404, ["message" => "Post not found"]);
+		}
 		$stmt->close();
-		echo json_encode(["success" => true, "qr" => $query]);
-		// todo check on a deleted post
+		echo json_encode(["success" => true]);
 	}
 
 	function AddPostComment($data) {
@@ -88,7 +91,7 @@
 		fastcgi_finish_request(); // release client
 		
 		try {
-			$stmt = $conn->prepare("SELECT post.authorId, users.username, users.email, users.allow_comment_email FROM post JOIN users ON users.id = post.authorId WHERE post.id = ?;"); // todo get also preference 'notify'
+			$stmt = $conn->prepare("SELECT post.authorId, users.username, users.email, users.allow_comment_email FROM post JOIN users ON users.id = post.authorId WHERE post.id = ?;");
 			$stmt->bind_param('i', $data['postId']);
 			$stmt->execute();
 			$result = $stmt->get_result();

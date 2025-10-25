@@ -4,7 +4,6 @@ let msgTarget = params.get('userId');
 let convListContainer = document.getElementById("conversation-list");
 let convListContainerLoadingGif = document.getElementById("loadingConversationsGif");
 
-let convListLoaded = []
 let convListScrollWatcher = null;
 function getConvListElemId(elem) {
 	return elem.convId;
@@ -33,7 +32,12 @@ function addConversationListElem(data) {
 }
 
 let msgListScrollWatcher = null;
+let setMaxMsgId = false;
 function getConvMsgId(elem) {
+	if (setMaxMsgId) {
+		msgListScrollWatcher.setApiPath(msgListScrollWatcher.getApiPath() + `&maxMsgId=${elem.id}`);
+		setMaxMsgId = false;
+	}
 	return elem.id;
 }
 
@@ -79,10 +83,13 @@ function setupMsgListScrollWatcher(convData) {
 	let apiPath = `/api/messages/get_messages?convId=${convData.convId}`;
 	let convMessages = document.getElementById("conversation-msgs");
 	if (msgListScrollWatcher == null) {
-		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId).start();
+		msgListScrollWatcher = new loadPageOnScrollHandler(convMessages, apiPath, addConversationMsgElem, true, getConvMsgId)
+		setMaxMsgId = true;
+		msgListScrollWatcher.start();
 	} else {
 		clearConversationMessages();
 		msgListScrollWatcher.setApiPath(apiPath);
+		setMaxMsgId = true;
 		msgListScrollWatcher.loadPage();
 	}
 }
@@ -117,7 +124,6 @@ function setCurrentConversation(convData) {
 			try {
 				let targetId = convData.members.filter(member => member.userId != current_userid)[0].userId
 				let data = await fetchJson("/api/messages/create_conversation?userId=" + targetId)
-				convListLoaded.push(data.id)
 				convData.convId = data.id;
 				setupMsgListScrollWatcher(convData);
 			} catch (e) {
@@ -145,7 +151,6 @@ function setCurrentConversation(convData) {
 				})
 			})
 			.then(data => {
-				// todo add msg id on blacklist
 				if (msgListScrollWatcher)
 					msgListScrollWatcher.addLoadedElementId(data.id);
 			})

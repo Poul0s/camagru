@@ -20,15 +20,20 @@
 				JOIN conversation_member member
 				ON member.convId = msg.convId
 				WHERE msg.convId = ?
-				AND member.userId = msg.authorId
+				AND member.userId = msg.authorId" 
+				. (isset($_GET['maxMsgId']) && ctype_digit($_GET['maxMsgId']) ? " AND msg.id < ?" : "") . "
 				GROUP BY msg.id
 				ORDER BY msg.id DESC
 				LIMIT ? OFFSET ?;");
 		$offset = $page * $page_size;
-		$stmt->bind_param("iii", $convId, $page_size, $offset);
+		if (isset($_GET['maxMsgId']) && ctype_digit($_GET['maxMsgId'])) {
+			$maxMsgId = intval($_GET['maxMsgId']);
+			$stmt->bind_param("iiii", $convId, $maxMsgId, $page_size, $offset);
+		} else {
+			$stmt->bind_param("iii", $convId, $page_size, $offset);
+		}
 		$stmt->execute();
 		$result = $stmt->get_result();
-		# todo set last msg read
 		echo json_encode($result->fetch_all(MYSQLI_ASSOC));
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {

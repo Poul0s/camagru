@@ -1,3 +1,7 @@
+.fitPageContainer {
+	overflow: hidden;
+}
+
 #conversation-list {
 	width: 25%;
 	overflow-y: auto;
@@ -53,7 +57,6 @@
 #conversation {
 	width: 75%;
 	visibility: hidden;
-	/* todo better border */
 }
 
 #conversation-header {
@@ -78,6 +81,12 @@
 	margin-top: auto;
 	margin-bottom: auto;
 	margin-left: 1%;
+}
+
+@media screen and (max-height: 300px) {
+	#msg-cH-usernames {
+		font-size: 5vh;
+	}
 }
 
 #conversation-msgs {

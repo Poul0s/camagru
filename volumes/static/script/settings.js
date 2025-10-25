@@ -432,5 +432,3 @@ for (let Btn of settingsBtns) {
 	Btn.addEventListener("click", settingsBtn);
 }
 
-
-// todo load settings

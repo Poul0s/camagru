@@ -65,7 +65,7 @@ function loadProfilContent(userData) {
 		}
 
 		if (postId)
-			new PostPopup(postId);
+			new PostPopup(parseInt(postId));
 
 		let galleryScrollWatcher = new loadPageOnScrollHandler(fitPageContainer, '/api/gallery/user?user_id=' + user_id, addPictureElem, false, addPictureElemId)
 		galleryScrollWatcher.start();

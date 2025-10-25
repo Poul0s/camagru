@@ -30,7 +30,7 @@
 			]);
 		} else {
 			$stmt->close();
-			die_error(404, ["message" => "User not found"]); // todo check result correctly
+			die_error(404, ["message" => "User not found"]);
 		}
 	} catch (mysqli_sql_exception $e) {
 		die_error(500);

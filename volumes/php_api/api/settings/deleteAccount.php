@@ -36,7 +36,6 @@
 		if ($success) {
 			$username = $row[0];
 			$email = $row[1];
-			// todo send mail
 			require '../../utils/send_mail.php';
 			require '../../utils/jwt.php';
 			// {username}, {confirm_link}

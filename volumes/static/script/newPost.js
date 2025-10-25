@@ -106,7 +106,6 @@ function enableFilterSelection() {
 
 	let filtersDOMElem = document.getElementsByClassName("filterPicture");
 	for (let filterDOMElem of filtersDOMElem) {
-		// TODO check drag on mobile (if not working maybe add a dbl clicking functionnality)
 		filterDOMElem.addEventListener("click", filterDomElemOnClick);
 		filterDOMElem.addEventListener("dragstart", filterDomElemOnDrag);
 	}

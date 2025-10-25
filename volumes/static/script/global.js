@@ -73,6 +73,10 @@ class loadPageOnScrollHandler {
 		this.apiPath = newPath;
 	}
 
+	getApiPath() {
+		return this.apiPath;
+	}
+
 	start() {
 		this.loadPage(true);
 		return this;

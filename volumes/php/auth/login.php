@@ -29,7 +29,6 @@
 			$row = $res->fetch_row();
 			if ($row[4] == "1") {
 				$PASSWORD_ERR = "Invalid username or password";
-				// todo reactivation page
 			} else {
 				if ($row[3] != null) {
 					$_SESSION["WAIT_TOTP_USERNAME"] = $row[1];

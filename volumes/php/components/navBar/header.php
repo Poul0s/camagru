@@ -49,12 +49,22 @@
 		searchBarToggle = !searchBarToggle;
 		searchBar.dataset.show = searchBarToggle ? "on" : "off";
 	}
+	function submitSearch() {
+		let query = searchInput.value.urlify();
+		window.location = "/search.php?q=" + query;
+	}
+
 	searchInput.addEventListener("keyup", event => {
 		if (event.key == "Enter" && searchInput.value != "") {
-			let query = searchInput.value.urlify();
-			window.location = "/search.php?q=" + query;
+			submitSearch();
 		}
 	})
+	searchInput.addEventListener("search", event => {
+		if (searchInput.value != "") {
+			submitSearch();
+		}
+	})
+
 	if (window.location.pathname === "/search.php") {
 		let params = new URLSearchParams(document.location.search);
 		let search = params.get('q') || "";
