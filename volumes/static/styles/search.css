@@ -87,3 +87,9 @@
 .uSL-btn:active {
 	color: #28658b;
 }
+
+@media screen and (max-height: 300px) {
+	.uSL-username, .uSL-btn {
+		font-size: 5vh;
+	}
+}

@@ -144,6 +144,10 @@
 	margin-bottom: auto;
 }
 
+#settings-btn-container svg {
+	display: block;
+}
+
 #settings-btn {
 	width: 5vh;
 	height: 5vh;
@@ -173,6 +177,7 @@
 	width: 6vh;
 	border-radius: 50%;
 	cursor: pointer;
+	display: block;
 }
 
 #profileBtn:hover {
