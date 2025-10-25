@@ -130,7 +130,6 @@
 			}
 
 		} catch (mysqli_sql_exception $e) {
-			fwrite(STDOUT, "Failed to load inputs: " . $e->getMessage() . "\n");
 		}
 
 	}

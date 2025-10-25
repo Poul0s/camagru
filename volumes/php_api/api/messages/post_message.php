@@ -63,7 +63,7 @@
 
 			$socket = stream_socket_client("tcp://websocket:8081", $errno, $errstr, 5);
 			if (!$socket) {
-				fwrite(STDOUT, "Failed to connect to WebSocket: $errstr ($errno)\n");
+				error_log("Failed to connect to WebSocket: $errstr ($errno)\n");
 			} else {
 				$msg = json_encode($data);
 				$length = strlen($msg);
