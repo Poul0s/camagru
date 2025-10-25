@@ -20,7 +20,7 @@
 					<label id="postImage-importPicBtn" for="postImage-importPicInput">Click to import image</label>
 					<input type="file" id="postImage-importPicInput" accept="image/png, image/jpeg" />
 				</div>
-				<button id="postImage-takePic"></button>
+				<button id="postImage-takePic" disabled></button>
 			</div>
 			<div id="addFilter">
 				<?php

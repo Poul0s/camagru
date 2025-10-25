@@ -6,11 +6,13 @@ const postImagePicLoader = document.getElementById("postImage-picLoader");
 const postImageImportPic = document.getElementById("postImage-importPic");
 let currentBackgroundFilter = null;
 let addedFilters = []
+let loaded = false;
 
 const width = postImage.clientWidth;
 const height = postImage.clientHeight;
 
 function imageLoaded(imported=false) {
+	loaded = true;
 	postImageVideo.style.display = "none";
 	postImageTakePic.style.display = "none";
 	postImagePic.style.display = "block";
@@ -19,7 +21,8 @@ function imageLoaded(imported=false) {
 	}
 	let confirmBtn = document.getElementById("completeImage");
 	
-	confirmBtn.removeAttribute("disabled");
+	if (currentBackgroundFilter != null)
+		confirmBtn.removeAttribute("disabled");
 	confirmBtn.onclick = async () => {
 		let description = document.getElementById("imageDescription").value || "";
 		let data = {}
@@ -75,9 +78,17 @@ function enableFilterSelection() {
 			this.dataset.active = "0";
 			filtersDropBox.style.backgroundImage = "";
 			currentBackgroundFilter = null;
+			document.getElementById("postImage-takePic").setAttribute("disabled", "");
+			if (loaded)
+				document.getElementById("completeImage").setAttribute("disabled", "");
 		} else {
 			if (currentBackgroundFilter !== null)
 				currentBackgroundFilter.dataset.active = "0";
+			else {
+				document.getElementById("postImage-takePic").removeAttribute("disabled");
+				if (loaded)
+					document.getElementById("completeImage").removeAttribute("disabled");
+			}
 			currentBackgroundFilter = this;
 			this.dataset.active = "1";
 			filtersDropBox.style.backgroundImage = `url('${this.src}')`;
