@@ -93,7 +93,7 @@ function postCommentBtnHandler(e) {
 	new PostPopup(parseInt(id));
 }
 
-function loadNextPosts() {
+function loadNextPosts(firstLoad = false) {
 	if (loading)
 		return;
 	loading = true;
@@ -135,6 +135,9 @@ function loadNextPosts() {
 				unseenPostsArray.push(postElem);
 				postContainer.insertBefore(postElem, loadingGif);
 			});
+			if (firstLoad && unseenPostsArray.length > 0) {
+				scrollHandler();
+			}
 		}
 	})
 	.catch(err => {
@@ -161,8 +164,14 @@ function scrollHandler() {
 			let postImage = post.querySelector(".post-image");
 			if (postImage) {
 				let rect = postImage.getBoundingClientRect();
+				let imageHeight = rect.height;
 				
-				if (rect.top >= containerRect.top && rect.bottom <= containerRect.bottom) {
+				let visibleTop = Math.max(rect.top, containerRect.top);
+				let visibleBottom = Math.min(rect.bottom, containerRect.bottom);
+				let visibleHeight = Math.max(0, visibleBottom - visibleTop);
+				let visiblePercentage = (visibleHeight / imageHeight) * 100;
+				
+				if (visiblePercentage >= 90) {
 					unseenPostsArray.splice(i, 1);
 
 					fetchJson(`/api/gallery/postAction`, {
@@ -199,7 +208,7 @@ async function loadPostsSuggestions() {
 	loadingGif = document.querySelector(".post-loading");
 	postContainer = document.getElementById("posts");
 	scrollableContainer = window.innerWidth <= 660 ? window : document.querySelector(".fitPageContainer");
-	loadNextPosts();
+	loadNextPosts(true);
 	window.addEventListener("resize", () => {
 		let newScrollableContainer = null;
 		if (window.innerWidth <= 660)
