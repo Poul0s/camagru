@@ -1,13 +1,159 @@
+.fitPageContainer {
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
 #posts {
-	width: 26.1197916667vw;
-	height: 100%;
+	width: max(30vw, 400px);
+	height: fit-content;
 	margin-left: auto;
 	margin-right: auto;
 	overflow-y: auto;
 }
 
+.post {
+	width: 100%;
+	margin-top: 2vh;
+	border: 1px solid #CCCCCC;
+}
+
+.post:last-child {
+	margin-bottom: 2vh;
+}
+
+.post-header {
+	width: 100%;
+	height: 5vh;
+	border-bottom: 1px solid #CCCCCC;
+	background-color: #B3B3B3;
+}
+
+.post-userinfo {
+	display: flex;
+	flex-direction: row;
+	overflow: hidden;
+	height: 100%;
+	max-width: 100%;
+}
+
+.post-pp {
+	height: 80%;
+	width: auto;
+	aspect-ratio: 1 / 1;
+	border-radius: 50%;
+	margin-left: 2%;
+	margin-top: auto;
+	margin-bottom: auto;
+	flex-shrink: 0;
+}
+
+.post-username {
+	margin-left: 2%;
+	margin-right: 1%;
+	margin-top: auto;
+	margin-bottom: auto;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+	color: #F0F0F0;
+}
+
+.post-userinfo:hover .post-pp {
+	filter: brightness(0.7);
+}
+
+.post-userinfo:hover .post-username {
+	color: #D0D0D0;
+}
+
+.post-userinfo:active .post-pp {
+	filter: brightness(0.5);
+}
+
+.post-userinfo:active .post-username {
+	color: #C0C0C0;
+}
+
+.post-image {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	display: block;
+}
+
+.post-actions {
+	width: calc(100% - 2%);
+	height: 5vh;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding-left: 1%;
+	padding-right: 1%;
+	border-top: 1px solid #CCCCCC;
+	border-bottom: 1px solid #CCCCCC;
+	background-color: #B3B3B3;
+}
+
+.postActions-btn {
+	width: auto;
+	height: 80%;
+	cursor: pointer;
+	flex-shrink: 0;
+
+}
+
+.postActions-counter {
+	margin-right: 2%;
+}
+
+.postActions-counter:last-child {
+	margin-right: 0;
+}
+
+.postActions-like path {
+	fill: transparent;
+	stroke: #000000;
+	stroke-width: 1px;
+}
+
+.postActions-like[data-like="1"] path {
+	fill: rgb(230, 38, 80);
+	stroke-width: 0;
+}
+
+.postActions-like:hover path {
+	fill: rgba(230, 38, 80, 0.4);
+}
+
+.postActions-comments {
+	margin-right: 2px;
+}
+
+.postActions-comments:hover path {
+	fill: rgba(0, 0, 0, 0.6);
+}
+
+.postActions-comments:active path {
+	fill: rgba(0, 0, 0, 0.4);
+}
+
+.post-description {
+	display: block;
+	width: calc(100% - 4%);
+	padding: 1% 2%;
+	background-color: #cfcfcf;
+	color: #000000;
+	font-size: 0.9em;
+
+	white-space: normal;
+	word-wrap: break-word;
+}
+
+
+
+
 #friendSuggestionsBox {
-	width: 15.5729166667vw;
+	width: max(15.5729166667vw, 200px);
 	height: 90%;
 	margin-left: 0;
 	margin-right: 1vw;
@@ -16,6 +162,8 @@
 	background-color: #B3B3B3;
 	display: flex;
 	flex-direction: column;
+	position: sticky;
+	top: 5%;
 }
 
 .fsb-title {
@@ -117,4 +265,73 @@
 
 .fsb-list-followBtn:hover {
 	color: #2979AB;
+}
+
+@media (max-width: 660px) {
+	.fitPageContainer {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+	}
+
+	#friendSuggestionsBox {
+		width: 90vw;
+		height: auto;
+		margin: 2vh auto 1vh auto;
+		position: static;
+		order: -1;
+		overflow: hidden;
+	}
+
+	.fsb-title {
+		display: none;
+	}
+
+	#fsb-list {
+		display: flex;
+		flex-direction: row;
+		overflow-x: auto;
+		overflow-y: hidden;
+		padding-left: 0.5vw;
+		padding-right: 0.5vw;
+	}
+
+	.fsb-list-elem {
+		flex-direction: column;
+		width: auto;
+		height: auto;
+		margin-right: 2vw;
+		flex-shrink: 0;
+	}
+
+	.fsb-list-infoContainer {
+		flex-direction: column;
+		width: auto;
+		height: auto;
+		align-items: center;
+	}
+
+	.fsb-list-pp {
+		margin: 0;
+		width: 60px;
+		height: 60px;
+	}
+
+	.fsb-list-username {
+		margin: 0.5vh 0 0 0;
+		text-align: center;
+		max-width: 100px;
+		font-size: 0.8em;
+	}
+
+	.fsb-list-followBtn {
+		margin: 0.5vh 0 0 0;
+		text-align: center;
+	}
+
+	#posts {
+		width: 90vw;
+		margin: 0 auto;
+		height: fit-content;
+	}
 }
