@@ -256,7 +256,7 @@ class PostPopup extends Popup {
 			authorPP.href = "/profil.php?username=" + data.authorUsername;
 
 			let authorUsername = this.popup.querySelector(".postPopup-authorUsername");
-			authorUsername.innerText = data.authorUsername;
+			authorUsername.innerText =  data.authorDisabled ? "deleted_" + data.authorId : data.authorUsername;
 			authorUsername.href = "/profil.php?username=" + data.authorUsername;
 
 			let followBtn = this.popup.querySelector(".postPopup-followAuthor");
@@ -364,14 +364,21 @@ class PostPopup extends Popup {
 				return data.id;
 			}
 
+			function commentOpenProfil() {
+				window.location.href = "/profil.php?username=" + this.closest(".postPopup-cL-comment").dataset.authorUsername;
+
+			}
+
 			let loadingGif = this.popup.querySelector(".postPopup-cL-loadingGif");
 			function addCommentElem(data) {
 				let commentElem = document.createElement("div");
 				commentElem.classList.add("postPopup-cL-comment");
+				commentElem.dataset.authorUsername = data.authorUsername;
 
 				let authorPP = document.createElement("img");
 				authorPP.classList.add("postPopup-cL-pp");
 				authorPP.src = "/profile_picture/" + data.authorId + ".png";
+				authorPP.onclick = commentOpenProfil;
 				commentElem.appendChild(authorPP);
 
 				let contentDiv = document.createElement("div");
@@ -380,7 +387,8 @@ class PostPopup extends Popup {
 
 				let username = document.createElement("span");
 				username.classList.add("postPopup-cL-username", "text-ellipsis");
-				username.innerText = data.authorUsername;
+				username.innerText = data.authorDisabled ? "deleted_" + data.authorId : data.authorUsername;
+				username.onclick = commentOpenProfil;
 				contentDiv.appendChild(username);
 
 				let text = document.createElement("p");

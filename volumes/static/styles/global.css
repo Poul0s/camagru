@@ -447,6 +447,16 @@ html, body {
 	float: left;
 }
 
+.postPopup-cL-pp:hover {
+	filter: brightness(0.7);
+	cursor: pointer;
+}
+
+.postPopup-cL-pp:active {
+	filter: brightness(0.5);
+	cursor: pointer;
+}
+
 .postPopup-cL-content {
 	max-width: calc(100% - 6vh - 10px);
 	margin-left: calc(4vh + 10px);
@@ -456,6 +466,16 @@ html, body {
 	font-weight: bold;
 	display: inline-block;
 	width: 100%;
+}
+
+.postPopup-cL-username:hover {
+	opacity: 0.7;
+	cursor: pointer;
+}
+
+.postPopup-cL-username:active {
+	opacity: 0.5;
+	cursor: pointer;
 }
 
 .postPopup-cL-text {

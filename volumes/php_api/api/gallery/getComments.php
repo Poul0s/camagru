@@ -15,7 +15,8 @@
 		$stmt = $conn->prepare("SELECT comment.id AS id,
 				comment.authorId AS authorId,
 				comment.content AS content,
-				user.username AS authorUsername
+				user.username AS authorUsername,
+				user.remove_at IS NOT NULL AS authorDisabled
 				FROM post_comment comment
 				JOIN users user
 				ON user.id = comment.authorId

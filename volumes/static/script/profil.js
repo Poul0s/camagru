@@ -93,7 +93,6 @@ fetchJson('/api/users/user?username=' + username)
 function profilFollowNewElement(data) {
 	let elem = document.createElement("div");
 	elem.classList.add("prh-follow-elem");
-	elem.dataset.searchVal = data.disabled ? `deleted_${data.id}` : data.username;
 	elem.dataset.userId = data.id;
 
 	let infoContainer = document.createElement("div");
@@ -107,7 +106,7 @@ function profilFollowNewElement(data) {
 	
 	
 	let userElem = document.createElement("a");
-	userElem.innerText = data.username;
+	userElem.innerText = data.disabled ? "deleted_" + data.id : data.username;
 	userElem.classList.add("prh-follow-elem-username");
 	infoContainer.appendChild(userElem);
 	userElem.href = "/profil.php?username=" + data.username;

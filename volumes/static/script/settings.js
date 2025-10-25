@@ -236,10 +236,8 @@ const buttonTriggers = {
 				.then(data => {
 					if (data.success) {
 						if (data.mailSent) {
-							addPopupNotification("Account deletion scheduled. Your account and all personal data will be permanently erased in 30 days.", 1);
-							setTimeout(() => {
-								window.location.href = "/auth/logout.php";
-							}, 3000);
+							addPopupNotification("Account deletion scheduled. Your account and all personal data will be permanently erased in 30 days.", 1, true);
+							window.location.href = "/auth/logout.php";
 						} else {
 							// mail not sent but deletion scheduled, set link in popup
 							addPopupNotification("Account deletion scheduled. However, we were unable to send the confirmation email. Please use the link in the popup below to cancel the deletion if needed.");

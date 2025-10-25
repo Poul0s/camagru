@@ -15,7 +15,8 @@
 									post.authorId AS authorId,
 									post.description AS description,
 									users.username AS authorUsername,
-									(SELECT COUNT(1) FROM post_like WHERE postId = post.id) AS nbLikes";
+									(SELECT COUNT(1) FROM post_like WHERE postId = post.id) AS nbLikes,
+									users.remove_at IS NOT NULL AS authorDisabled";
 		if (isset($USERID)) {
 			$query .= ", EXISTS(SELECT 1 FROM relationship WHERE userId = ? AND targetId = users.id AND state = 0) AS followingAuthor";
 			$query .= ", EXISTS(SELECT 1 FROM post_like WHERE userId = ? AND postId = post.id) AS liked";
