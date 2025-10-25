@@ -53,6 +53,8 @@
 			echo "Post image " . $path . " removed.\n";
 		}
 
+		echo unlink("/media/user-content/profile_picture/" . $userId . ".png") ? "Profile picture for user " . $userId . " removed.\n" : "No profile picture for user " . $userId . ".\n";
+
 		$stmt = $conn->prepare("DELETE FROM users WHERE id = ?;");
 		$stmt->bind_param("i", $userId);
 		$stmt->execute();

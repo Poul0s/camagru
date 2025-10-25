@@ -10,10 +10,6 @@ up:
 	mkdir -p ./volumes/mariadb
 	mkdir -p ./volumes/user_content/posts_picture
 	mkdir -p ./volumes/user_content/profile_picture
-	chgrp ${USER_CONTENT_GROUP} ./volumes/user_content/posts_picture
-	chmod g+w volumes/user_content/posts_picture
-	chgrp ${USER_CONTENT_GROUP} ./volumes/user_content/profile_picture
-	chmod g+w volumes/user_content/profile_picture
 	docker compose up -d
 
 down:
