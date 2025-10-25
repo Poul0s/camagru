@@ -273,6 +273,9 @@ const buttonTriggers = {
 	"stg-set-post-notif": function (toggle) {
 		SetNotification("post", toggle);
 	},
+	"stg-set-newfollower-notif": function (toggle) {
+		SetNotification("newfollower", toggle);
+	},
 
 	"stg-download-user-info": function () {
 		fetchJson("/api/settings/DownloadInformations")

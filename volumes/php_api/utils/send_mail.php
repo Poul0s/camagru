@@ -129,7 +129,22 @@
 						</body>
 					</html>
 				"
-			)
+			),
+
+			"new_follower_notification" => array(
+				"object" => "Camagru : You have a new follower",
+				"body" => "
+					<html>
+						<body>
+							<div>
+								<h1 style='text-align: center;'>Hi {username}</h1>
+								</br>
+								<p>{follower_username} has started following you. Check out their profile <a href='{follower_profile_link}'>here</a>.</p>
+							</div>
+						</body>
+					</html>
+				"
+			),
 		);
 
 		public static function SendMail( $to, $mail_type, $mail_params) {

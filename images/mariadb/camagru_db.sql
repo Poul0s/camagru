@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
   remove_at DATETIME DEFAULT NULL,
   allow_comment_email BOOLEAN NOT NULL DEFAULT 1,
   allow_message_email BOOLEAN NOT NULL DEFAULT 1,
-  allow_post_email BOOLEAN NOT NULL DEFAULT 1
+  allow_post_email BOOLEAN NOT NULL DEFAULT 1,
+  allow_newfollower_email BOOLEAN NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

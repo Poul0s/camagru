@@ -28,6 +28,9 @@
 			case 'post':
 				$column = "allow_post_email";
 				break;
+			case 'newfollower':
+				$column = "allow_newfollower_email";
+				break;
 			default:
 				die_error(400);
 		}

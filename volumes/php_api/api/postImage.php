@@ -105,7 +105,7 @@
 		require '../utils/send_mail.php';
 		$mailData = array(
 			"{username}" => "",
-			"{author_username}" => $USERUSERNAME,
+			"{author_username}" => htmlspecialchars($USERUSERNAME),
 			"{post_link}" => 'https://' . $_SERVER['HTTP_HOST'] . '/profil.php?username=' . htmlspecialchars($USERUSERNAME) . '&postId=' . $id
 		);
 

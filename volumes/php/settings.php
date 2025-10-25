@@ -2,7 +2,7 @@
 	include 'utils/checkConnected.php';
 	require_once 'utils/dbConnection.php';
 
-	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed, allow_comment_email, allow_message_email, allow_post_email FROM users WHERE id = ?;");
+	$stmt = $conn->prepare("SELECT 2fa_token, email_confirmed, allow_comment_email, allow_message_email, allow_post_email, allow_newfollower_email FROM users WHERE id = ?;");
 	$stmt->bind_param('i', $_SESSION["userId"]);
 	$stmt->execute();
 	$result = $stmt->get_result();
@@ -19,7 +19,8 @@
 	$AllowCommentNotification = $row[2] ? "1" : "0";
 	$AllowMessageNotification = $row[3] ? "1" : "0";
 	$AllowPostNotification = $row[4] ? "1" : "0";
-	
+	$AllowNewFollowerNotification = $row[5] ? "1" : "0";
+
 	?>
 
 <!DOCTYPE html>
@@ -94,6 +95,12 @@
 							</div>
 							<div class="settings-btn settings-btn-toggle" id="stg-set-post-notif" <?php echo "data-toggle='$AllowPostNotification'"; ?> >
 								<span>New post</span>
+								<div class="settings-toggle-container">
+									<div class="settings-toggle-bullet"></div>
+								</div>
+							</div>
+							<div class="settings-btn settings-btn-toggle" id="stg-set-newfollower-notif" <?php echo "data-toggle='$AllowNewFollowerNotification'"; ?> >
+								<span>New follower</span>
 								<div class="settings-toggle-container">
 									<div class="settings-toggle-bullet"></div>
 								</div>
