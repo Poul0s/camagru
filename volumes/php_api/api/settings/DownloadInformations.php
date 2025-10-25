@@ -237,7 +237,7 @@
 	} catch (mysqli_sql_exception $e) {
 		if ($user_basic_informations !== null) {
 			MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
-				"{username}" => $user_basic_informations['username']
+				"{username}" => htmlspecialchars($user_basic_informations['username'])
 			));
 		}
 		rmdir_recursive($dir);
@@ -248,7 +248,7 @@
 		$fp = fopen($filename, 'w');
 		if ($fp === false) {
 			MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
-				"{username}" => $user_basic_informations['username']
+				"{username}" => htmlspecialchars($user_basic_informations['username'])
 			));
 			rmdir_recursive($dir);
 			die();
@@ -286,12 +286,12 @@
 
 		$zip->close();
 		MailSender::SendMailAttachment($user_basic_informations['email'], "download_information", array(
-			"{username}" => $user_basic_informations['username']
+			"{username}" => htmlspecialchars($user_basic_informations['username'])
 		), $zip_filename);
 		rmdir_recursive($dir);
 	} else {
 		MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
-			"{username}" => $user_basic_informations['username']
+			"{username}" => htmlspecialchars($user_basic_informations['username'])
 		));
 		rmdir_recursive($dir);
 		die();

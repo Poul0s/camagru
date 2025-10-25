@@ -93,9 +93,9 @@
 						require_once '../../utils/send_mail.php';
 						$to = $memberData[1];
 						$mail_data = array(
-							"{username}" => $memberData[3],
-							"{sender_username}" => $authorUsername,
-							"{message_content}" => $data['content']
+							"{username}" => htmlspecialchars($memberData[3]),
+							"{sender_username}" => htmlspecialchars($authorUsername),
+							"{message_content}" => htmlspecialchars($data['content'])
 						);
 						MailSender::SendMail($to, "message_notification", $mail_data);
 					}
