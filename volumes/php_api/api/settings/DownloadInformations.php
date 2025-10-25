@@ -235,7 +235,6 @@
 			sleep(1);
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		if ($user_basic_informations !== null) {
 			MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
 				"{username}" => $user_basic_informations['username']
@@ -248,7 +247,6 @@
 	function write_json($filename, $data) {
 		$fp = fopen($filename, 'w');
 		if ($fp === false) {
-			error_log("Failed to open file for writing: " . $filename);
 			MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
 				"{username}" => $user_basic_informations['username']
 			));
@@ -291,7 +289,6 @@
 		MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
 			"{username}" => $user_basic_informations['username']
 		));
-		error_log("Failed to create zip archive: " . $zip_filename);
 		rmdir_recursive($dir);
 		die();
 	}

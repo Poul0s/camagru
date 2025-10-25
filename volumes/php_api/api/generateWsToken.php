@@ -20,7 +20,7 @@
 
 	$socket = stream_socket_client("tcp://websocket:8081", $errno, $errstr, 5);
 	if (!$socket) {
-		error_log("Erreur connection socket: $errstr ($errno)");
+		echo "Failed to connect to WebSocket: $errstr ($errno)\n";
 		die_error(500);
 	} 
 

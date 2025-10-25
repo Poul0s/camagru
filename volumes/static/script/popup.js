@@ -150,9 +150,8 @@ class InputPopup extends Popup {
 				this.inputElementsContainer.removeChild(loadingGif);
 				this.setupInputs(inputsArray);
 			}).catch(err => {
-				console.error(err);
-				// todo add popup error
 				this.closePopup();
+				addPopupNotification("Failed to load inputs: " + err.message);
 			});
 		} else {
 			this.setupInputs(inputs);
@@ -263,7 +262,39 @@ class PostPopup extends Popup {
 				followBtn.innerText = data.followingAuthor ? followBtnUndoVal : followBtnVal;
 				followBtn.dataset.following = data.followingAuthor ? "1" : "0";
 				followBtn.parentElement.dataset.userId = data.authorId;
-				followBtn.addEventListener("click", followUserButton);
+				followBtn.onclick = followUserButton;
+			}
+
+			if (current_userid != null && data.authorId == current_userid) {
+				let deleteBtn = this.popup.querySelector(".postPopup-delete");
+				deleteBtn.style.display = "block";
+				deleteBtn.onclick = () => {
+					if (window.confirm("Are you sure you want to delete this post? This action cannot be undone.")) {
+						fetchJson(`/api/gallery/postAction`, {
+							method: "POST",
+							headers: {
+								"Content-Type": "application/json"
+							},
+							body: JSON.stringify({
+								"type": "delete",
+								"postId": postId
+							})
+						})
+						.then(() => {
+							// refresh window
+							// location.reload();
+						})
+						.catch(error => {
+							if (typeof(error) == "object" && error.message != undefined)
+								addPopupNotification(`Error: ${error.message}.`);
+							else
+								addPopupNotification(`Error: ${error.toString()}.`);
+						});
+					}
+				};
+			} else {
+				let deleteBtn = this.popup.querySelector(".postPopup-delete");
+				deleteBtn.style.display = "none";
 			}
 
 
@@ -423,7 +454,6 @@ class PostPopup extends Popup {
 				addPopupNotification(`Error: ${error.message}.`);
 			else
 				addPopupNotification(`Error: ${error.toString()}.`);
-			console.error(error);
 			this.closePopup();
 		})
 		this.displayPopup();

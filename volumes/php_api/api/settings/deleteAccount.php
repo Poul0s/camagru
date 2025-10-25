@@ -64,7 +64,6 @@
 			die_error(403, ["message" => "Wrong credential"]);
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		die_error(500);
 	}
 	?>

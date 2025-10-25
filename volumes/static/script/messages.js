@@ -150,7 +150,6 @@ function setCurrentConversation(convData) {
 					msgListScrollWatcher.addLoadedElementId(data.id);
 			})
 			.catch(err => {
-				console.error("Failed to send message", err)
 				if (typeof(err) == "object" && err.message != undefined)
 					addPopupNotification(`Error: ${err.message}.`);
 				else
@@ -243,7 +242,7 @@ function init_websocket() {
 		};
 
 		ws.onerror = function(error) {
-			console.error("WebSocket error: ", error);
+			console.log("WebSocket closed or on failure: ", error);
 		};
 
 		ws.onclose = function() {

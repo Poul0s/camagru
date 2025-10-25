@@ -73,8 +73,7 @@
 
 		echo json_encode(['message' => 'Username changed successfully']);
 	} catch (mysqli_sql_exception $e) {
-		if ($conn->in_transaction)
+		if ($conn->in_transaction())
 			$conn->rollback();
-		error_log($e);
 		die_error(500, ['message' => 'Internal server error']);
 	}

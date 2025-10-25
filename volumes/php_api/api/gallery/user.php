@@ -24,7 +24,6 @@
 		echo json_encode($result->fetch_all(MYSQLI_ASSOC));
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {
-		error_log($e->getMessage());
 		die_error(500);
 	}
 

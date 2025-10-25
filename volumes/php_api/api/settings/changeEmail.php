@@ -53,8 +53,9 @@
 			'{new_email}' => htmlspecialchars($data['newEmail'])
 		);
 		$success = MailSender::SendMail($row[1], 'alert_email_update', $mail_data);
-		if (!$success)
-			error_log("Failed to send alert email update to " . $row[1]);
+		if (!$success) {
+			fwrite(STDOUT, "Failed to send alert email update to " . $row[1] . "\n");
+		}
 			
 		include '../../utils/jwt.php';
 		$tokenData = array(

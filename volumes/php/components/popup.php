@@ -20,7 +20,8 @@
 				<a class="postPopup-authorPP"></a>
 				<a class="postPopup-authorUsername"></a>
 			</div>
-			<span class="postPopup-followAuthor" data-following="0"></span>
+			<span class="postPopup-action postPopup-followAuthor" data-following="0"></span>
+			<span class="postPopup-action postPopup-delete">Delete</span>
 		</div>
 		<div class="popup-sep"></div>
 		<div class="postPopup-content">

@@ -77,7 +77,6 @@
 			$conn->close();
 			echo json_encode(["token" => $secret, "recuperation_codes" => $recuperation_codes]);
 		} catch (mysqli_sql_exception $e) {
-			error_log($e);
 			if ($conn->in_transaction())
 				$conn->rollback();
 			die_error(500);
@@ -110,7 +109,6 @@
 				die_error(403, ["message" => "Wrong credential"]);
 			}
 		} catch (mysqli_sql_exception $e) {
-			error_log($e);
 			if ($conn->in_transaction())
 				$conn->rollback();
 			die_error(500);

@@ -84,7 +84,6 @@ fetchJson('/api/users/user?username=' + username)
 })
 .catch(e => {
 	loadProfilContent(null);
-	console.error(e);
 	if (typeof(e) == "object" && e.message != undefined)
 		addPopupNotification(`Failed to load profil : ${e.message}.`);
 	else

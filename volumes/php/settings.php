@@ -36,7 +36,7 @@
 		<?php include('components/popupNotification.php'); ?>
 		<div class="fitPageContainer">
 			<div id="settings-container">
-				<div class="settings-category">
+				<!-- <div class="settings-category">
 					<div class="settings-btn settings-category-btn"><img class="settings-category-fold-icon" src="/svg/triangle.svg"/><span>Confidentiality</span></div>
 					<div class="settings-category-content-container">
 						<div class="settings-category-content">
@@ -44,7 +44,7 @@
 							<div class="settings-btn"><span>Blocked accounts</span></div>
 						</div>
 					</div>
-				</div>
+				</div> -->
 				<div class="settings-category">
 					<div class="settings-btn settings-category-btn"><img class="settings-category-fold-icon" src="/svg/triangle.svg"/><span>Security</span></div>
 					<div class="settings-category-content-container">

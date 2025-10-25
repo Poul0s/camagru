@@ -38,7 +38,6 @@
 		echo json_encode(["suggestions" => $result->fetch_all(MYSQLI_ASSOC)]);
 		$stmt->close();
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		die_error(500);
 	}
 	?>

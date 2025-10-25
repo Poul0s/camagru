@@ -42,8 +42,6 @@
 		$code = $code % pow(10, 6);
 		$code = str_pad($code, 6, "0", STR_PAD_LEFT);
 
-		error_log($code);
-
 		return $code == $expectedCode;
 	}
 

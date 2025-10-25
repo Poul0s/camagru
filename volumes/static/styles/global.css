@@ -293,8 +293,7 @@ html, body {
 	color: #C0C0C0;
 }
 
-.postPopup-followAuthor {
-	color: #288ECD;
+.postPopup-action {
 	margin-top: auto;
 	margin-bottom: auto;
 	margin-right: 2%;
@@ -304,8 +303,21 @@ html, body {
 	pointer-events: auto;
 }
 
+.postPopup-followAuthor {
+	color: #288ECD;
+}
+
 .postPopup-followAuthor:hover {
 	color: #2979AB;
+}
+
+.postPopup-delete {
+	color: #E62424;
+	display: none;
+}
+
+.postPopup-delete:hover {
+	color: #B71C1C;
 }
 
 .postPopup-content {

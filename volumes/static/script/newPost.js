@@ -208,7 +208,6 @@ navigator.mediaDevices
 				}
 				postImagePic.src = base64;
 			} catch (e) {
-				console.error(e);
 				addPopupNotification(`Unexpected error occurred (${e.toString()}).`)
 			}
 
@@ -236,7 +235,6 @@ navigator.mediaDevices
 			if (input.files && input.files[0])
 				importFile(input.files[0]);
 		}
-		console.error(err);
 	})
 
 

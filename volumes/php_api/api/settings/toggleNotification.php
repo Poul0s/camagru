@@ -38,7 +38,6 @@
 		$stmt->close();
 		echo '{"success":true}';
 	} catch (mysqli_sql_exception $err) {
-		error_log($err);
 		die_error(500);
 	}
 

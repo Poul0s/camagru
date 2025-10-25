@@ -131,7 +131,6 @@ const buttonTriggers = {
 				}
 				ppImg.src = base64;
 			} catch (e) {
-				console.error(e);
 				addPopupNotification(`Unexpected error occurred (${e.toString()}).`)
 			}
 		}

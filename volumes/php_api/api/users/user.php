@@ -33,7 +33,6 @@
 			die_error(404, ["message" => "User not found"]); // todo check result correctly
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		die_error(500);
 	}
 	?>

@@ -15,7 +15,7 @@
 			$conn = new mysqli($db_host, $db_username, $db_password);
 			break;
 		} catch (mysqli_sql_exception $e) {
-			error_log($e);
+			echo "Attempt $nb_attempt: connection to DB failed. Retrying in $delay seconds...\n";
 			sleep($delay);
 		}
 	}

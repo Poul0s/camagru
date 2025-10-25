@@ -66,7 +66,6 @@
 		$conn->close();
 		echo '{"success": true}';
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		if ($conn->in_transaction())
 			$conn->rollback();
 		die_error(500);

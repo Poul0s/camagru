@@ -28,7 +28,6 @@
 			die_error(401);
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		die_error(500);
 	}
 	?>

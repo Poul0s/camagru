@@ -32,7 +32,6 @@
 					addPopupNotification("Successfully changed email address.", 1);
 				}
 			} catch (mysqli_sql_exception $e) {
-				error_log($e);
 				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
 				header($_SERVER['SERVER_PROTOCOL'] . ' 500 Internal server error', true, 500);
 			}

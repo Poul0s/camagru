@@ -90,7 +90,6 @@
 		echo json_encode(["id" => $id]);
 	} catch (mysqli_sql_exception $e) {
 		unlink($path . $filename);
-		error_log($e);
 		die_error(500);
 	}
 
@@ -115,7 +114,7 @@
 			MailSender::SendMail($follower[2], 'new_post_notification', $mailData);
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
+		fwrite(STDOUT, "Failed to notify followers: " . $e->getMessage() . "\n");
 		die();
 	}
 

@@ -59,7 +59,6 @@
 				$stmt->close();
 			} catch (mysqli_sql_exception $e) {
 				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");
-				error_log($e);
 			}
 			redirectNext();
 			die();

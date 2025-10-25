@@ -23,7 +23,6 @@
 			}
 			$stmt->close();
 		} catch (mysqli_sql_exception $e) {
-			error_log($e);
 			die_error(500);
 		}
 	}

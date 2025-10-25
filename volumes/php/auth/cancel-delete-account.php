@@ -49,7 +49,6 @@
 					die();
 				}
 			} catch (mysqli_sql_exception $e) {
-				error_log($e);
 				if ($conn->in_transaction())
 					$conn->rollback();
 				addPopupNotification("An unexpected error occured. Please retry or contact us if the issue persist.");

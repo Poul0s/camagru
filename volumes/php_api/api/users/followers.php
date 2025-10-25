@@ -38,7 +38,6 @@
 		$stmt->close();
 		echo json_encode($result_arr);
 	} catch (mysqli_sql_exception $e) {
-		error_log($e->getMessage());
 		die_error(500);
 	}
 	?>

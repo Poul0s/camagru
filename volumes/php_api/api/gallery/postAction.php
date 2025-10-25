@@ -59,7 +59,6 @@
 				die_error(400, ["message" => "Invalid action"]);
 		}
 	} catch (mysqli_sql_exception $e) {
-		error_log($e);
 		die_error(500, ["message" => "SQL Exception"]);
 	}
 
@@ -131,7 +130,7 @@
 			}
 
 		} catch (mysqli_sql_exception $e) {
-			error_log($e);
+			fwrite(STDOUT, "Failed to load inputs: " . $e->getMessage() . "\n");
 		}
 
 	}
@@ -145,11 +144,11 @@
 		$row = $result->fetch_row();
 		$stmt->close();
 		if (!$row)
-			die_error(404, ["message" => "Post not found."]);
+			die_error(404, ["message" => "Post not found"]);
 		elseif ($row[0] !== $USERID)
-			die_error(403, ["message" => "You're not allowed to delete this post."]);
+			die_error(403, ["message" => "You're not allowed to delete this post"]);
 		else {
-			$stmt = $conn->prepare("DELETE FROM post WHERE postId = ? AND authorId = ?");
+			$stmt = $conn->prepare("DELETE FROM post WHERE id = ? AND authorId = ?");
 			$stmt->bind_param("ii", $data["postId"], $USERID);
 			$stmt->execute();
 			$stmt->close();
