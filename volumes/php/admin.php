@@ -25,7 +25,7 @@
 			<label for="NB_USERS">Number of users</label>
 			<input type="number" id="NB_USERS" name="NB_USERS" min="1" />
 			<label for="NB_POSTS">Number of post maximum</label>
-			<input type="number" id="NB_POSTS" name="NB_POSTS" min="1" />
+			<input type="number" id="NB_POSTS" name="NB_POSTS" min="0" />
 			<button type="submit">Generate users</button>
 		</form>
 
@@ -79,7 +79,7 @@
 								$followers = [];
 								for ($_ = 0; $_ < $nb_followers; $_++) {
 									$follower = null;
-									while ($follower == null || $follower == $value) {
+									while ($follower == null || $follower == $value || in_array($follower, $followers)) {
 										$follower = $users[array_rand($users, 1)];
 									}
 									$followers[] = $follower;

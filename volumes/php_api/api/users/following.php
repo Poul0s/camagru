@@ -20,14 +20,18 @@
 
 
 	try {
-		$stmt = $conn->prepare("SELECT users.id as id, users.username as username, remove_at is not NULL AS disabled
+		$stmt = $conn->prepare("SELECT
+				users.id as id,
+				users.username as username,
+				remove_at is not NULL AS disabled,
+				EXISTS(SELECT 1 FROM relationship r WHERE r.userId = ? AND r.targetId = users.id AND r.state = 0) AS following
 				FROM relationship
 				JOIN users ON users.id = relationship.targetId
 				WHERE relationship.userId = ? AND relationship.state = 0
 				ORDER BY id DESC
 				LIMIT ? OFFSET ?;");
 		$offset = $page * $page_size;
-		$stmt->bind_param('iii', $target, $page_size, $offset);
+		$stmt->bind_param('iiii', $USERID, $target, $page_size, $offset);
 		$stmt->execute();
 		$result = $stmt->get_result();
 		$result_arr = $result->fetch_all(MYSQLI_ASSOC);

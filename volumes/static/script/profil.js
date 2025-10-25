@@ -92,7 +92,6 @@ fetchJson('/api/users/user?username=' + username)
 })
 
 function profilFollowNewElement(data) {
-	// duplicate code of loadFollowSuggestions in index.js... maybe create function in the future
 	let elem = document.createElement("div");
 	elem.classList.add("prh-follow-elem");
 	elem.dataset.searchVal = data.disabled ? `deleted_${data.id}` : data.username;
@@ -118,10 +117,9 @@ function profilFollowNewElement(data) {
 
 	if (data.id !== current_userid) {
 		let followBtn = document.createElement("span");
-		// todo check current follow state when api route updated and set dataset
-		followBtn.innerText = followBtnVal;
+		followBtn.innerText = data.following ? followBtnUndoVal : followBtnVal;
 		followBtn.classList.add("prh-follow-elem-followBtn");
-		followBtn.dataset.following = "0";
+		followBtn.dataset.following = data.following ? "1" : "0";
 		followBtn.addEventListener("click", followUserButton);
 		elem.appendChild(followBtn);
 	}
