@@ -280,6 +280,10 @@
 			}
 		}
 
+		if (file_exists('/media/user-content/profile_picture/' . $USERID . '.png')) {
+			$zip->addFile('/media/user-content/profile_picture/' . $USERID . '.png', 'profile_picture.png');
+		}
+
 		$zip->close();
 		MailSender::SendMailAttachment($user_basic_informations['email'], "download_information", array(
 			"{username}" => $user_basic_informations['username']
