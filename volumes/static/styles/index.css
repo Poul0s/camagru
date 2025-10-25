@@ -17,7 +17,7 @@
 	border: 1px solid #CCCCCC;
 }
 
-.post:last-child {
+.post:last-of-type {
 	margin-bottom: 2vh;
 }
 
@@ -29,6 +29,7 @@
 }
 
 .post-userinfo {
+	text-decoration: none;
 	display: flex;
 	flex-direction: row;
 	overflow: hidden;
@@ -149,6 +150,26 @@
 	word-wrap: break-word;
 }
 
+.post-end {
+	display: block;
+	width: calc(100% - 4%);
+	padding: 1% 2%;
+	color: #404040;
+	font-size: 0.9em;
+	text-align: center;
+}
+
+.post-loading {
+	display: block;
+	width: 25px;
+	height: 25px;
+	margin: 2vh auto;
+	opacity: 0.3;
+}
+
+.post-end.hidden, .post-loading.hidden {
+	display: none;
+}
 
 
 
@@ -294,6 +315,10 @@
 		overflow-y: hidden;
 		padding-left: 0.5vw;
 		padding-right: 0.5vw;
+	}
+
+	#fsb-list:empty {
+		display: none;
 	}
 
 	.fsb-list-elem {

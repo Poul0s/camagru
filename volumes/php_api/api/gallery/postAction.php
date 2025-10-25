@@ -5,6 +5,7 @@
 	/// {'type': 'comment', 'postId': number, 'content', string}
 	/// {'type': 'delete', 'postId': number}
 	/// {'type': 'likeComment', 'postId': number, 'commentId': number, 'toggle': bool}
+	/// {'type': 'seen', 'postId': number}
 
 	require_once '../../utils/die_error.php';
 	
@@ -47,6 +48,12 @@
 					die_error(400, ["message" => "Missing or invalid value 'commentId'"]);
 				else
 					LikePostComment($data);
+				break;
+			case "seen":
+				if (!isset($data["postId"]) || !is_int($data["postId"]))
+					die_error(400, ["message" => "Missing or invalid value 'postId'"]);
+				else
+					PostSeen($data);
 				break;
 			default:
 				die_error(400, ["message" => "Invalid action"]);
@@ -158,6 +165,15 @@
 			$query = "DELETE FROM post_comment_like WHERE userId = ? AND commentId = ?";
 		$stmt = $conn->prepare($query);
 		$stmt->bind_param("ii", $USERID, $data["commentId"]);
+		$stmt->execute();
+		$stmt->close();
+		echo json_encode(["success" => true]);
+	}
+
+	function PostSeen($data) {
+		global $conn, $USERID;
+		$stmt = $conn->prepare("INSERT IGNORE INTO post_view (userId, postId) VALUES (?, ?)");
+		$stmt->bind_param("ii", $USERID, $data["postId"]);
 		$stmt->execute();
 		$stmt->close();
 		echo json_encode(["success" => true]);
