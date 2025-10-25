@@ -64,7 +64,7 @@
 	<body>
 		<?php include('../components/popupNotification.php'); ?>
 		<div id="logo-container" class="container">
-			<a id="logo" href="/"></a>
+			<a id="logo" href=""></a>
 		</div>
 
 		<div id="form-container" class="container">

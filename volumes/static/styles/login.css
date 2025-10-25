@@ -12,13 +12,17 @@
 #logo {
 	width: 23.3vw;
 	height: 25vw;
-	background-color: gray;
 	display: block;
 
 	position: absolute;
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
+	
+	background-image: url("/logo.png");
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
 }
 
 #form-container {

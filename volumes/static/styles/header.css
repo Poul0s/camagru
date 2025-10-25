@@ -24,7 +24,12 @@
 	margin-left: 1%;
 	margin-top: auto;
 	margin-bottom: auto;
-	background-color: #D9D9D9;
+
+	background-image: url("/logo.png");
+	background-size: contain;
+	background-repeat: no-repeat;
+	background-position: center;
+	
 }
 
 #main-header-nav {
