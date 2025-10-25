@@ -319,3 +319,17 @@
 .fitPageContainer[data-loading="1"] #loadingGalleryGif {
     display: block;
 }
+
+@media screen and (max-height: 300px) {
+	.profil-actionButton {
+		font-size: 5vh;
+	}
+
+	.prh-gi-info {
+		font-size: 3vh;
+	}
+
+	#prh-gi-username {
+		font-size: 6vh;
+	}
+}

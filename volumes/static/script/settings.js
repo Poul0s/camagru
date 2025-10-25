@@ -92,6 +92,7 @@ const buttonTriggers = {
 	},
 	"stg-set-pp": function () {
 		let popupCont = document.createElement("div");
+		popupCont.classList.add("set-pp-popup");
 		popupCont.innerHTML = `
 			<span class="popup-title">Profile picture</span>
 			<div class="popup-sep"></div>
