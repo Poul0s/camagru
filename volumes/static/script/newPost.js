@@ -172,6 +172,7 @@ function enableFilterSelection() {
 				elem.classList.add("filterPictureInserted");
 
 				elem.addEventListener("touchstart", filterDomElementOnTouchStart);
+				elem.addEventListener("contextmenu", (e) => e.preventDefault());
 
 				let width = this.clientWidth / filtersDropBox.clientWidth * 100;
 				let height = this.clientHeight / filtersDropBox.clientHeight * 100;
@@ -204,6 +205,7 @@ function enableFilterSelection() {
 		filterDOMElem.addEventListener("click", filterDomElemOnClick);
 		filterDOMElem.addEventListener("dragstart", filterDomElemOnDrag);
 		filterDOMElem.addEventListener("touchstart", filterDomElementOnTouchStart);
+		filterDOMElem.addEventListener("contextmenu", (e) => e.preventDefault());
 	}
 
 	document.addEventListener("dragover", (event) => {
@@ -243,6 +245,7 @@ function enableFilterSelection() {
 				filtersDropBox.appendChild(DOMElem);
 				DOMElem.addEventListener("dragstart", filterDomElemOnDrag);
 				DOMElem.addEventListener("touchstart", filterDomElementOnTouchStart);
+				DOMElem.addEventListener("contextmenu", (e) => e.preventDefault());
 			} else if (currentDragginElement.fromTouchMove && !addedFilters.includes(currentDragginElement.element)) {
 				addedFilters.push(currentDragginElement.element);
 			}
