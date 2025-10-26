@@ -96,7 +96,7 @@
 	fastcgi_finish_request(); // release client
 	// Notify followers
 	try {
-		$stmt = $conn->prepare("SELECT relationship.userId, users.username, users.email FROM relationship JOIN users ON users.id = relationship.userId WHERE relationship.targetId = ? AND relationship.state = 0 AND users.allow_post_email = 1;");
+		$stmt = $conn->prepare("SELECT relationship.userId, users.username, users.email FROM relationship JOIN users ON users.id = relationship.userId WHERE relationship.targetId = ? AND relationship.state = 0 AND users.allow_post_email = 1 AND users.remove_at IS NULL;");
 		$stmt->bind_param("i", $USERID);
 		$stmt->execute();
 		$result = $stmt->get_result();

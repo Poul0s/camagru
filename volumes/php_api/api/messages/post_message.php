@@ -25,7 +25,7 @@
 		$stmt = $conn->prepare("SELECT member.userId, users.email, users.allow_message_email, users.username
 									   FROM conversation_member member
 									   JOIN users ON member.userId = users.id
-									   WHERE convId = ?;");
+									   WHERE convId = ? AND users.remove_at IS NULL;");
 		$stmt->bind_param("i", $data["convId"]);
 		$stmt->execute();
 		

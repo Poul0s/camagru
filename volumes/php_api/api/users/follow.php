@@ -52,7 +52,7 @@
 				fastcgi_finish_request();
 				require_once '../../utils/send_mail.php';
 
-				$stmt = $conn->prepare("SELECT username, email, allow_newfollower_email FROM users WHERE id = ?;");
+				$stmt = $conn->prepare("SELECT username, email FROM users WHERE id = ? AND allow_newfollower_email = 1 AND remove_at IS NULL;");
 				$stmt->bind_param('i', $target);
 				$stmt->execute();
 				$result = $stmt->get_result();
@@ -60,16 +60,13 @@
 					$target_user = $result->fetch_row();
 					$stmt->close();
 
-					if ($target_user[2]) {
+					$mail_params = array(
+						"{username}" => htmlspecialchars($target_user[0]),
+						"{follower_username}" => htmlspecialchars($USERUSERNAME),
+						"{follower_profile_link}" => 'https://' . $_SERVER['HTTP_HOST'] . "/profil.php?username=" . htmlspecialchars($USERUSERNAME)
+					);
 
-						$mail_params = array(
-							"{username}" => htmlspecialchars($target_user[0]),
-							"{follower_username}" => htmlspecialchars($USERUSERNAME),
-							"{follower_profile_link}" => 'https://' . $_SERVER['HTTP_HOST'] . "/profil.php?username=" . htmlspecialchars($USERUSERNAME)
-						);
-
-						MailSender::SendMail($target_user[1], "new_follower_notification", $mail_params);
-					}
+					MailSender::SendMail($target_user[1], "new_follower_notification", $mail_params);
 
 				} else {
 					$stmt->close();

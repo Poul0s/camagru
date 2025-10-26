@@ -80,7 +80,7 @@
 	}
 
 	function AddPostComment($data) {
-		global $conn, $USERID;
+		global $conn, $USERID, $USERUSERNAME;
 		$stmt = $conn->prepare("INSERT INTO post_comment (authorId, postId, content) VALUES (?, ?, ?)");
 		$stmt->bind_param('iis', $USERID, $data['postId'], $data['content']);
 		$stmt->execute();
@@ -91,7 +91,7 @@
 		fastcgi_finish_request(); // release client
 		
 		try {
-			$stmt = $conn->prepare("SELECT post.authorId, users.username, users.email, users.allow_comment_email FROM post JOIN users ON users.id = post.authorId WHERE post.id = ?;");
+			$stmt = $conn->prepare("SELECT post.authorId, users.username, users.email FROM post JOIN users ON users.id = post.authorId WHERE post.id = ? AND users.allow_comment_email = 1 AND users.remove_at IS NULL;");
 			$stmt->bind_param('i', $data['postId']);
 			$stmt->execute();
 			$result = $stmt->get_result();
@@ -103,33 +103,17 @@
 				$postAuthorId = $row[0];
 				$postAuthorUsername = $row[1];
 				$postAuthorEmail = $row[2];
-				$postAuthorAllowCommentEmail = $row[3];
-
-				$stmt = $conn->prepare("SELECT username FROM users WHERE id = ?;");
-				$stmt->bind_param('i', $USERID);
-				$stmt->execute();
-				$result = $stmt->get_result();
-				$row = $result->fetch_row();
-				$result->close();
-				$stmt->close();
-
-				if ($row != NULL)
-					$commentAuthorUsername = $row[0];
-				else
-					$commentAuthorUsername = "{USERID:" . $USERID . "}";
 
 				$link = 'https://' . $_SERVER['HTTP_HOST'] . '/profil.php?username=' . htmlspecialchars($postAuthorUsername) . '&postId=' . $data['postId'];
 
-				if ($postAuthorAllowCommentEmail) {
-					include '../../utils/send_mail.php';
-					$mail_data = array(
-						"{username}" => htmlspecialchars($postAuthorUsername),
-						"{sender_username}" => htmlspecialchars($commentAuthorUsername),
-						"{post_link}" => $link,
-						"{comment_content}" => htmlspecialchars($data['content'])
-					);
-					MailSender::SendMail($postAuthorEmail, 'comment_notification', $mail_data);
-				}
+				include '../../utils/send_mail.php';
+				$mail_data = array(
+					"{username}" => htmlspecialchars($postAuthorUsername),
+					"{sender_username}" => htmlspecialchars($USERUSERNAME),
+					"{post_link}" => $link,
+					"{comment_content}" => htmlspecialchars($data['content'])
+				);
+				MailSender::SendMail($postAuthorEmail, 'comment_notification', $mail_data);
 			}
 
 		} catch (mysqli_sql_exception $e) {
