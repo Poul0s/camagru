@@ -39,6 +39,9 @@
 			</div>
 			<textarea id="imageDescription"></textarea>
 			<button id="completeImage" disabled>Post</button>
+			<div id="loadingOverlay">
+				<img src="/loading.gif" id="loadingOverlayGif" />
+			</div>
 		</div>
 		<?php include('components/navBar/footer.php'); ?>
 		<script src="/script/newPost.js"></script>

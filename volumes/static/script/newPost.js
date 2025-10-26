@@ -7,6 +7,7 @@ const postImageImportPic = document.getElementById("postImage-importPic");
 let currentBackgroundFilter = null;
 let addedFilters = []
 let loaded = false;
+let posting = false;
 
 const width = postImage.clientWidth;
 const height = postImage.clientHeight;
@@ -24,6 +25,11 @@ function imageLoaded(imported=false) {
 	if (currentBackgroundFilter != null)
 		confirmBtn.removeAttribute("disabled");
 	confirmBtn.onclick = async () => {
+		if (posting)
+			return;
+		posting = true;
+		document.getElementById("loadingOverlay").style.display = "flex";
+
 		let description = document.getElementById("imageDescription").value || "";
 		let data = {}
 		if (currentBackgroundFilter)
@@ -63,6 +69,8 @@ function imageLoaded(imported=false) {
 				addPopupNotification(`Error: ${error.message}.`);
 			else
 				addPopupNotification(`Error: ${error.toString()}.`);
+			posting = false;
+			document.getElementById("loadingOverlay").style.display = "none";
 		})
 	}
 }
