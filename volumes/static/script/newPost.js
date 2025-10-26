@@ -80,6 +80,7 @@ function enableFilterSelection() {
 	filtersDropBox.style.display = "block";
 
 	let currentDragginElement = null;
+	let touchStartData = null;
 
 	function filterDomElemOnClick(event) {
 		if (currentBackgroundFilter == this) {
@@ -112,10 +113,97 @@ function enableFilterSelection() {
 		};
 	}
 
+	
+
+	function filterDomElementOnTouchEnd() {
+		if (touchStartData != null) {
+			touchStartData.startElem.removeEventListener("touchend", filterDomElementOnTouchEnd);
+			touchStartData.startElem.removeEventListener("touchmove", filterDomElementOnTouchMove);
+			if (touchStartData.timeout != null) {
+				clearTimeout(touchStartData.timeout);
+			} else {
+				if (currentDragginElement != null) {
+					dropAtPosition(parseInt(currentDragginElement.element.style.left), parseInt(currentDragginElement.element.style.top));
+				}
+			}
+			touchStartData = null;
+		}
+	}
+
+	function filterDomElementOnTouchStart(e) {
+		let touchLocation = e.targetTouches[0];
+		let elem = this;
+		touchStartData = {
+			startX: touchLocation.pageX,
+			startY: touchLocation.pageY,
+			startElem: elem,
+			timeout: null
+		};
+
+		elem.addEventListener("touchend", filterDomElementOnTouchEnd);
+		elem.addEventListener("touchmove", filterDomElementOnTouchMove);
+		touchStartData.timeout = setTimeout(() => {
+			touchStartData.timeout = null;
+			e.preventDefault();
+			if (navigator.vibrate && navigator.userActivation?.hasBeenActive)
+				navigator.vibrate(50);
+		}, 400);
+	}
+
+	function filterDomElementOnTouchMove(e) {
+		if (touchStartData == null)
+			return;
+		if (touchStartData.timeout != null) {
+			filterDomElementOnTouchEnd();
+			return;
+		}
+		e.preventDefault();
+		let elem = this;
+		
+
+		if (this.classList.contains("filterPictureInserted")) {
+			elem = this;
+		} else {
+			if (currentDragginElement != null && currentDragginElement.element.dataset.imgId === this.dataset.imgId) {
+				elem = currentDragginElement.element;
+			} else {
+				elem = this.cloneNode(true);
+				elem.classList.remove('filterPicture');
+				elem.classList.add("filterPictureInserted");
+
+				elem.addEventListener("touchstart", filterDomElementOnTouchStart);
+
+				let width = this.clientWidth / filtersDropBox.clientWidth * 100;
+				let height = this.clientHeight / filtersDropBox.clientHeight * 100;
+				elem.style.width = width + "%";
+				elem.style.height = height + "%";
+				filtersDropBox.appendChild(elem);
+			}
+		}
+
+		let boundingRect = elem.getBoundingClientRect();
+		let contBoundingRect = filtersDropBox.getBoundingClientRect();
+
+
+		let touchLocation = e.targetTouches[0];
+		let locationX = touchLocation.pageX - contBoundingRect.left - (boundingRect.width / 2);
+		let locationY = touchLocation.pageY - contBoundingRect.top - (boundingRect.height / 2);
+
+		elem.style.left = locationX + "px";
+		elem.style.top = locationY + "px";
+		currentDragginElement = {
+			element: elem,
+			offsetX: 0,
+			offsetY: 0,
+			fromTouchMove: true
+		};
+	}
+
 	let filtersDOMElem = document.getElementsByClassName("filterPicture");
 	for (let filterDOMElem of filtersDOMElem) {
 		filterDOMElem.addEventListener("click", filterDomElemOnClick);
 		filterDOMElem.addEventListener("dragstart", filterDomElemOnDrag);
+		filterDOMElem.addEventListener("touchstart", filterDomElementOnTouchStart);
 	}
 
 	document.addEventListener("dragover", (event) => {
@@ -123,47 +211,55 @@ function enableFilterSelection() {
 			event.preventDefault();
 	})
 
-	document.addEventListener("drop", (event) => {
-		if (currentDragginElement != null) {
-			event.preventDefault();
+	function dropAtPosition(x, y) {
+		let dropX = x - currentDragginElement.offsetX;
+		let dropY = y - currentDragginElement.offsetY;
+		let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
 
-			let dropX = event.clientX - currentDragginElement.offsetX;
-			let dropY = event.clientY - currentDragginElement.offsetY;
-			let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
-			if (dropX < filtersDropBoxRect.right
-				&& dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left
-				&& dropY < filtersDropBoxRect.bottom
-				&& dropY + currentDragginElement.element.clientHeight > filtersDropBoxRect.top) {
-				let filtersDropBoxRect = filtersDropBox.getBoundingClientRect();
+		
+		if (dropX < filtersDropBoxRect.right
+			&& dropX + currentDragginElement.element.clientWidth > filtersDropBoxRect.left
+			&& dropY < filtersDropBoxRect.bottom
+			&& dropY + currentDragginElement.element.clientHeight > filtersDropBoxRect.top) {
 
-				let newElem = currentDragginElement.element.classList.contains("filterPicture");
-				let DOMElem = newElem ? currentDragginElement.element.cloneNode(true) : currentDragginElement.element;
+			let newElem = currentDragginElement.element.classList.contains("filterPicture");
+			let DOMElem = newElem ? currentDragginElement.element.cloneNode(true) : currentDragginElement.element;
 
+			if (currentDragginElement.fromTouchMove) {
+				DOMElem.style.left = ((dropX) / filtersDropBox.clientWidth * 100) + "%";
+				DOMElem.style.top = ((dropY) / filtersDropBox.clientHeight * 100) + "%";
+			} else {
 				DOMElem.style.left = ((dropX - filtersDropBoxRect.left) / filtersDropBox.clientWidth * 100) + "%";
 				DOMElem.style.top = ((dropY - filtersDropBoxRect.top) / filtersDropBox.clientHeight * 100) + "%";
 				let width = currentDragginElement.element.clientWidth / filtersDropBox.clientWidth * 100;
 				let height = currentDragginElement.element.clientHeight / filtersDropBox.clientHeight * 100;
 				DOMElem.style.width = width + "%";
 				DOMElem.style.height = height + "%";
-				if (newElem) {
-					DOMElem.classList.remove('filterPicture');
-					DOMElem.classList.add('filterPictureInserted');
-					addedFilters.push(DOMElem);
-					filtersDropBox.appendChild(DOMElem);
-					DOMElem.addEventListener("dragstart", filterDomElemOnDrag);
-				}
-			} else if (currentDragginElement.element.classList.contains("filterPictureInserted")) {
-				let index = addedFilters.findIndex(e => e === currentDragginElement.element);
+			}
+			if (newElem) {
+				DOMElem.classList.remove('filterPicture');
+				DOMElem.classList.add('filterPictureInserted');
+				addedFilters.push(DOMElem);
+				filtersDropBox.appendChild(DOMElem);
+				DOMElem.addEventListener("dragstart", filterDomElemOnDrag);
+				DOMElem.addEventListener("touchstart", filterDomElementOnTouchStart);
+			} else if (currentDragginElement.fromTouchMove && !addedFilters.includes(currentDragginElement.element)) {
+				addedFilters.push(currentDragginElement.element);
+			}
+		} else if (currentDragginElement.element.classList.contains("filterPictureInserted")) {
+			let index = addedFilters.findIndex(e => e === currentDragginElement.element);
+			if (index !== -1) {
 				addedFilters.splice(index, 1);
 				filtersDropBox.removeChild(currentDragginElement.element);
-
 			}
+		}
+		currentDragginElement = null;
+	}
 
-			if (event.target.id === "postImage-filters") {
-				
-			} else if (currentDragginElement.element.classList.contains("filterPictureInserted")) {
-			}
-			currentDragginElement = null;
+	document.addEventListener("drop", (event) => {
+		if (currentDragginElement != null) {
+			event.preventDefault();
+			dropAtPosition(event.clientX, event.clientY);
 		}
 	})
 }
@@ -210,7 +306,6 @@ navigator.mediaDevices
 				}
 	
 				postImagePic.onerror = (err) => {
-					console.log(err);
 					addPopupNotification("Failed to load image : " + err.toString());
 				}
 				postImagePic.src = base64;
