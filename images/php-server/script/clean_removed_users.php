@@ -15,17 +15,18 @@
 			$conn = new mysqli($db_host, $db_username, $db_password);
 			break;
 		} catch (mysqli_sql_exception $e) {
-			echo "Attempt $nb_attempt: connection to DB failed. Retrying in $delay seconds...\n";
+			// echo "Attempt $nb_attempt: connection to DB failed. Retrying in $delay seconds...\n";
 			sleep($delay);
 		}
 	}
 
 	if (!isset($conn) || $conn->connect_error)
-		die("Failed to clean accounts : connection to DB failed.");
+		die();
+		// die("Failed to clean accounts : connection to DB failed.");
 
 	$conn->select_db(getenv("MARIADB_DATABASE"));
 
-	echo "Start cleaning removed accounts\n";
+	// echo "Start cleaning removed accounts\n";
 
 	$stmt = $conn->prepare("SELECT id FROM users WHERE remove_at <= NOW()");
 	$stmt->execute();
@@ -50,17 +51,18 @@
 			$root = "/media/user-content/posts_picture/";
 			$path = $root . $post[0];
 			unlink($path);
-			echo "Post image " . $path . " removed.\n";
+			// echo "Post image " . $path . " removed.\n";
 		}
 
-		echo unlink("/media/user-content/profile_picture/" . $userId . ".png") ? "Profile picture for user " . $userId . " removed.\n" : "No profile picture for user " . $userId . ".\n";
+		unlink("/media/user-content/profile_picture/" . $userId . ".png");
+		// echo unlink("/media/user-content/profile_picture/" . $userId . ".png") ? "Profile picture for user " . $userId . " removed.\n" : "No profile picture for user " . $userId . ".\n";
 
 		$stmt = $conn->prepare("DELETE FROM users WHERE id = ?;");
 		$stmt->bind_param("i", $userId);
 		$stmt->execute();
 		$stmt->close();
-		echo "Acc " . $userId . " removed.\n";
+		// echo "Acc " . $userId . " removed.\n";
 	}
-	echo "Removed " . count($accs) . " accounts.\n";
+	// echo "Removed " . count($accs) . " accounts.\n";
 
 	?>
