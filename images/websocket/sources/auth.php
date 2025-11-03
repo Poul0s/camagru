@@ -21,7 +21,6 @@
 				if (isset(self::$tokens[$token]) && self::$tokens[$token]->expiration >= time()) {
 					$clientData->loggedIn = true;
 					$clientData->userId = self::$tokens[$token]->userId;
-					echo "Client " . self::$tokens[$token]->userId . " conencted on host " . $clientData->host . "\n";
 					unset(self::$tokens[$token]);
 				} else {
 					$clientData->DisconnectClient();

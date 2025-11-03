@@ -8,8 +8,6 @@
 		public $pongResponded;
 
 		public function __construct($socket, $host) {	
-			echo "New connection from " . $host . "\n";
-
 			$this->socket = $socket;
 			$this->host = $host;
 			$this->connected = false;
@@ -33,7 +31,6 @@
 							"Sec-WebSocket-Accept: $acceptKey\r\n\r\n";
 
 				fwrite($this->socket, $upgrade);
-				echo "Handshake avec client OK\n";
 				$this->connected = true;
 			} else {
 				$this->DisconnectClient();
@@ -43,8 +40,6 @@
 		public function DisconnectClient($code = 1000) {
 			global $clients, $clientsData;
 
-			echo "Disconnecting client\n";
-		
 			if (!feof($this->socket)) {
 				$payload = pack('n', $code);
 				$this->SendMessage($payload, 0x8);
@@ -60,7 +55,6 @@
 		public function ReadMessage() {
 			$data = fread($this->socket, 2);
 			if (!$data) {
-				echo "No data to read\n";
 				return false;
 			}
 			$header = array_values(unpack('C*', $data));
@@ -70,7 +64,6 @@
 		
 			$fin = ($b1 >> 7) & 1;
 			$opcode = $b1 & 0x0F;
-			echo "opcode " . $opcode . "\n";
 			$isMasked = ($b2 >> 7) & 1;
 			$length = $b2 & 0x7F;
 		
@@ -79,7 +72,6 @@
 				$lengthBytesLength = $length == 126 ? 2 : 8;
 				$data = fread($this->socket, $lengthBytesLength);
 				if (!$data) {
-					echo "No length to read\n";
 					return false;
 				}
 				$lengthBytes = array_values(unpack('C*', $data));
@@ -92,7 +84,6 @@
 			if ($isMasked) {
 				$mask = fread($this->socket, 4);
 				if (!$mask) {
-					echo "No mask to read\n";
 					return false;
 				}
 			}
@@ -129,7 +120,6 @@
 					return false;
 
 				default:
-					echo "unmanaged opcode " . $opcode . "\n";
 					break;
 			}
 		}

@@ -267,9 +267,7 @@
 			}
 
 			function spawnApple() {
-				console.log('Spawning ' + spawnAppleNb + ' apple(s)');
 				for (var k = 0; k < spawnAppleNb; k++) {
-					console.log('Spawning apple ' + (k + 1));
 					let freeCase = 20 * 20 - snake.partsElem.length - apples.filter(a => !a.eaten).length;
 					if (freeCase <= 0)
 						break;
@@ -283,7 +281,6 @@
 						x = Math.floor(Math.random() * 20);
 						y = Math.floor(Math.random() * 20);
 						validPosition = true;
-						console.log('Trying position: (' + x + ', ' + y + ')');
 						for (var i = 0; i < snake.partsElem.length; i++) {
 							let partX = parseInt(snake.partsElem[i].style.left) / pixelSize;
 							let partY = parseInt(snake.partsElem[i].style.top) / pixelSize;
@@ -299,7 +296,6 @@
 							}
 						}
 					}
-					console.log('Apple position: (' + x + ', ' + y + ')');
 	
 					apple.style.left = (x * pixelSize) + 'px';
 					apple.style.top = (y * pixelSize) + 'px';

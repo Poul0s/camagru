@@ -126,7 +126,6 @@ const buttonTriggers = {
 	
 				ppImg.onerror = (err) => {
 					importContainer.dataset.active="0";
-					console.log(err);
 					addPopupNotification("Failed to load image : " + err.toString());
 					ppData = null;
 				}

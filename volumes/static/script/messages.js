@@ -222,16 +222,13 @@ msg_input.oninput = function() {
 function init_websocket() {
 	fetchJson(`/api/generateWsToken`)
 	.then(data => {
-		console.log("WebSocket token received (" + data.token + "), initializing connection...");
 
 		let ws = new WebSocket("wss://" + document.location.host + "/ws/");
 		ws.onopen = function() {
-			console.log("WebSocket connection established.");
 			ws.send(JSON.stringify({type: "auth", token: data.token}))
 		};
 
 		ws.onmessage = function(event) {
-			console.log("Message received: ", event.data)
 			let message = JSON.parse(event.data);
 			switch (message.event) {
 				case "message":
@@ -247,11 +244,9 @@ function init_websocket() {
 		};
 
 		ws.onerror = function(error) {
-			console.log("WebSocket closed or on failure: ", error);
 		};
 
 		ws.onclose = function() {
-			console.log("WebSocket connection closed.");
 			setTimeout(init_websocket, 5000);
 		};
 

@@ -18,7 +18,6 @@ stream_set_blocking($server, false);
 stream_set_blocking($serverAPI, false);
 $clients = [];
 $clientsData = [];
-echo "WebSocket server running on ws://$host:$port\n";
 
 include 'auth.php';
 include 'client.php';
@@ -52,7 +51,6 @@ while (true) {
 				$newConnection = stream_socket_accept($serverAPI, 5, $host);
 				if ($newConnection) {
 					stream_set_blocking($newConnection, false);
-					echo "New API connection\n";
 					$clientsData[intval($newConnection)] = new ClientApi($newConnection);
 					$clients[] = $newConnection;
 				}
@@ -127,14 +125,8 @@ while (true) {
 			if (is_a($client, "Client")) {
 				if (!feof($conn) && $clientsData[intval($conn)]->pongResponded) {
 					$client->SendMessage('ping', 0x9);
-					echo "Sending ping to " . $clientsData[intval($conn)]->host . "\n";
 					$clientsData[intval($conn)]->pongResponded = false;
 				} else {
-					if (!feof($conn)) {
-						echo "Host " . $clientsData[intval($conn)]->host . " didnt pong\n";
-					} else {
-						echo "Host " . $clientsData[intval($conn)]->host . " closed connection\n";
-					}
 					$client->DisconnectClient(1001);
 				}
 			}

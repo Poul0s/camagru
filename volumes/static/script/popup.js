@@ -190,7 +190,6 @@ class InputPopup extends Popup {
 					this.inputElementsContainer.appendChild(DOMElem);
 					break;
 				default:
-					console.error("Invalid input description", input);
 					continue ;
 			}
 		}

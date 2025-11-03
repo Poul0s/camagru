@@ -141,7 +141,6 @@ function loadNextPosts(firstLoad = false) {
 		}
 	})
 	.catch(err => {
-		console.log(err);
 		if (typeof(err) == "object" && err.message != undefined)
 			addPopupNotification(`Error while loading posts : ${err.message}.`);
 		else
