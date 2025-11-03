@@ -281,7 +281,9 @@ navigator.mediaDevices
 			const context = postImagePicLoader.getContext("2d");
 			postImagePicLoader.width = width;
 			postImagePicLoader.height = height;
-			context.drawImage(postImageVideo, 0, 0, width, height);
+			const videoWidth = postImageVideo.videoWidth || width;
+			const videoHeight = postImageVideo.videoHeight || height;
+			context.drawImage(postImageVideo, 0, 0, videoWidth, videoHeight, 0, 0, width, height);
 			const data = postImagePicLoader.toDataURL("image/png");
 			postImagePic.setAttribute("src", data);
 			imageLoaded();
