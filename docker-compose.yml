@@ -87,6 +87,7 @@ services:
 
 volumes:
   db-data:
+    name: camagru_db-data
     driver: local
     driver_opts:
       type: none
@@ -111,6 +112,7 @@ volumes:
       device: ./volumes/php_api/
       o: bind
   user-content:
+    name: camagru_user-content
     driver: local
     driver_opts:
       type: none
