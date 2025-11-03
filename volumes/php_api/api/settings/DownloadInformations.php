@@ -245,6 +245,7 @@
 	}
 
 	function write_json($filename, $data) {
+		global $user_basic_informations, $dir;
 		$fp = fopen($filename, 'w');
 		if ($fp === false) {
 			MailSender::SendMail($user_basic_informations['email'], "download_information_failed", array(
