@@ -1,10 +1,10 @@
 <?php
 	include 'utils/checkConnected.php';
 
-	// if (! $_SESSION['admin'] ) {
-	// 	header($_SERVER['SERVER_PROTOCOL'] . ' 403 Forbidden', true, 403);
-	// 	die();
-	// }
+	if (! $_SESSION['admin'] ) {
+		header($_SERVER['SERVER_PROTOCOL'] . ' 403 Forbidden', true, 403);
+		die();
+	}
 
 	?>
 
