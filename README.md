@@ -3,7 +3,7 @@
 > A small, Instagram-like web application for creating and sharing photomontages with your webcam.
 
 ![Project Status](https://img.shields.io/badge/status-completed-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## 📋 Table of Contents
 
@@ -213,7 +213,7 @@ This is a 42 School project. If you're planning to use or build upon this code:
 
 ## 📝 License
 
-This project is created as part of the 42 School curriculum. Please refer to the appropriate license for your region.
+This project was created as part of the 42 School curriculum and is released under the [MIT License](LICENSE).
 
 ---
   
